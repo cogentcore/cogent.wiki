@@ -24,7 +24,13 @@ Design notes
 
 * For basic coding, the above core elements should be sufficient.  Debugging refers back to editor, and you can see both at the same time, etc.
 
-* For more advanced data exploration / simulation modeling / etc, you may need MULTIPLE tab-view elements in focus.  We can have multiple tab viewers instead of multiple text editors -- need to be able to quickly switch modes -- and then have the issue of which tab view elements go where.. can figure this out.
+* For more advanced data exploration / simulation modeling / etc, you may need MULTIPLE tab-view elements in focus.  
+
+* Given the major advantages of having well-defined place where new tabs are created, from both a programming and a user perspective, a reasonable tradeoff for all the above considerations would be to have a *Primary* tab window, which shows build output, debugger, interactive REPL console, etc.  And then a Secondary tab window, to the far right, which is likely to be collapsed in many cases, which mainly holds graphical / visualization elements.  We can call this the VisTabs, and the primary ones the MainTabs, and whatever creates these tabs will specify which one to use.  Also, it will ALWAYS be possible to pull a tab out into its own separate window, to handle special cases.  But the idea here is to cover the vast majority of everyday use-cases.
+
+* Then, we can have a "named splitter settings" function with a quick keyboard shortcut for switching it -- you can easily save a given splitter setting with a name, and then easily restore that setting from a popup, by name.  This will facilitate easy mode-switching.  With this, it would then be possible to always have a single fixed set of panels, and just quickly update what is where.
+
+* To summarize: we always have 5 panels: `| File Tree | Editor 1 | Editor 2 | MainTabs | VisTabs |`  and an easy way to quickly switch between different splits.
 
 # Preferences / Languages / Commands
 
