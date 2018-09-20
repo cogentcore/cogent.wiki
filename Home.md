@@ -1,6 +1,7 @@
 The Gide Wiki contains documentation for end-users and developers.
 
 Users:
+* [[Install|Install]] -- how to install the app on different platforms.
 
 Developers:
 * [[Design|Design]] -- notes / discussion of overall design
