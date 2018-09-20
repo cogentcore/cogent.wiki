@@ -1,0 +1,41 @@
+Installation
+
+# General Go Install
+
+The simplest way to install is via a general Go installation -- something like this:
+
+* Install Go itself:  https://golang.org/doc/install
+
+* Get the gide source:
+```bash
+> go get github.com/goki/gide
+```
+
+* Go to the `cmd/gide` directory and make sure all dependencies are installed (and updated)
+```bash
+> cd ~/go/src/github.com/goki/gide/cmd/gide
+> go get [-u] ...    # the -u may be needed but will take a lot longer -- try without first..
+```
+
+* *Important* **IGNORE** any error messages you see from `go get` -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
+
+* Build the app:
+```bash
+> go build
+```
+
+* If that works, you can run it right there with `./gide` -- if not try the -u in go get..
+
+* Install using `go install` -- this installs in `~/go/bin` typically
+
+* There is also a `Makefile` with `build` `install` targets
+
+# Mac
+
+* You can install as a regular .app bundle in `/Applications` using the make target:
+```bash
+> make app-install
+```
+This just has a script that calls `$HOME/go/bin/gide`
+
+* sudo launchctl config user path <my path setting>
