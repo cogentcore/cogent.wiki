@@ -32,10 +32,15 @@ The simplest way to install is via a general Go installation -- something like t
 
 # Mac
 
+* You may get a bunch of warnings about "text-based stub file... libraries out of sync" -- these appear to be harmless and can safely be ignored.  This appears to be a particular problem with recent xcode versions and no obvious remedy is currently available.
+
 * You can install as a regular .app bundle in `/Applications` using the make target:
 ```bash
 > make app-install
 ```
 This just has a script that calls `$HOME/go/bin/gide`
 
-* sudo launchctl config user path <my path setting>
+* To allow the installed .app to have the correct PATH, you need to do this command (reboot required):
+```bash
+sudo launchctl config user path $PATH
+```
