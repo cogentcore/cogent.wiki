@@ -10,3 +10,6 @@ For commands (Cmds) it is *fine* to create your own custom ones, because it is o
 
 Splits and registers are typically updated through their respective functions and menus in the main project, but you can edit them here too if you want.  They are always saved when updated.
 
+# Project Preferences
+
+The gide preferences are general across projects, and provide some defaults for new projects.  Each project has its own specific preferences, saved in its `.gide` project file, which you should configure separately using `File/Project Preferences...`.
