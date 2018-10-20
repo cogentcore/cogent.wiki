@@ -7,6 +7,8 @@ It is not intended to just do e.g., Open Path in your home directory and randoml
 
 You can use Gide just as an editor / file viewer -- it will automatically save the size of the window (automatic in GoGi) but if you want to save any of the other parameters for your project, you need to save a `.gide` project file in the top-level of your project directory, which saves everything you see in `File/Project Prefs..`.
 
+A major design goal for Gide is to replicate the `emacs`-like ability to use relatively-easy-to-remember keyboard sequences to do just about everything, without ever touching the mouse.  See [[Keyboard Shortcuts|Keyboard Shortcuts]] for more info and tips.  Once you become facile with this way of working, you'll save your tendons a lot of wear-and-tear, and also work a lot faster in general.  The shortcuts are all editable in the [[Gide Preferences|Gide Preferences]] (in the "gide" app menu).
+
 There are 5 (and only 5!) panels in a Gide project.  You can use the `Splits` menu to configure these in different customizable ways depending on what you're working on.
 
 * __File Browser__ (on the left) -- click on files here to edit / run / view etc.  Use the [[Context Menu|Context Menu]] (hint: *always check the context menu!* -- i.e., right-mouse-click or whatever it is on your Mac) to run commands, or delete, rename, etc files (multiple files can be operated on at once).  You can also use drag-and-drop to move files into other subdirectories etc.
