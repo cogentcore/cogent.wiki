@@ -10,6 +10,8 @@ Not *everything* in emacs is intended to be supported, but the most important ke
 
 * `Ctrl-X p` -- to to *previous* panel on the left.
 
+* `Ctrl-X Ctrl-o` clones buffer in other textview -- very handy for looking up some other stuff in another place in same file.
+
 * `Ctrl-X b` (choose buffer), `Ctrl-X f` (open file), `Ctrl-X s` (save file), `Ctrl-X w` (save as file) all work as expected.
 
 * `Ctrl-C c` executes command on active file
