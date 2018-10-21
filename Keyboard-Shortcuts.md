@@ -32,6 +32,6 @@ Not *everything* in emacs is intended to be supported, but the most important ke
 
 * `Ctrl-S` -- interactive search works just like in emacs.  this is great for within-file searching.  Use "standard" Command+F for cross-file find / replace.
 
-* `M-%` -- query-replace is mapped to `Ctrl-X Ctrl-R` by default as more mnemonic and easier to type, and is still *TBD*.  
+* `M-%` -- query-replace is mapped to `Ctrl-R` by default as more mnemonic and easier to type -- it is avail directly in TextView, so has a single-length sequence.  doesn't need full Gide.
 
 * `Ctrl-L` -- works with 3 different modes as you repeat, as in emacs.
