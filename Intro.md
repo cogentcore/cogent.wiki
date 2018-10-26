@@ -25,3 +25,6 @@ As discussed in the [[Design|Design]] page, the idea here is to have a really si
 
 The overall `Build` and `Run` commands are defined in the `File/Project Prefs...` (along with many other important project settings) -- strongly suggest setting all those.  Also the `Gide Preferences` has many important general settings that will also be used as defaults for new projects.
 
+# Subtopics
+
+* [[Editing|Editing]] -- tips for editing files
