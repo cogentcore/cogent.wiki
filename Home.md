@@ -5,6 +5,7 @@ Users:
 * [[Intro|Intro]] -- basic intro to overall use.
     + [[Keyboard Shortcuts|Keyboard Shortcuts]] -- everything can be done from the keyboard..
     + [[Editing|Editing]] -- tips for editing
+    + [[Commands|Commands]] -- how the command system works
 
 Developers:
 * [[Design|Design]] -- notes / discussion of overall design
