@@ -1,3 +1,8 @@
+There are *three* forms of preferences relevant to Gide:
+* `gide/Gide Preferences` -- specifies Gide-specific preferences (keymaps, [[Commands|Commands]], etc)
+* `File/Project Preferences` -- actual preferences in effect for current project -- if a .gide file is saved for this project (do `File/Project Save As` to save this for the first time -- after that it will automatically be updated) then these prefs will automatically be saved and loaded every time you open the project.
+* `gide/GoGi Preferences` -- general preferences for the GoGi gui system -- includes things like color scheme, font, and many of the keyboard shortcuts.  See the [GoGi Wiki](https://github.com/goki/gide/wiki) for more info.
+
 You can set a variety of preferences in the `gide/Gide Preferences` menu.
 
 The "core" prefs that show up on the main prefs window are all saved in a file in the OS-typical prefs directory, under a `gide` app dir, under the file `gide_prefs.json`.
