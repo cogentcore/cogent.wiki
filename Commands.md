@@ -1,4 +1,4 @@
-Much of the language-specific functionality (and version control operations) is achieved by calling command-line commands, configured under the [[Gide Preferences|Preferences]].
+Much of the language-specific functionality (and version control operations) is achieved by calling command-line commands, configured under the [[Gide Preferences|Gide Preferences]].
 
 There are standard commands compiled into the program, which we will be expanding and maintaining, and therefore cannot be edited.
 
