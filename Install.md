@@ -22,7 +22,7 @@ GOBIN=/path/to/writable/bin go get -u github.com/goki/gide/...
 > go get [-u] ./ ...    # the -u may be needed but will take a lot longer -- try without first..
 ```
 
-* *Important* **IGNORE** any error messages you see from `go get` -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
+* *Important*: __IGNORE__ any error messages you see from `go get` (including "no go files..") -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
 
 * Build the app:
 ```bash
