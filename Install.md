@@ -31,7 +31,7 @@ GOBIN=/path/to/writable/bin go get -u github.com/goki/gide/...
 
 * If that works, you can run it right there with `./gide` -- if not try the -u in go get..
 
-* Install using `go install` -- this installs in `~/go/bin` typically
+* Install using `go install` -- this installs in `$GOPATH/bin` (`~/go/bin` by default)
 
 * There is also a `Makefile` with `build` `install` targets
 
