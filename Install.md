@@ -6,7 +6,12 @@ The simplest way to install is via a general Go installation -- something like t
 
 * Install Go itself:  https://golang.org/doc/install
 
-* Get the gide source:
+* One step direct install to a bin directory of your choice:
+```bash
+GOBIN=/path/to/writable/bin go get -u github.com/goki/gide/...
+```
+
+* If that doesn't work, here's some individual steps.  First get the source:
 ```bash
 > go get github.com/goki/gide
 ```
