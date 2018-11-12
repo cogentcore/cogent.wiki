@@ -43,9 +43,9 @@ GOBIN=/path/to/writable/bin go get -u github.com/goki/gide/...
 ```bash
 > make app-install
 ```
-This just has a script that calls `$HOME/go/bin/gide`
+This just has a script that calls `$GOPATH/bin/gide`  (will default GOPATH to $HOME/go if not otherwise set)
 
-* To allow the installed .app to have the correct PATH, you need to do this command (reboot required):
+* Note: this is likely not required (there was a bug in the script), but may be handy anyway: it automatically sets your path for apps when launched:
 ```bash
 sudo launchctl config user path $PATH
 ```
