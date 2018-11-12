@@ -1,19 +1,17 @@
-Installation
+# Standard Go Install
 
-# General Go Install
-
-The simplest way to install is via a general Go installation -- something like this:
+The simplest way to install is via standard Go install procedures (at some point we may have binary packages, and are looking into the vendoring vgo stuff) -- something like this:
 
 * Install Go itself:  https://golang.org/doc/install
 
 * One step direct install to a bin directory of your choice:
 ```bash
-GOBIN=/path/to/writable/bin go get -u github.com/goki/gide/...
+GOBIN=/path/to/writable/bin go get -u github.com/goki/gide/...   # ignore warnings and just see if it builds
 ```
 
 * If that doesn't work, here's some individual steps.  First get the source:
 ```bash
-> go get github.com/goki/gide
+> go get github.com/goki/gide    # ignore any warnings about no go files, etc.
 ```
 
 * Go to the `cmd/gide` directory and make sure all dependencies are installed (and updated)
