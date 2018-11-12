@@ -13,8 +13,8 @@ The simplest way to install is via a general Go installation -- something like t
 
 * Go to the `cmd/gide` directory and make sure all dependencies are installed (and updated)
 ```bash
-> cd ~/go/src/github.com/goki/gide/cmd/gide
-> go get [-u] ...    # the -u may be needed but will take a lot longer -- try without first..
+> cd ~/go/src/github.com/goki/gide/cmd/gide    # use `$GOPATH` instead of `~/go` if you have that set
+> go get [-u] ./ ...    # the -u may be needed but will take a lot longer -- try without first..
 ```
 
 * *Important* **IGNORE** any error messages you see from `go get` -- the only thing that matters is what happens with go build!  get somehow gets confused with a few things..
