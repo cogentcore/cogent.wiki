@@ -3,6 +3,7 @@ You can customize your keyboard shortcuts in the `gide/Gide Preferences` setting
 Important: there is a [[Context Menu|Context Menu]] option for the key shortcut fields, to `Clear` the field if you e.g., don't want a two-key sequence and just want a single key.
 
 # Emacs mode
+The KeyMaps "MacEmacs" & "LinuxEmacs" include these emacs mappings
 
 Not *everything* in emacs is intended to be supported, but the most important keyboard functions are there, including a few that work slightly differently.  In general for the `Ctrl-X` and `Ctrl-C` execute / command prefixes, the subsequent key sequence can be *either* with a Ctrl or not, just because sometimes it is easier to keep the ctrl key down (except where there is a precedent for each use).
 
