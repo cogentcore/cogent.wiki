@@ -4,13 +4,14 @@
 
 * Designed from the ground up to handle a very wide range of use-cases, from core coding to scientific computing to writing documents, etc.
 
-* A powerful text editor with advanced completion / code awareness is the core, but as in `JupyterLab` and other such scientific computing frameworks (`nteract`, R studio, etc), you can easily pop up advanced 2D and 3D graphic, and powerful interactive GUI interfaces to all manner of data types and structures.  The standard IDE tools (debugging, etc) are just one instance of the wide range of add-on functionality that easily be accessed within the gide system.
+* A powerful text editor with advanced completion / code awareness is the core.
 
 * Another critical design element is the world's best tab-view framework for holding and efficiently finding and using all the those extra displays and tools.
 
-* Although implemented in Go, and that will obviously have most-favored status for language support, the goal is to make it as general as possible, with REPL support for various interpreted languages, and Go via https://github.com/cosmos72/gomacro (similar to https://github.com/gopherdata/gophernotes for `Jupyter` and `nteract`).
-
 * Uses [GoPi](https://github.com/goki/pi) interactive parsing system to perform syntax highlighting and more advanced completion and other structural functionality (variable renaming, etc).  Also can use [chroma](https://github.com/alecthomas/chroma) as a backup for as-yet unsupported languages.
+
+* Maybe not (see discussion below): in `JupyterLab` and other such scientific computing frameworks (`nteract`, R studio, etc), you can easily pop up advanced 2D and 3D graphic, and powerful interactive GUI interfaces to all manner of data types and structures.  The standard IDE tools (debugging, etc) are just one instance of the wide range of add-on functionality that easily be accessed within the gide system.
+    + Although implemented in Go, and that will obviously have most-favored status for language support, the goal is to make it as general as possible, with REPL support for various interpreted languages, and Go via https://github.com/cosmos72/gomacro (similar to https://github.com/gopherdata/gophernotes for `Jupyter` and `nteract`).
 
 # Overall GUI Structure
 
