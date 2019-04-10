@@ -43,7 +43,7 @@ GOBIN=/path/to/writable/bin go get -u github.com/goki/gide/...   # ignore warnin
 ```
 This just has a script that calls `$GOPATH/bin/gide`  (will default GOPATH to $HOME/go if not otherwise set)
 
-* Note: this is likely not required (there was a bug in the script), but may be handy anyway: it automatically sets your path for apps when launched:
+* This actually does seem to be required for running the `go` command within gide: it automatically sets your path for apps when launched:
 ```bash
 sudo launchctl config user path $PATH
 ```
