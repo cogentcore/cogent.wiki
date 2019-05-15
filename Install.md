@@ -1,8 +1,8 @@
-# Standard Go Install
+# First, install GoGi
 
-The simplest way to install is via standard Go install procedures (at some point we may have binary packages, and are looking into the vendoring vgo stuff) -- something like this:
+Gide depends on [GoGi](https://github.com/goki/gi), so first follow the [installation instructions](https://github.com/goki/gi/wiki/Install) for it, including building the standard `widgets` example to make sure everything is working.
 
-* Install Go itself:  https://golang.org/doc/install
+# Then install Gide
 
 * One step direct install to a bin directory of your choice:
 ```bash
@@ -35,15 +35,14 @@ GOBIN=/path/to/writable/bin go get -u github.com/goki/gide/...   # ignore warnin
 
 # Mac
 
-* You may get a bunch of warnings about "text-based stub file... libraries out of sync" -- these appear to be harmless and can safely be ignored.  This appears to be a particular problem with recent xcode versions and no obvious remedy is currently available.
-
 * You can install as a regular .app bundle in `/Applications` using the make target:
 ```bash
 > make app-install
 ```
 This just has a script that calls `$GOPATH/bin/gide`  (will default GOPATH to $HOME/go if not otherwise set)
 
-* Note: this is likely not required (there was a bug in the script), but may be handy anyway: it automatically sets your path for apps when launched:
+* This actually does seem to be required for running the `go` command within gide: it automatically sets your path for apps when launched (and yes you do have to reboot to get it to take effect):
 ```bash
 sudo launchctl config user path $PATH
 ```
+
