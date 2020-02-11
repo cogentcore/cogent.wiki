@@ -15,6 +15,10 @@ There are 4 (and only 4!) panels in a Gide project.  You can use the `Splits` me
 
 * __File Browser__ (on the left) -- click on files here to edit / run / view etc.  Use the [[Context Menu]] (hint: *always check the context menu!* -- i.e., right-mouse-click or whatever it is on your Mac) to run commands, or delete, rename, etc files (multiple files can be operated on at once).  You can also use drag-and-drop to move files into other subdirectories etc.
 
+    + It knows about your VCS (version control system, e.g., git or svn) and color-codes files according to whether they are under VCS control or not, and have been edited since last commit.  File actions automatically work through the VCS (e.g., rename, move, delete etc).
+
+    + You can open files outside of the scope of the current file tree (e.g., using the Open action, or through Lookup or Debugging) -- they will show up at the top of the list under `[external files]`.  These are automatically excluded from any file operations.
+
 * __Text Editor(s)__ (up to 2) -- this is obviously where you do your editing.  Many functions work on the *active* text view, which is brighter than the other one (e.g., the `Open`, `Save`, `Edit` etc buttons.
 
     + A key design feature (borrowed from emacs) is that either editor window can view any given underlying file (buffer), and that a typical workflow involves jumping frequently between these two editors and loading different files between each (including looking at two different regions of the same file).  This is different from the typical tabs-based design where each editor window has a fixed set of file tabs associated with it.  Once you learn the relevant shortcuts for switching between panels and selecting files to view in a given panel, it becomes a very fluid and powerful way of working.
