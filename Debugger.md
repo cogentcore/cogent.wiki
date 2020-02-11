@@ -21,3 +21,7 @@ You set / delete breakpoints in the text editor, by double-clicking on a given l
 All breakpoints will be auto-deleted when you close the debugger tab to quit a debugging session.
 
 If you toggle a breakpoint On / Off in the Breaks view, that just tells the debugger whether to actually use a given breakpoint, but doesn't officially "delete" it -- it will still show up in the textview.  If you want to fully delete it, you can toggle it off in the textview.
+
+# Params
+
+See the `Project Prefs` for `Debug` params that control how much detail is returned about variables, and optional args you can pass to the debugger as needed.
