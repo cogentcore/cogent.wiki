@@ -6,8 +6,6 @@
 
 * A powerful text editor with advanced completion / code awareness is the core.
 
-* Another critical design element is the world's best tab-view framework for holding and efficiently finding and using all the those extra displays and tools.
-
 * Uses [GoPi](https://github.com/goki/pi) interactive parsing system to perform syntax highlighting and more advanced completion and other structural functionality (variable renaming, etc).  Also can use [chroma](https://github.com/alecthomas/chroma) as a backup for as-yet unsupported languages.
 
 * Maybe not (see discussion below): in `JupyterLab` and other such scientific computing frameworks (`nteract`, R studio, etc), you can easily pop up advanced 2D and 3D graphic, and powerful interactive GUI interfaces to all manner of data types and structures.  The standard IDE tools (debugging, etc) are just one instance of the wide range of add-on functionality that easily be accessed within the gide system.
@@ -23,9 +21,7 @@
 
 * For basic coding, the above core elements should be sufficient.  Debugging refers back to editor, and you can see both at the same time, etc.
 
-* For more advanced data exploration / simulation modeling / etc, you may need MULTIPLE tab-view elements in focus.  
-
-* Given the major advantages of having well-defined place where new tabs are created, from both a programming and a user perspective, a reasonable tradeoff for all the above considerations would be to have a *Primary* tab window, which shows build output, debugger, interactive REPL console, etc.  And then a Secondary tab window, to the far right, which is likely to be collapsed in many cases, which mainly holds graphical / visualization elements.  We can call this the VisTabs, and the primary ones the MainTabs, and whatever creates these tabs will specify which one to use.  Also, it will ALWAYS be possible to pull a tab out into its own separate window, to handle special cases.  But the idea here is to cover the vast majority of everyday use-cases.
+* NOT RELEVANT ANYMORE: Given the major advantages of having well-defined place where new tabs are created, from both a programming and a user perspective, a reasonable tradeoff for all the above considerations would be to have a *Primary* tab window, which shows build output, debugger, interactive REPL console, etc.  And then a Secondary tab window, to the far right, which is likely to be collapsed in many cases, which mainly holds graphical / visualization elements.  We can call this the VisTabs, and the primary ones the MainTabs, and whatever creates these tabs will specify which one to use.  Also, it will ALWAYS be possible to pull a tab out into its own separate window, to handle special cases.  But the idea here is to cover the vast majority of everyday use-cases.
 
 * Then, we can have a "named splitter settings" function with a quick keyboard shortcut for switching it -- you can easily save a given splitter setting with a name, and then easily restore that setting from a popup, by name.  This will facilitate easy mode-switching.  With this, it would then be possible to always have a single fixed set of panels, and just quickly update what is where.
 
