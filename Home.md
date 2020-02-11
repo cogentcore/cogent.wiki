@@ -1,12 +1,13 @@
 The Gide Wiki contains documentation for end-users and developers.
 
 Users:
-* [[Install|Install]] -- how to install the app on different platforms.
-* [[Intro|Intro]] -- basic intro to overall use.
-    + [[Keyboard Shortcuts|Keyboard Shortcuts]] -- everything can be done from the keyboard..
-    + [[Editing|Editing]] -- tips for editing
-    + [[Commands|Commands]] -- how the command system works
+* [[Install]] -- how to install the app on different platforms.
+* [[Intro]] -- basic intro to overall use.
+    + [[Keyboard Shortcuts]] -- everything can be done from the keyboard..
+    + [[Editing]] -- tips for editing
+    + [[Commands]] -- how the command system works
+    + [[Debugger]] -- how to use the debugger
 
 Developers:
-* [[Design|Design]] -- notes / discussion of overall design
-* [[Links|Links]] -- standards for internally-consumed URL addresses within Gide
+* [[Design]] -- notes / discussion of overall design
+* [[Links]] -- standards for internally-consumed URL addresses within Gide
