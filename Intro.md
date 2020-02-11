@@ -11,20 +11,19 @@ Unlike some IDE's, Gide is specifically "polymorphic" wrt languages within a pro
 
 A major design goal for Gide is to replicate the `emacs`-like ability to use relatively-easy-to-remember keyboard sequences to do just about everything, without ever touching the mouse.  See [[Keyboard Shortcuts|Keyboard Shortcuts]] for more info and tips.  Once you become facile with this way of working, you'll save your tendons a lot of wear-and-tear, and also work a lot faster in general.  The shortcuts are all editable in the [[Gide Preferences|Gide Preferences]] (in the "gide" app menu).
 
-There are 5 (and only 5!) panels in a Gide project.  You can use the `Splits` menu to configure these in different customizable ways depending on what you're working on.
+There are 4 (and only 4!) panels in a Gide project.  You can use the `Splits` menu to configure these in different customizable ways depending on what you're working on.
 
-* __File Browser__ (on the left) -- click on files here to edit / run / view etc.  Use the [[Context Menu|Context Menu]] (hint: *always check the context menu!* -- i.e., right-mouse-click or whatever it is on your Mac) to run commands, or delete, rename, etc files (multiple files can be operated on at once).  You can also use drag-and-drop to move files into other subdirectories etc.
+* __File Browser__ (on the left) -- click on files here to edit / run / view etc.  Use the [[Context Menu]] (hint: *always check the context menu!* -- i.e., right-mouse-click or whatever it is on your Mac) to run commands, or delete, rename, etc files (multiple files can be operated on at once).  You can also use drag-and-drop to move files into other subdirectories etc.
 
 * __Text Editor(s)__ (up to 2) -- this is obviously where you do your editing.  Many functions work on the *active* text view, which is brighter than the other one (e.g., the `Open`, `Save`, `Edit` etc buttons.
 
-* __Main Tabs__ -- this is where the output of the commands goes -- e.g., the output of your `make` or `build` commands, etc.  Also, `Find` and other such functions open interactive gui's there.  In the future, the debugger will open a tab there.  You can hit the `x` on a tab to kill a running process if you need to. 
+    + A key design feature (borrowed from emacs) is that either editor window can view any given underlying file (buffer), and that a typical workflow involves jumping frequently between these two editors and loading different files between each (including looking at two different regions of the same file).  This is different from the typical tabs-based design where each editor window has a fixed set of file tabs associated with it.  Once you learn the relevant shortcuts for switching between panels and selecting files to view in a given panel, it becomes a very fluid and powerful way of working.
 
-* __Vis Tabs__ -- these are used for visualization output, for example viewing images, or output from programs you're running interactively within gide that do things like plot data or provide more complex interactive guis.  All of these are TBD, including planned 3D visualization support within GoGi.
+    + The right-most editor window is "special" in that actions in the Tab views always operate on it.
 
-As discussed in the [[Design|Design]] page, the idea here is to have a really simple overall plan, with easy customization of what panels are visible for different use-cases, so you know exactly where to look for anything.  We rely on tabs to hold all the many different kinds of output etc, and support multi-row tabs and a menu so you can really load them up (TBD).
+* __Tabs__ -- contains all special-purpose "views" (Find, Debug, Symbols..), and where the output of commands goes -- e.g., the output of your `make` or `build` commands, etc.  You can hit the `x` on a tab to kill a running process if you need to, and that's also how you close the debugger.
 
-The overall `Build` and `Run` commands are defined in the `File/Project Prefs...` (along with many other important project settings) -- strongly suggest setting all those.  Also the `Gide Preferences` has many important general settings that will also be used as defaults for new projects.
+As discussed in the [[Design]] page, the idea here is to have a really simple overall plan, with easy customization of what panels are visible for different use-cases, so you know exactly where to look for anything.  We rely on tabs to hold all the many different kinds of output etc, and support multi-row tabs and a menu so you can really load them up (TBD).
 
-# Subtopics
+The overall `Build` and `Run` commands are defined in the `File/Project Prefs...` (along with many other important project settings) -- strongly suggest setting all those.  You can also select the executable to run (and debug) from the file tree context menu or in the Command menu.  Also both the `GoGi` and `Gide Preferences` has many important general settings that will also be used as defaults for new projects.
 
-* [[Editing|Editing]] -- tips for editing files
