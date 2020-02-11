@@ -17,6 +17,8 @@ There are 4 (and only 4!) panels in a Gide project.  You can use the `Splits` me
 
     + It knows about your VCS (version control system, e.g., git or svn) and color-codes files according to whether they are under VCS control or not, and have been edited since last commit.  File actions automatically work through the VCS (e.g., rename, move, delete etc).
 
+    + The folders that are currently open in the File Browser determine which files are searched in Find / Replace!  So you can regulate that scope dynamically I that way (you can also tell Find to only look in the current Directory or other options too).
+
     + You can open files outside of the scope of the current file tree (e.g., using the Open action, or through Lookup or Debugging) -- they will show up at the top of the list under `[external files]`.  These are automatically excluded from any file operations.
 
 * __Text Editor(s)__ (up to 2) -- this is obviously where you do your editing.  Many functions work on the *active* text view, which is brighter than the other one (e.g., the `Open`, `Save`, `Edit` etc buttons.
