@@ -14,4 +14,5 @@ Here are some tips for editing.
 
 * The interactive "query-replace" function has a `Lexical Items` option, which is key for replacing short variable names like `i` which appear in many words etc -- it will only find cases of `i` that are separate lexical items (variables, etc).
 
+* The full "kill ring" of prior cut / paste items is available with `Shift-Ctrl-Y` in a chooser -- very convenient to grab something you were pasting previously.  As in emacs, it moves any used item up to top so subsequent paste will be of that as well.
 
