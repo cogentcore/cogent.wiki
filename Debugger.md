@@ -24,7 +24,7 @@ If you toggle a breakpoint On / Off in the Breaks view, that just tells the debu
 
 # Find Frames
  
-Particularly in Go, there can be a large number of Tasks (Go routines), most of which are at `runtime.gopark` as they wait for one thing or another, making it impossible to see from the `Task` list where something of interest might be.
+Particularly in Go, there can be a large number of Tasks (Go routines), most of which are at `runtime.gopark` as they wait for one thing or another, making it impossible to see from the `Task` list where something of interest might be (note: it does already try to avoid showing the runtime frames in the Task list, but that does not guarantee showing the frames of particular interest).
 
 Find Frames, which you access via the context menu on a file you're viewing, will show you exactly those Frames across all the Tasks / Threads that have some stack frame which is in that file.  The frames are sorted in order of how close they are to the line you clicked on when you did Find Frames.  This makes it very easy to find the frames of interest.
 
