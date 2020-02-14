@@ -22,6 +22,12 @@ All breakpoints will be auto-deleted when you close the debugger tab to quit a d
 
 If you toggle a breakpoint On / Off in the Breaks view, that just tells the debugger whether to actually use a given breakpoint, but doesn't officially "delete" it -- it will still show up in the textview.  If you want to fully delete it, you can toggle it off in the textview.
 
+# Find Frames
+ 
+Particularly in Go, there can be a large number of Tasks (Go routines), most of which are at `runtime.gopark` as they wait for one thing or another, making it impossible to see from the `Task` list where something of interest might be.
+
+Find Frames, which you access via the context menu on a file you're viewing, will show you exactly those Frames across all the Tasks / Threads that have some stack frame which is in that file.  The frames are sorted in order of how close they are to the line you clicked on when you did Find Frames.  This makes it very easy to find the frames of interest.
+
 # Params
 
 See the `Project Prefs` for `Debug` params that control how much detail is returned about variables, and optional args you can pass to the debugger as needed.
