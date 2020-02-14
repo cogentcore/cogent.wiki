@@ -7,6 +7,7 @@ Users:
     + [[Editing]] -- tips for editing
     + [[Commands]] -- how the command system works
     + [[Debugger]] -- how to use the debugger
+    + [[Go Modules]] -- tips about working with Go modules
 
 Developers:
 * [[Design]] -- notes / discussion of overall design
