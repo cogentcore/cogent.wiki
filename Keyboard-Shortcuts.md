@@ -3,7 +3,8 @@ You can customize your keyboard shortcuts in the `gide/Gide Preferences` setting
 Important: there is a [[Context Menu|Context Menu]] option for the key shortcut fields, to `Clear` the field if you e.g., don't want a two-key sequence and just want a single key.
 
 # Emacs mode
-The KeyMaps "MacEmacs" & "LinuxEmacs" include these emacs mappings
+
+The KeyMaps "MacEmacs" & "LinuxEmacs" include the following emacs mappings.
 
 Not *everything* in emacs is intended to be supported, but the most important keyboard functions are there, including a few that work slightly differently.  In general for the `Ctrl-X` and `Ctrl-C` execute / command prefixes, the subsequent key sequence can be *either* with a Ctrl or not, just because sometimes it is easier to keep the ctrl key down (except where there is a precedent for each use).
 
@@ -29,15 +30,17 @@ Not *everything* in emacs is intended to be supported, but the most important ke
 
 * `Ctrl+/` = `Undo` -- this is one of several "standard" keys for undo.  Set the `Emacs Undo` option to enable the "undo the undo" native behavior of emacs, where typing any non-undo key causes all the undo actions to be added to the undo stack, so you can then do redo by just doing more undos at that point.
 
-* `Ctrl-X Ctrl-X` = rectangle cut is *TBD* but high priority.
+* `Ctrl-X Ctrl-X`, `Ctrl-X Alt-W`, `Ctrl-X Ctrl-Y` = rectangle versions of cut, copy, and paste, respectively -- can be very handy for repeated edits across multiple lines.
 
 * `Ctrl+[`, `Ctrl+]` = `mark-ring` -- the emacs native commands for going to previous marks (set-mark-command) doesn't have a good default key, so we're using the web standard `Ctrl+[` and `Ctrl+]` (also ⌘ versions on the mac) for prev / next history.  cursor positions are saved "heuristically" at important junctures, not just mark sets (i.e., select toggle, `Ctrl+space`).  these can be extremely handy!  they are also stored with the buffer.
 
-* `Ctrl-S` = interactive search, which works just like in emacs.  this is great for within-file searching.  Use "standard" Command+F for cross-file find / replace.
+* `Ctrl-S` = interactive search, which works just like in emacs.  this is great for within-file searching (including in the Console and other command outputs).  Use "standard" Command+F for cross-file find / replace.
 
 * `Ctrl-R` = query-replace (instead of `M-%`) -- it is mapped to `Ctrl-R` by default as more mnemonic and easier to type -- it is avail directly in TextView, so has a single-length sequence.  doesn't need full Gide.
 
 * `Ctrl-L` = recenter --  works with 3 different modes as you repeat, as in emacs.
+
+* `Ctrl-T` = transpose letters (also Alt version for words).
 
 # Non-Emacs Versions
 
