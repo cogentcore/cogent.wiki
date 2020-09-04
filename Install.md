@@ -8,7 +8,7 @@ This will ensure that your OS-specific dependencies are all working -- again see
 
 ## Modules version
 
-We're assuming you've read the discussion of go modules in the GoGi install page.  Only a modules version of the install is provided here:
+We're assuming you've read the discussion of go modules in the GoGi install page.  Only a modules version of the install is provided here -- we have found that often the delve debugger changes its API in the current source code without releasing a new version, so definitely use the modules version if you're getting any kind of build errors:
 
 ```bash
 $ cd <anywhere you want to install>
@@ -18,6 +18,8 @@ $ go build
 $ ./gide &
 $ go install  # installs into ~/go/bin -- you can also copy gide into /usr/local/bin
 ```
+
+
 
 # Mac
 
