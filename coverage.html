@@ -11170,6 +11170,7 @@ import (
         "cogentcore.org/core/gi"
         "cogentcore.org/core/giv"
         "cogentcore.org/core/paint"
+        "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor"
 )
 
@@ -11396,7 +11397,10 @@ func (ge *CodeView) CommitNoChecks() <span class="cov0" title="0">{
         d := gi.NewBody().AddTitle("Commit message").
                 AddText("Please enter your commit message here. Remember that this is essential documentation. Author information comes from the Cogent Core User Settings.")
         tf := gi.NewTextField(d)
-        d.AddBottomBar(func(parent gi.Widget) </span><span class="cov0" title="0">{
+        tf.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Min.X.Ch(80)
+        }</span>)
+        <span class="cov0" title="0">d.AddBottomBar(func(parent gi.Widget) </span><span class="cov0" title="0">{
                 d.AddCancel(parent)
                 d.AddOK(parent).SetText("Commit").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         val := tf.Text()
