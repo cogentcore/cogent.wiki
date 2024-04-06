@@ -2909,8 +2909,8 @@ func main() {<span class="cov0" title="0">
                         //         fmt.Printf("Doing final Quit cleanup here..\n")
                         // })
 
-                        code.InitPrefs()
-                        piv.InitPrefs()
+                        code.InitSettings()
+                        piv.InitSettings()
 
                         code.TheConsole.Init("") // must do this after changing stdout
 
@@ -4208,7 +4208,7 @@ func (cm *Commands) OpenSettings() error <span class="cov0" title="0">{ //gti:ad
 
 // SaveSettings saves custom Commands to the app settings directory, using
 // CommandSettingsFilename.
-func (cm *Commands) SavePrefs() error <span class="cov0" title="0">{ //gti:add
+func (cm *Commands) SaveSettings() error <span class="cov0" title="0">{ //gti:add
         pdir := gi.TheApp.AppDataDir()
         pnm := filepath.Join(pdir, CommandSettingsFilename)
         CustomCommandsChanged = false
@@ -7584,7 +7584,7 @@ func (kf *KeySeq) UnmarshalText(b []byte) error <span class="cov8" title="1">{
 type KeySeqMap map[KeySeq]KeyFuns
 
 // ActiveKeyMap points to the active map -- users can set this to an
-// alternative map in Prefs
+// alternative map in Settings
 var ActiveKeyMap *KeySeqMap
 
 // ActiveKeyMapName is the name of the active keymap
@@ -7783,7 +7783,7 @@ func (km KeyMapsItem) Label() string <span class="cov0" title="0">{
         return km.Name
 }</span>
 
-// KeyMaps is a list of KeyMap's -- users can edit these in Prefs -- to create
+// KeyMaps is a list of KeyMap's -- users can edit these in Settings -- to create
 // a custom one, just duplicate an existing map, rename, and customize
 type KeyMaps []KeyMapsItem //gti:add
 
@@ -8430,7 +8430,7 @@ func (se *SettingsData) Defaults() <span class="cov0" title="0">{
         }
 }</span>
 
-// Defaults are the defaults for FilePrefs
+// Defaults are the defaults for FileSettings
 func (se *FileSettings) Defaults() <span class="cov0" title="0">{
         se.DirsOnTop = true
 }</span>
@@ -8447,9 +8447,9 @@ func (se *SettingsData) Save() error <span class="cov0" title="0">{
                 AvailableLangs.SaveSettings()
         }</span>
         <span class="cov0" title="0">if se.SaveCmds </span><span class="cov0" title="0">{
-                CustomCommands.SavePrefs()
+                CustomCommands.SaveSettings()
         }</span>
-        <span class="cov0" title="0">AvailableSplits.SavePrefs()
+        <span class="cov0" title="0">AvailableSplits.SaveSettings()
         AvailableRegisters.SaveSettings()
         return err</span>
 }
@@ -9161,9 +9161,9 @@ func (lt *Splits) Names() []string <span class="cov8" title="1">{
         <span class="cov8" title="1">return nms</span>
 }
 
-// PrefsSplitsFilename is the name of the settings file in App prefs
+// SplitsSettingsFilename is the name of the settings file in App prefs
 // directory for saving / loading the default AvailSplits
-var PrefsSplitsFilename = "splits_prefs.json"
+var SplitsSettingsFilename = "splits-settings.json"
 
 // FixLen ensures that there are exactly 4 splits in each
 func (lt *Splits) FixLen() <span class="cov8" title="1">{
@@ -9196,7 +9196,7 @@ func (lt *Splits) Save(filename gi.Filename) error <span class="cov0" title="0">
 // OpenSettings opens Splits from App standard prefs directory, using PrefSplitsFilename
 func (lt *Splits) OpenSettings() error <span class="cov0" title="0">{ //gti:add
         pdir := gi.TheApp.AppDataDir()
-        pnm := filepath.Join(pdir, PrefsSplitsFilename)
+        pnm := filepath.Join(pdir, SplitsSettingsFilename)
         AvailableSplitsChanged = false
         err := lt.Open(gi.Filename(pnm))
         if err == nil </span><span class="cov0" title="0">{
@@ -9205,11 +9205,11 @@ func (lt *Splits) OpenSettings() error <span class="cov0" title="0">{ //gti:add
         <span class="cov0" title="0">return err</span>
 }
 
-// SavePrefs saves Splits to App standard prefs directory, using PrefSplitsFilename
-func (lt *Splits) SavePrefs() error <span class="cov0" title="0">{ //gti:add
+// SaveSettings saves Splits to App standard prefs directory, using PrefSplitsFilename
+func (lt *Splits) SaveSettings() error <span class="cov0" title="0">{ //gti:add
         lt.FixLen()
         pdir := gi.TheApp.AppDataDir()
-        pnm := filepath.Join(pdir, PrefsSplitsFilename)
+        pnm := filepath.Join(pdir, SplitsSettingsFilename)
         AvailableSplitsChanged = false
         AvailableSplitNames = lt.Names()
         return lt.Save(gi.Filename(pnm))
@@ -10062,7 +10062,7 @@ func CmdsView(pt *Commands) <span class="cov0" title="0">{
                 CustomCommandsChanged = true
         }</span>)
         <span class="cov0" title="0">d.AddAppBar(func(tb *gi.Toolbar) </span><span class="cov0" title="0">{
-                giv.NewFuncButton(tb, pt.SavePrefs).SetText("Save to settings").
+                giv.NewFuncButton(tb, pt.SaveSettings).SetText("Save to settings").
                         SetIcon(icons.Save).SetKey(keyfun.Save).
                         StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(CustomCommandsChanged &amp;&amp; pt == &amp;CustomCommands) }</span>)
                 <span class="cov0" title="0">oj := giv.NewFuncButton(tb, pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keyfun.Open)
@@ -10130,7 +10130,7 @@ func SplitsView(pt *Splits) <span class="cov0" title="0">{
         }</span>)
 
         <span class="cov0" title="0">d.AddAppBar(func(tb *gi.Toolbar) </span><span class="cov0" title="0">{
-                giv.NewFuncButton(tb, pt.SavePrefs).SetText("Save to settings").
+                giv.NewFuncButton(tb, pt.SaveSettings).SetText("Save to settings").
                         SetIcon(icons.Save).SetKey(keyfun.Save).
                         StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(AvailableSplitsChanged &amp;&amp; pt == &amp;StandardSplits) }</span>)
                 <span class="cov0" title="0">oj := giv.NewFuncButton(tb, pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keyfun.Open)
@@ -10891,7 +10891,7 @@ func (ge *CodeView) OpenProj(filename gi.Filename) *CodeView <span class="cov0" 
                 code.SavePaths()
                 ge.SetName(pnm)
                 ge.Scene.SetName(pnm)
-                ge.ApplyPrefs()
+                ge.ApplySettings()
                 ge.UpdateFiles()
                 ge.SetWindowNameTitle()
         }</span>
@@ -10972,7 +10972,7 @@ func (ge *CodeView) SaveProjAs(filename gi.Filename) bool <span class="cov0" tit
         code.SavePaths()
         ge.Settings.ProjFilename = filename
         ge.ProjFilename = ge.Settings.ProjFilename
-        ge.GrabPrefs()
+        ge.GrabSettings()
         ge.Settings.Save(filename)
         ge.Files.UpdatePath(string(filename))
         ge.Changed = false
@@ -12942,17 +12942,17 @@ func (ge *CodeView) Defaults() <span class="cov0" title="0">{
         ge.Settings.Debug = cdebug.DefaultParams
 }</span>
 
-// GrabPrefs grabs the current project preference settings from various
+// GrabSettings grabs the current project preference settings from various
 // places, e.g., prior to saving or editing.
-func (ge *CodeView) GrabPrefs() <span class="cov0" title="0">{
+func (ge *CodeView) GrabSettings() <span class="cov0" title="0">{
         sv := ge.Splits()
         ge.Settings.Splits = sv.Splits
         ge.Settings.Dirs = ge.Files.Dirs
 }</span>
 
-// ApplyPrefs applies current project preference settings into places where
+// ApplySettings applies current project preference settings into places where
 // they are used -- only for those done prior to loading
-func (ge *CodeView) ApplyPrefs() <span class="cov0" title="0">{
+func (ge *CodeView) ApplySettings() <span class="cov0" title="0">{
         ge.ProjFilename = ge.Settings.ProjFilename
         ge.ProjRoot = ge.Settings.ProjRoot
         if ge.Files != nil </span><span class="cov0" title="0">{
@@ -12976,9 +12976,9 @@ func (ge *CodeView) ApplyPrefs() <span class="cov0" title="0">{
         <span class="cov0" title="0">gi.UpdateAll()</span> // drives full rebuild
 }
 
-// ApplyPrefsAction applies current settings to the project, and updates the project
-func (ge *CodeView) ApplyPrefsAction() <span class="cov0" title="0">{
-        ge.ApplyPrefs()
+// ApplySettingsAction applies current settings to the project, and updates the project
+func (ge *CodeView) ApplySettingsAction() <span class="cov0" title="0">{
+        ge.ApplySettings()
         ge.SplitsSetView(ge.Settings.SplitName)
         ge.SetStatus("Applied prefs")
 }</span>
@@ -12988,7 +12988,7 @@ func (ge *CodeView) EditProjSettings() <span class="cov0" title="0">{ //gti:add
         sv := code.ProjSettingsView(&amp;ge.Settings)
         if sv != nil </span><span class="cov0" title="0">{
                 sv.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                        ge.ApplyPrefsAction()
+                        ge.ApplySettingsAction()
                 }</span>)
         }
 }
@@ -13019,7 +13019,7 @@ func (ge *CodeView) SplitsSave(split code.SplitName) <span class="cov0" title="0
         sp, _, ok := code.AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
                 sp.SaveSplits(sv.Splits)
-                code.AvailableSplits.SavePrefs()
+                code.AvailableSplits.SaveSettings()
         }</span>
 }
 
@@ -13028,7 +13028,7 @@ func (ge *CodeView) SplitsSave(split code.SplitName) <span class="cov0" title="0
 func (ge *CodeView) SplitsSaveAs(name, desc string) <span class="cov0" title="0">{ //gti:add
         sv := ge.Splits()
         code.AvailableSplits.Add(name, desc, sv.Splits)
-        code.AvailableSplits.SavePrefs()
+        code.AvailableSplits.SaveSettings()
 }</span>
 
 // SplitsEdit opens the SplitsView editor to customize saved splitter settings
@@ -15177,7 +15177,7 @@ import (
 )
 
 func main() <span class="cov0" title="0">{
-        vector.InitPrefs()
+        vector.InitSettings()
 
         ofs := gi.TheApp.OpenFiles()
 
@@ -15780,7 +15780,7 @@ func (es *EditState) StartRecents(pos image.Point) <span class="cov0" title="0">
 // PosInLastSelect returns true if position is within tolerance of
 // last selection point
 func (es *EditState) PosInLastSelect(pos image.Point) bool <span class="cov0" title="0">{
-        tol := image.Point{Prefs.SnapTol, Prefs.SnapTol}
+        tol := image.Point{Settings.SnapTol, Settings.SnapTol}
         bb := image.Rectangle{Min: es.LastSelectPos.Sub(tol), Max: es.LastSelectPos.Add(tol)}
         return pos.In(bb)
 }</span>
@@ -16505,7 +16505,7 @@ var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/cogent/vector.PhysSize",
 
 var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/cogent/vector.Preferences", IDName: "preferences", Doc: "Preferences is the overall Vector preferences", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Fields: []gti.Field{{Name: "Size", Doc: "default physical size, when app is started without opening a file"}, {Name: "Colors", Doc: "active color preferences"}, {Name: "ColorSchemes", Doc: "named color schemes -- has Light and Dark schemes by default"}, {Name: "ShapeStyle", Doc: "default shape styles"}, {Name: "TextStyle", Doc: "default text styles"}, {Name: "PathStyle", Doc: "default line styles"}, {Name: "LineStyle", Doc: "default line styles"}, {Name: "VectorDisp", Doc: "turns on the grid display"}, {Name: "SnapVector", Doc: "snap positions and sizes to underlying grid"}, {Name: "SnapGuide", Doc: "snap positions and sizes to line up with other elements"}, {Name: "SnapNodes", Doc: "snap node movements to align with guides"}, {Name: "SnapTol", Doc: "number of screen pixels around target point (in either direction) to snap"}, {Name: "SplitName", Doc: "named-split config in use for configuring the splitters"}, {Name: "EnvVars", Doc: "environment variables to set for this app -- if run from the command line, standard shell environment variables are inherited, but on some OS's (Mac), they are not set when run as a gui app"}, {Name: "Changed", Doc: "flag that is set by StructView by virtue of changeflag tag, whenever an edit is made.  Used to drive save menus etc."}}})
 
-var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/cogent/vector.ColorPrefs", IDName: "color-prefs", Doc: "ColorPrefs for", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Fields: []gti.Field{{Name: "Background", Doc: "drawing background color"}, {Name: "Border", Doc: "border color of the drawing"}, {Name: "Vector", Doc: "grid line color"}}})
+var _ = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/cogent/vector.ColorSettings", IDName: "color-prefs", Doc: "ColorSettings for", Directives: []gti.Directive{{Tool: "gti", Directive: "add"}}, Fields: []gti.Field{{Name: "Background", Doc: "drawing background color"}, {Name: "Border", Doc: "border color of the drawing"}, {Name: "Vector", Doc: "grid line color"}}})
 
 // SVGViewType is the [gti.Type] for [SVGView]
 var SVGViewType = gti.AddType(&amp;gti.Type{Name: "cogentcore.org/cogent/vector.SVGView", IDName: "svg-view", Doc: "SVGView is the element for viewing, interacting with the SVG", Embeds: []gti.Field{{Name: "SVG"}}, Fields: []gti.Field{{Name: "VectorView", Doc: "the parent vectorview"}, {Name: "Trans", Doc: "view translation offset (from dragging)"}, {Name: "Scale", Doc: "view scaling (from zooming)"}, {Name: "Grid", Doc: "grid spacing, in native ViewBox units"}, {Name: "VectorEff", Doc: "effective grid spacing given Scale level"}, {Name: "BgPixels", Doc: "background pixels, includes page outline and grid"}, {Name: "bgTrans", Doc: "bg rendered translation"}, {Name: "bgScale", Doc: "bg rendered scale"}, {Name: "bgVectorEff", Doc: "bg rendered grid"}}, Instance: &amp;SVGView{}})
@@ -16955,7 +16955,7 @@ func (sv *SVGView) VectorDots() (float32, mat32.Vec2) <span class="cov0" title="
 // Tolerance is determined by preferences.  Returns true if snapped.
 func SnapToPt(val, snap float32) (float32, bool) <span class="cov0" title="0">{
         d := mat32.Abs(val - snap)
-        if d &lt;= float32(Prefs.SnapTol) </span><span class="cov0" title="0">{
+        if d &lt;= float32(Settings.SnapTol) </span><span class="cov0" title="0">{
                 return snap, true
         }</span>
         <span class="cov0" title="0">return val, false</span>
@@ -16967,14 +16967,14 @@ func SnapToPt(val, snap float32) (float32, bool) <span class="cov0" title="0">{
 func SnapToIncr(val, off, incr float32) (float32, bool) <span class="cov0" title="0">{
         nint := mat32.Round((val-off)/incr)*incr + off
         dint := mat32.Abs(val - nint)
-        if dint &lt;= float32(Prefs.SnapTol) </span><span class="cov0" title="0">{
+        if dint &lt;= float32(Settings.SnapTol) </span><span class="cov0" title="0">{
                 return nint, true
         }</span>
         <span class="cov0" title="0">return val, false</span>
 }
 
 func (sv *SVGView) SnapPointToVector(rawpt mat32.Vec2) mat32.Vec2 <span class="cov0" title="0">{
-        if !Prefs.SnapVector </span><span class="cov0" title="0">{
+        if !Settings.SnapVector </span><span class="cov0" title="0">{
                 return rawpt
         }</span>
         <span class="cov0" title="0">grinc, groff := sv.VectorDots()
@@ -16989,7 +16989,7 @@ func (sv *SVGView) SnapPointToVector(rawpt mat32.Vec2) mat32.Vec2 <span class="c
 func (sv *SVGView) SnapPoint(rawpt mat32.Vec2) mat32.Vec2 <span class="cov0" title="0">{
         es := sv.EditState()
         snpt := sv.SnapPointToVector(rawpt)
-        if !Prefs.SnapGuide </span><span class="cov0" title="0">{
+        if !Settings.SnapGuide </span><span class="cov0" title="0">{
                 return snpt
         }</span>
         <span class="cov0" title="0">clDst := [2]float32{float32(math.MaxFloat32), float32(math.MaxFloat32)}
@@ -17046,7 +17046,7 @@ func (sv *SVGView) SnapPoint(rawpt mat32.Vec2) mat32.Vec2 <span class="cov0" tit
 // aligning movement of bbox edges / centers relative to other bboxes..
 // returns snapped bbox.
 func (sv *SVGView) SnapBBox(rawbb mat32.Box2) mat32.Box2 <span class="cov0" title="0">{
-        if !Prefs.SnapGuide </span><span class="cov0" title="0">{
+        if !Settings.SnapGuide </span><span class="cov0" title="0">{
                 return rawbb
         }</span>
         <span class="cov0" title="0">es := sv.EditState()
@@ -18616,7 +18616,7 @@ func (pv *PaintView) Config() <span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>)
 
-        <span class="cov0" title="0">sty := &amp;Prefs.ShapeStyle
+        <span class="cov0" title="0">sty := &amp;Settings.ShapeStyle
 
         spl := gi.NewLayout(pv, "stroke-lab")
         gi.NewLabel(spl).SetText("&lt;b&gt;Stroke Paint:  &lt;/b&gt;")
@@ -18636,7 +18636,7 @@ func (pv *PaintView) Config() <span class="cov0" title="0">{
                 }</span>
         })
 
-        // uncb.SetCurrentIndex(int(Prefs.Size.Units))
+        // uncb.SetCurrentIndex(int(Settings.Size.Units))
         <span class="cov0" title="0">gi.NewChooser(wr, "width-units").SetEnum(units.UnitsN).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 if pv.IsStrokeOn() </span><span class="cov0" title="0">{
                         pv.VectorView.SetStrokeWidth(pv.StrokeWidthProp(), false)
@@ -19026,10 +19026,10 @@ func (vv *VectorView) ConfigNodeToolbar() <span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov0" title="0">grs := gi.NewSwitch(tb, "snap-node").SetText("Snap Node").SetChecked(Prefs.SnapNodes).
+        <span class="cov0" title="0">grs := gi.NewSwitch(tb, "snap-node").SetText("Snap Node").SetChecked(Settings.SnapNodes).
                 SetTooltip("snap movement and sizing of nodes, using overall snap settings")
         grs.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                Prefs.SnapNodes = grs.IsChecked()
+                Settings.SnapNodes = grs.IsChecked()
         }</span>)
 
         <span class="cov0" title="0">gi.NewSeparator(tb)
@@ -19305,7 +19305,7 @@ func (sv *SVGView) SpriteNodeDrag(idx int, win *gi.Window, me *mouse.DragEvent) 
         if me.HasAnyModifier(key.Control) {
                 mpt, _ = sv.ConstrainPoint(spt, mpt)
         }
-        if Prefs.SnapNodes {
+        if Settings.SnapNodes {
                 mpt = sv.SnapPoint(mpt)
         }
 
@@ -19547,10 +19547,10 @@ type Preferences struct { //gti:add
         Size PhysSize
 
         // active color preferences
-        Colors ColorPrefs
+        Colors ColorSettings
 
         // named color schemes -- has Light and Dark schemes by default
-        ColorSchemes map[string]*ColorPrefs
+        ColorSchemes map[string]*ColorSettings
 
         // default shape styles
         ShapeStyle styles.Paint
@@ -19629,30 +19629,30 @@ func (pf *Preferences) Update() <span class="cov0" title="0">{
         pf.Size.Update()
 }</span>
 
-// Prefs are the overall Vector preferences
-var Prefs = Preferences{}
+// Settings are the overall Vector preferences
+var Settings = Preferences{}
 
-// InitPrefs must be called at startup in mainrun()
-func InitPrefs() <span class="cov0" title="0">{
+// InitSettings must be called at startup in mainrun()
+func InitSettings() <span class="cov0" title="0">{
         gi.TheApp.SetName("Cogent Vector")
-        Prefs.Defaults()
-        Prefs.Open()
+        Settings.Defaults()
+        Settings.Open()
         // OpenPaths() // todo
 }</span>
 
-// PrefsFileName is the name of the preferences file in GoGi prefs directory
-var PrefsFileName = "grid_prefs.json"
+// SettingsFileName is the name of the preferences file in GoGi prefs directory
+var SettingsFileName = "grid_prefs.json"
 
 // Open preferences from GoGi standard prefs directory, and applies them
 func (pf *Preferences) Open() error <span class="cov0" title="0">{
         pdir := goosi.TheApp.AppDataDir()
-        pnm := filepath.Join(pdir, PrefsFileName)
+        pnm := filepath.Join(pdir, SettingsFileName)
         b, err := ioutil.ReadFile(pnm)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov0" title="0">err = json.Unmarshal(b, pf)
-        // AvailSplits.OpenPrefs() // todo
+        // AvailSplits.OpenSettings() // todo
         pf.ApplyEnvVars()
         pf.Changed = false
         return err</span>
@@ -19661,7 +19661,7 @@ func (pf *Preferences) Open() error <span class="cov0" title="0">{
 // Save Preferences to GoGi standard prefs directory
 func (pf *Preferences) Save() error <span class="cov0" title="0">{
         pdir := goosi.TheApp.AppDataDir()
-        pnm := filepath.Join(pdir, PrefsFileName)
+        pnm := filepath.Join(pdir, SettingsFileName)
         b, err := json.MarshalIndent(pf, "", "  ")
         if err != nil </span><span class="cov0" title="0">{
                 log.Println(err)
@@ -19671,7 +19671,7 @@ func (pf *Preferences) Save() error <span class="cov0" title="0">{
         if err != nil </span><span class="cov0" title="0">{
                 log.Println(err)
         }</span>
-        <span class="cov0" title="0">AvailableSplits.SavePrefs()
+        <span class="cov0" title="0">AvailableSplits.SaveSettings()
         pf.Changed = false
         return err</span>
 }
@@ -19733,7 +19733,7 @@ func (pf *Preferences) UpdateAll() {<span class="cov0" title="0">
 }</span>
 
 /*
-// PreferencesProps define the Toolbar and MenuBar for StructView, e.g., giv.PrefsView
+// PreferencesProps define the Toolbar and MenuBar for StructView, e.g., giv.SettingsView
 var PreferencesProps = ki.Props{
         "MainMenu": ki.PropSlice{
                 {"AppMenu", ki.BlankProp{}},
@@ -19791,10 +19791,10 @@ var PreferencesProps = ki.Props{
 */
 
 /////////////////////////////////////////////////////////////////////////////////
-//   ColorPrefs
+//   ColorSettings
 
-// ColorPrefs for
-type ColorPrefs struct { //gti:add
+// ColorSettings for
+type ColorSettings struct { //gti:add
 
         // drawing background color
         Background color.Color
@@ -19806,31 +19806,31 @@ type ColorPrefs struct { //gti:add
         Vector color.Color
 }
 
-func (pf *ColorPrefs) Defaults() <span class="cov0" title="0">{
+func (pf *ColorSettings) Defaults() <span class="cov0" title="0">{
         pf.Background = colors.White
         pf.Border = colors.Black
         pf.Vector = color.RGBA{220, 220, 220, 255}
 }</span>
 
-func (pf *ColorPrefs) DarkDefaults() <span class="cov0" title="0">{
+func (pf *ColorSettings) DarkDefaults() <span class="cov0" title="0">{
         pf.Background = colors.Black
         pf.Border = color.RGBA{102, 102, 102, 255}
         pf.Vector = color.RGBA{40, 40, 40, 255}
 }</span>
 
-func DefaultColorSchemes() map[string]*ColorPrefs <span class="cov0" title="0">{
-        cs := map[string]*ColorPrefs{}
-        lc := &amp;ColorPrefs{}
+func DefaultColorSchemes() map[string]*ColorSettings <span class="cov0" title="0">{
+        cs := map[string]*ColorSettings{}
+        lc := &amp;ColorSettings{}
         lc.Defaults()
         cs["Light"] = lc
-        dc := &amp;ColorPrefs{}
+        dc := &amp;ColorSettings{}
         dc.DarkDefaults()
         cs["Dark"] = dc
         return cs
 }</span>
 
 // OpenJSON opens colors from a JSON-formatted file.
-func (pf *ColorPrefs) OpenJSON(filename gi.Filename) error <span class="cov0" title="0">{
+func (pf *ColorSettings) OpenJSON(filename gi.Filename) error <span class="cov0" title="0">{
         b, err := ioutil.ReadFile(string(filename))
         if err != nil </span><span class="cov0" title="0">{
                 gi.ErrorDialog(nil, err, "File Not Found")
@@ -19841,7 +19841,7 @@ func (pf *ColorPrefs) OpenJSON(filename gi.Filename) error <span class="cov0" ti
 }
 
 // SaveJSON saves colors to a JSON-formatted file.
-func (pf *ColorPrefs) SaveJSON(filename gi.Filename) error <span class="cov0" title="0">{
+func (pf *ColorSettings) SaveJSON(filename gi.Filename) error <span class="cov0" title="0">{
         b, err := json.MarshalIndent(pf, "", "  ")
         if err != nil </span><span class="cov0" title="0">{
                 log.Println(err) // unlikely
@@ -19855,16 +19855,16 @@ func (pf *ColorPrefs) SaveJSON(filename gi.Filename) error <span class="cov0" ti
         <span class="cov0" title="0">return err</span>
 }
 
-// SetToPrefs sets this color scheme as the current active setting in overall
+// SetToSettings sets this color scheme as the current active setting in overall
 // default prefs.
-func (pf *ColorPrefs) SetToPrefs() <span class="cov0" title="0">{
-        Prefs.Colors = *pf
-        Prefs.UpdateAll()
+func (pf *ColorSettings) SetToSettings() <span class="cov0" title="0">{
+        Settings.Colors = *pf
+        Settings.UpdateAll()
 }</span>
 
 /*
-// ColorPrefsProps defines the Toolbar
-var ColorPrefsProps = ki.Props{
+// ColorSettingsProps defines the Toolbar
+var ColorSettingsProps = ki.Props{
         "Toolbar": ki.PropSlice{
                 {"OpenJSON", ki.Props{
                         "label": "Open...",
@@ -19886,8 +19886,8 @@ var ColorPrefsProps = ki.Props{
                                 }},
                         },
                 }},
-                {"SetToPrefs", ki.Props{
-                        "desc": "Sets this color scheme as the current active color scheme in Prefs.",
+                {"SetToSettings", ki.Props{
+                        "desc": "Sets this color scheme as the current active color scheme in Settings.",
                         "icon": "reset",
                 }},
         },
@@ -19930,16 +19930,16 @@ func (gv *VectorView) ConfigSelectToolbar() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">grs := gi.NewSwitch(tb).SetText("Snap grid").
                 SetTooltip("snap movement and sizing of selection to grid").
-                SetChecked(Prefs.SnapVector)
+                SetChecked(Settings.SnapVector)
         grs.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                Prefs.SnapVector = grs.IsChecked()
+                Settings.SnapVector = grs.IsChecked()
         }</span>)
 
         <span class="cov0" title="0">gis := gi.NewSwitch(tb).SetText("Snap guide").
                 SetTooltip("snap movement and sizing of selection to align with other elements in the scene").
-                SetChecked(Prefs.SnapGuide)
+                SetChecked(Settings.SnapGuide)
         gis.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                Prefs.SnapGuide = gis.IsChecked()
+                Settings.SnapGuide = gis.IsChecked()
         }</span>)
 
         <span class="cov0" title="0">gi.NewSeparator(tb)
@@ -20651,9 +20651,9 @@ func (lt *Splits) Names() []string <span class="cov0" title="0">{
         <span class="cov0" title="0">return nms</span>
 }
 
-// PrefsSplitsFilename is the name of the settings file in App prefs
+// SplitsSettingsFilename is the name of the settings file in App prefs
 // directory for saving / loading the default AvailSplits
-var PrefsSplitsFilename = "splits_prefs.json"
+var SplitsSettingsFilename = "splits-settings.json"
 
 // FixLen ensures that there are exactly 4 splits in each
 func (lt *Splits) FixLen() <span class="cov0" title="0">{
@@ -20686,7 +20686,7 @@ func (lt *Splits) Save(filename gi.Filename) error <span class="cov0" title="0">
 // OpenSettings opens Splits from App standard prefs directory, using PrefSplitsFilename
 func (lt *Splits) OpenSettings() error <span class="cov0" title="0">{ //gti:add
         pdir := gi.TheApp.AppDataDir()
-        pnm := filepath.Join(pdir, PrefsSplitsFilename)
+        pnm := filepath.Join(pdir, SplitsSettingsFilename)
         AvailableSplitsChanged = false
         err := lt.Open(gi.Filename(pnm))
         if err == nil </span><span class="cov0" title="0">{
@@ -20695,11 +20695,11 @@ func (lt *Splits) OpenSettings() error <span class="cov0" title="0">{ //gti:add
         <span class="cov0" title="0">return err</span>
 }
 
-// SavePrefs saves Splits to App standard prefs directory, using PrefSplitsFilename
-func (lt *Splits) SavePrefs() error <span class="cov0" title="0">{ //gti:add
+// SaveSettings saves Splits to App standard prefs directory, using PrefSplitsFilename
+func (lt *Splits) SaveSettings() error <span class="cov0" title="0">{ //gti:add
         lt.FixLen()
         pdir := gi.TheApp.AppDataDir()
-        pnm := filepath.Join(pdir, PrefsSplitsFilename)
+        pnm := filepath.Join(pdir, SplitsSettingsFilename)
         AvailableSplitsChanged = false
         AvailableSplitNames = lt.Names()
         return lt.Save(gi.Filename(pnm))
@@ -21197,7 +21197,7 @@ func (sv *SVGView) OnInit() <span class="cov0" title="0">{
         sv.SVG.OnInit()
         sv.HandleEvents()
         sv.SetReadOnly(false)
-        sv.Grid = Prefs.Size.Grid
+        sv.Grid = Settings.Size.Grid
         sv.Scale = 1
 }</span>
 
@@ -22002,7 +22002,7 @@ func (sv *SVGView) EnsureBgSize() bool <span class="cov0" title="0">{
 func (sv *SVGView) UpdateVectorEff() <span class="cov0" title="0">{
         sv.VectorEff = sv.Grid
         sp := sv.VectorEff * sv.Scale
-        for sp &lt;= 2*(float32(Prefs.SnapTol)+1) </span><span class="cov0" title="0">{
+        for sp &lt;= 2*(float32(Settings.SnapTol)+1) </span><span class="cov0" title="0">{
                 sv.VectorEff *= 2
                 sp = sv.VectorEff * sv.Scale
         }</span>
@@ -22019,12 +22019,12 @@ func (sv *SVGView) RenderBg() {<span class="cov0" title="0">
 
                 bb := sv.BgPixels.Bounds()
 
-                draw.Draw(sv.BgPixels, bb, &amp;image.Uniform{Prefs.Colors.Background}, image.ZP, draw.Src)
+                draw.Draw(sv.BgPixels, bb, &amp;image.Uniform{Settings.Colors.Background}, image.ZP, draw.Src)
 
                 rs.PushBounds(bb)
                 rs.PushTransform(sv.Pnt.Transform)
 
-                pc.StrokeStyle.SetColor(&amp;Prefs.Colors.Border)
+                pc.StrokeStyle.SetColor(&amp;Settings.Colors.Border)
 
                 sc := sv.Scale
 
@@ -22037,9 +22037,9 @@ func (sv *SVGView) RenderBg() {<span class="cov0" title="0">
                 pc.DrawRectangle(rs, pos.X, pos.Y, sz.X, sz.Y)
                 pc.FillStrokeClear(rs)
 
-                if Prefs.VectorDisp {
+                if Settings.VectorDisp {
                         gsz := float32(sv.VectorEff)
-                        pc.StrokeStyle.SetColor(&amp;Prefs.Colors.Vector)
+                        pc.StrokeStyle.SetColor(&amp;Settings.Colors.Vector)
                         for x := gsz; x &lt; sz.X; x += gsz {
                                 pc.DrawLine(rs, x, 0, x, sz.Y)
                         }
@@ -22133,7 +22133,7 @@ func (ts *TextStyle) Defaults() <span class="cov0" title="0">{
         ts.Shift = 0
         ts.Align = 0
 
-        // ts.SetFromFontStyle(&amp;Prefs.TextStyle.FontStyle)
+        // ts.SetFromFontStyle(&amp;Settings.TextStyle.FontStyle)
 }</span>
 
 // SetFromFontStyle sets from standard styles.Font style
@@ -22379,14 +22379,14 @@ func (gv *VectorView) SetTool(tl Tools) <span class="cov0" title="0">{
         if fs != nil </span><span class="cov0" title="0">{
                 switch v := fs.(type) </span>{
                 case *svg.Text:<span class="cov0" title="0">
-                        Prefs.TextStyle.CopyStyleFrom(&amp;v.Paint)</span>
+                        Settings.TextStyle.CopyStyleFrom(&amp;v.Paint)</span>
                 case *svg.Line:<span class="cov0" title="0">
-                        Prefs.LineStyle.CopyStyleFrom(&amp;v.Paint)</span>
+                        Settings.LineStyle.CopyStyleFrom(&amp;v.Paint)</span>
                 case *svg.Path:<span class="cov0" title="0">
-                        Prefs.PathStyle.CopyStyleFrom(&amp;v.Paint)</span>
+                        Settings.PathStyle.CopyStyleFrom(&amp;v.Paint)</span>
                 default:<span class="cov0" title="0">
                         gg := fs.AsNodeBase()
-                        Prefs.ShapeStyle.CopyStyleFrom(&amp;gg.Paint)</span>
+                        Settings.ShapeStyle.CopyStyleFrom(&amp;gg.Paint)</span>
                 }
         }
         <span class="cov0" title="0">es.ResetSelected()
@@ -22728,10 +22728,10 @@ var TreeViewProps = ki.Props{
         },
         giv.TreeViewSelectors[giv.TreeViewActive]: ki.Props{},
         giv.TreeViewSelectors[giv.TreeViewSel]: ki.Props{
-                "background-color": &amp;gi.Prefs.Colors.Select,
+                "background-color": &amp;gi.Settings.Colors.Select,
         },
         giv.TreeViewSelectors[giv.TreeViewFocus]: ki.Props{
-                "background-color": &amp;gi.Prefs.Colors.Control,
+                "background-color": &amp;gi.Settings.Colors.Control,
         },
         "CtxtMenuActive": ki.PropSlice{
                 {"SrcEdit", ki.Props{
@@ -22857,7 +22857,7 @@ func SplitsView(pt *Splits) <span class="cov0" title="0">{
         }</span>)
 
         <span class="cov0" title="0">d.AddAppBar(func(tb *gi.Toolbar) </span><span class="cov0" title="0">{
-                giv.NewFuncButton(tb, pt.SavePrefs).SetText("Save to settings").
+                giv.NewFuncButton(tb, pt.SaveSettings).SetText("Save to settings").
                         SetIcon(icons.Save).SetKey(keyfun.Save).
                         StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(AvailableSplitsChanged &amp;&amp; pt == &amp;StandardSplits) }</span>)
                 <span class="cov0" title="0">oj := giv.NewFuncButton(tb, pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keyfun.Open)
@@ -22978,7 +22978,7 @@ func (vv *VectorView) OpenDrawingFile(fnm gi.Filename) error <span class="cov0" 
         vv.Filename = gi.Filename(path)
         sv := vv.SVG()
         err := grr.Log(sv.SSVG().OpenXML(path))
-        // SavedPaths.AddPath(path, gi.Prefs.Params.SavedPathsMax)
+        // SavedPaths.AddPath(path, gi.Settings.Params.SavedPathsMax)
         // SavePaths()
         fdir, _ := filepath.Split(path)
         grr.Log(os.Chdir(fdir))
@@ -23040,7 +23040,7 @@ func (vv *VectorView) SetPhysSize(sz *PhysSize) <span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">if sz.Size == (mat32.Vec2{}) </span><span class="cov0" title="0">{
-                sz.SetStandardSize(Prefs.Size.StandardSize)
+                sz.SetStandardSize(Settings.Size.StandardSize)
         }</span>
         <span class="cov0" title="0">sv := vv.SVG()
         sz.SetToSVG(sv)
@@ -23064,7 +23064,7 @@ func (vv *VectorView) SaveDrawingAs(fname gi.Filename) error <span class="cov0" 
         }</span>
         <span class="cov0" title="0">path, _ := filepath.Abs(string(fname))
         vv.Filename = gi.Filename(path)
-        // SavedPaths.AddPath(path, gi.Prefs.Params.SavedPathsMax)
+        // SavedPaths.AddPath(path, gi.Settings.Params.SavedPathsMax)
         // SavePaths()
         sv := vv.SVG()
         sv.SSVG().RemoveOrphanedDefs()
@@ -23335,7 +23335,7 @@ func (vv *VectorView) Config() <span class="cov0" title="0">{
         vv.ConfigTools()
         vv.ConfigTabs()
 
-        vv.SetPhysSize(&amp;Prefs.Size)
+        vv.SetPhysSize(&amp;Settings.Size)
 
         vv.SyncLayers()
         lyv.SetSlice(&amp;vv.EditState.Layers)
@@ -23362,7 +23362,7 @@ func (vv *VectorView) ConfigToolbar(tb *gi.Toolbar) <span class="cov0" title="0"
         giv.NewFuncButton(tb, vv.UpdateAll).SetText("Update").SetIcon(icons.Update)
         gi.NewButton(tb).SetText("New").SetIcon(icons.Add).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        ndr := vv.NewDrawing(Prefs.Size)
+                        ndr := vv.NewDrawing(Settings.Size)
                         ndr.PromptPhysSize()
                 }</span>)
 
@@ -23591,11 +23591,11 @@ func (vv *VectorView) SetDefaultStyle() {<span class="cov0" title="0">
         // es := &amp;vv.EditState
         // switch es.Tool {
         // case TextTool:
-        //         pv.Update(&amp;Prefs.TextStyle, nil)
+        //         pv.Update(&amp;Settings.TextStyle, nil)
         // case BezierTool:
-        //         pv.Update(&amp;Prefs.PathStyle, nil)
+        //         pv.Update(&amp;Settings.PathStyle, nil)
         // default:
-        //         pv.Update(&amp;Prefs.ShapeStyle, nil)
+        //         pv.Update(&amp;Settings.ShapeStyle, nil)
         // }
 }</span>
 
@@ -23712,7 +23712,7 @@ func (vv *VectorView) SplitsSetView(split SplitName) <span class="cov0" title="0
         sp, _, ok := AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
                 sv.SetSplits(sp.Splits...).NeedsLayout()
-                Prefs.SplitName = split
+                Settings.SplitName = split
         }</span>
 }
 
@@ -23723,7 +23723,7 @@ func (vv *VectorView) SplitsSave(split SplitName) <span class="cov0" title="0">{
         sp, _, ok := AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
                 sp.SaveSplits(sv.Splits)
-                AvailableSplits.SavePrefs()
+                AvailableSplits.SaveSettings()
         }</span>
 }
 
@@ -23732,7 +23732,7 @@ func (vv *VectorView) SplitsSave(split SplitName) <span class="cov0" title="0">{
 func (vv *VectorView) SplitsSaveAs(name, desc string) <span class="cov0" title="0">{
         spv := vv.Splits()
         AvailableSplits.Add(name, desc, spv.Splits)
-        AvailableSplits.SavePrefs()
+        AvailableSplits.SaveSettings()
 }</span>
 
 // SplitsEdit opens the SplitsView editor to customize saved splitter settings
