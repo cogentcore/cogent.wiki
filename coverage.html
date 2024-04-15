@@ -10694,14 +10694,13 @@ func (ge *CodeView) OpenProject(filename core.Filename) *CodeView <span class="c
         <span class="cov0" title="0">ge.Defaults()
         if err := ge.Settings.Open(filename); err != nil </span><span class="cov0" title="0">{
                 slog.Error("Project Settings had a loading error", "error", err)
-                if ge.Settings.ProjectRoot == "" </span><span class="cov0" title="0">{
-                        root, _, _, _ := ProjectPathParse(string(filename))
-                        ge.Settings.ProjectRoot = core.Filename(root)
-                        ge.GuessMainLang()
-                }</span>
-        }
+        }</span>
+        <span class="cov0" title="0">root, pnm, _, ok := ProjectPathParse(string(filename))
+        ge.Settings.ProjectRoot = core.Filename(root)
+        if ge.Settings.MainLang == fileinfo.Unknown </span><span class="cov0" title="0">{
+                ge.GuessMainLang()
+        }</span>
         <span class="cov0" title="0">ge.Settings.ProjectFilename = filename // should already be set but..
-        _, pnm, _, ok := ProjectPathParse(string(ge.Settings.ProjectRoot))
         if ok </span><span class="cov0" title="0">{
                 code.SetGoMod(ge.Settings.GoMod)
                 os.Chdir(string(ge.Settings.ProjectRoot))
