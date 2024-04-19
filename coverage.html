@@ -3666,7 +3666,6 @@ func (cm *Command) PromptUser(ge Code, buf *texteditor.Buffer, pvals map[string]
                         tf := core.NewTextField(d).SetText(curval)
                         tf.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Min.X.Ch(100)
-                                s.Max.X.Ch(100)
                         }</span>)
                         <span class="cov0" title="0">d.AddBottomBar(func(parent core.Widget) </span><span class="cov0" title="0">{
                                 d.AddCancel(parent)
@@ -4519,8 +4518,8 @@ func (dv *DebugView) Continue() <span class="cov0" title="0">{
         }
         <span class="cov0" title="0">if dv.Code != nil </span><span class="cov0" title="0">{
                 sc := dv.Code.AsWidget().Scene
-                if sc != nil &amp;&amp; sc.MainStageMgr() != nil </span><span class="cov0" title="0">{
-                        sc.MainStageMgr().RenderWin.Raise()
+                if sc != nil &amp;&amp; sc.Stage.Mains != nil </span><span class="cov0" title="0">{
+                        sc.Stage.Mains.RenderWindow.Raise()
                 }</span>
         }
         <span class="cov0" title="0">if ds != nil </span><span class="cov0" title="0">{
@@ -5138,7 +5137,7 @@ func (dv *DebugView) ActionActivate(act *core.Button) {<span class="cov0" title=
 
 func (dv *DebugView) UpdateToolbar() <span class="cov0" title="0">{
         tb := dv.Toolbar()
-        tb.UpdateBar()
+        tb.ApplyStyleUpdate()
 }</span>
 
 func (dv *DebugView) ConfigToolbar() <span class="cov0" title="0">{
@@ -11215,14 +11214,17 @@ func (ge *CodeView) CommitNoChecks() <span class="cov0" title="0">{
         d := core.NewBody().AddTitle("Commit message").
                 AddText("Please enter your commit message here. Remember that this is essential documentation. Author information comes from the Cogent Core User Settings.")
         tf := core.NewTextField(d)
+        curval, _ := code.CmdPrompt1Vals["Commit"]
+        tf.SetText(curval)
         tf.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Min.X.Ch(80)
+                s.Min.X.Ch(100)
         }</span>)
         <span class="cov0" title="0">d.AddBottomBar(func(parent core.Widget) </span><span class="cov0" title="0">{
                 d.AddCancel(parent)
                 d.AddOK(parent).SetText("Commit").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         val := tf.Text()
                         ge.ArgVals["{PromptString1}"] = val
+                        code.CmdPrompt1Vals["Commit"] = val
                         code.CmdNoUserPrompt = true                     // don't re-prompt!
                         ge.ExecCmdName(code.CmdName(cmdnm), true, true) // must be wait
                         ge.SaveProjectIfExists(true)                    // saveall
@@ -12601,13 +12603,13 @@ func (ge *CodeView) FocusOnPanel(panel int) bool <span class="cov0" title="0">{
                 tv := ge.Tabs()
                 ct, _, has := tv.CurTab()
                 if has </span><span class="cov0" title="0">{
-                        ge.Scene.EventMgr.FocusNextFrom(ct)
+                        ge.Scene.Events.FocusNextFrom(ct)
                 }</span> else<span class="cov0" title="0"> {
                         return false
                 }</span>
         default:<span class="cov0" title="0">
                 ski, _ := core.AsWidget(sv.Kids[panel])
-                ge.Scene.EventMgr.FocusNextFrom(ski)</span>
+                ge.Scene.Events.FocusNextFrom(ski)</span>
         }
         <span class="cov0" title="0">ge.NeedsRender()
         return true</span>
@@ -15135,8 +15137,8 @@ type EditState struct {
         // current text styling info
         Text TextStyle
 
-        // undo manager
-        UndoMgr undo.Mgr
+        // the undo manager
+        Undos undo.Stack
 
         // contents have changed
         Changed bool `view:"inactive"`
@@ -15208,7 +15210,7 @@ func (es *EditState) Init(vv *VectorView) <span class="cov0" title="0">{
         es.ActData = ""
         es.CurLayer = ""
         es.Gradients = nil
-        es.UndoMgr.Reset()
+        es.Undos.Reset()
         es.Changed = false
         es.VectorView = vv
 }</span>
@@ -15653,7 +15655,7 @@ func (gr *Gradient) ConfigDefaultGradientStops() {
 func (gr *Gradient) UpdateIcon() {<span class="cov0" title="0">
         /*
                 nm := fmt.Sprintf("grid_grad_%s", gr.Name)
-                ici, err := core.TheIconMgr.IconByName(nm)
+                ici, err := core.TheIcons.IconByName(nm)
                 var ic *svg.Icon
                 if err != nil {
                         ic = &amp;svg.Icon{}
@@ -18893,17 +18895,17 @@ func (ps *PhysSize) SetToStandardSize() error <span class="cov0" title="0">{
 
 // SetFromSVG sets from svg
 func (ps *PhysSize) SetFromSVG(sv *SVGView) <span class="cov0" title="0">{
-        ps.Size.X = sv.SSVG().PhysWidth.Value
-        ps.Units = sv.SSVG().PhysWidth.Unit
-        ps.Size.Y = sv.SSVG().PhysHeight.Value
+        ps.Size.X = sv.SSVG().PhysicalWidth.Value
+        ps.Units = sv.SSVG().PhysicalWidth.Unit
+        ps.Size.Y = sv.SSVG().PhysicalHeight.Value
         ps.Grid = sv.Grid
         ps.StandardSize = MatchStandardSize(ps.Size.X, ps.Size.Y, ps.Units)
 }</span>
 
 // SetToSVG sets svg from us
 func (ps *PhysSize) SetToSVG(sv *SVGView) <span class="cov0" title="0">{
-        sv.SSVG().PhysWidth.Set(ps.Size.X, ps.Units)
-        sv.SSVG().PhysHeight.Set(ps.Size.Y, ps.Units)
+        sv.SSVG().PhysicalWidth.Set(ps.Size.X, ps.Units)
+        sv.SSVG().PhysicalHeight.Set(ps.Size.Y, ps.Units)
         sv.Root().ViewBox.Size = ps.Size
         sv.Grid = ps.Grid
 }</span>
@@ -21020,8 +21022,8 @@ func (sv *SVGView) ResizeToContents(grid_off bool) <span class="cov0" title="0">
 
         sv.TransformAllLeaves(treff, math32.Vec2(1, 1), 0, math32.Vec2(0, 0))
         sv.Root().ViewBox.Size = bsz
-        sv.SSVG().PhysWidth.Value = bsz.X
-        sv.SSVG().PhysHeight.Value = bsz.Y
+        sv.SSVG().PhysicalWidth.Value = bsz.X
+        sv.SSVG().PhysicalHeight.Value = bsz.Y
         sv.ZoomToPage(false)
         sv.VectorView.ChangeMade()</span>
 }
@@ -21088,7 +21090,7 @@ func (sv *SVGView) SetMetaData() <span class="cov0" title="0">{
         es := sv.EditState()
         nv, gr := sv.MetaData(true)
 
-        uts := strings.ToLower(sv.SSVG().PhysWidth.Unit.String())
+        uts := strings.ToLower(sv.SSVG().PhysicalWidth.Unit.String())
 
         nv.SetProperty("inkscape:current-layer", es.CurLayer)
         nv.SetProperty("inkscape:cx", fmt.Sprintf("%g", sv.Trans.X))
@@ -21203,7 +21205,7 @@ func (sv *SVGView) UndoSave(action, data string) <span class="cov0" title="0">{
         b := &amp;bytes.Buffer{}
         errors.Log(jsonx.Write(sv.Root(), b))
         bs := strings.Split(b.String(), "\n")
-        es.UndoMgr.Save(action, data, bs)</span>
+        es.Undos.Save(action, data, bs)</span>
 }
 
 // UndoSaveReplace save current state to replace current
@@ -21212,20 +21214,20 @@ func (sv *SVGView) UndoSaveReplace(action, data string) <span class="cov0" title
         b := &amp;bytes.Buffer{}
         errors.Log(jsonx.Write(sv.Root(), b))
         bs := strings.Split(b.String(), "\n")
-        es.UndoMgr.SaveReplace(action, data, bs)
+        es.Undos.SaveReplace(action, data, bs)
 }</span>
 
 // Undo undoes one step, returning the action that was undone
 func (sv *SVGView) Undo() string <span class="cov0" title="0">{
         es := sv.EditState()
         es.ResetSelected()
-        if es.UndoMgr.MustSaveUndoStart() </span><span class="cov0" title="0">{ // need to save current state!
+        if es.Undos.MustSaveUndoStart() </span><span class="cov0" title="0">{ // need to save current state!
                 b := &amp;bytes.Buffer{}
                 errors.Log(jsonx.Write(sv.Root(), b))
                 bs := strings.Split(b.String(), "\n")
-                es.UndoMgr.SaveUndoStart(bs)
+                es.Undos.SaveUndoStart(bs)
         }</span>
-        <span class="cov0" title="0">act, _, state := es.UndoMgr.Undo()
+        <span class="cov0" title="0">act, _, state := es.Undos.Undo()
         if state == nil </span><span class="cov0" title="0">{
                 return act
         }</span>
@@ -21240,7 +21242,7 @@ func (sv *SVGView) Undo() string <span class="cov0" title="0">{
 func (sv *SVGView) Redo() string <span class="cov0" title="0">{
         es := sv.EditState()
         es.ResetSelected()
-        act, _, state := es.UndoMgr.Redo()
+        act, _, state := es.Undos.Redo()
         if state == nil </span><span class="cov0" title="0">{
                 return act
         }</span>
@@ -23062,10 +23064,10 @@ func (vv *VectorView) ConfigToolbar(tb *core.Toolbar) <span class="cov0" title="
         <span class="cov0" title="0">core.NewSeparator(tb)
 
         views.NewFuncButton(tb, vv.Undo).StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.SetEnabled(vv.EditState.UndoMgr.HasUndoAvail())
+                s.SetEnabled(vv.EditState.Undos.HasUndoAvail())
         }</span>)
         <span class="cov0" title="0">views.NewFuncButton(tb, vv.Redo).StyleFirst(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.SetEnabled(vv.EditState.UndoMgr.HasRedoAvail())
+                s.SetEnabled(vv.EditState.Undos.HasRedoAvail())
         }</span>)
 
         <span class="cov0" title="0">core.NewSeparator(tb)
@@ -23161,7 +23163,7 @@ func (vv *VectorView) SetTitle() <span class="cov0" title="0">{
         if vv.Filename == "" </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">win := vv.Scene.RenderWin()
+        <span class="cov0" title="0">win := vv.Scene.RenderWindow()
         if win == nil </span><span class="cov0" title="0">{
                 return
         }</span>
