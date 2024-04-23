@@ -308,8 +308,8 @@ func main() <span class="cov0" title="0">{
                 s.Text.Align = styles.Center
         }</span>)
 
-        <span class="cov0" title="0">core.NewLabel(header).SetType(core.LabelDisplayLarge).SetText("Cogent AI")
-        core.NewLabel(header).SetType(core.LabelTitleLarge).SetText("Run powerful AI models locally")
+        <span class="cov0" title="0">core.NewText(header).SetType(core.TextDisplayLarge).SetText("Cogent AI")
+        core.NewText(header).SetType(core.TextTitleLarge).SetText("Run powerful AI models locally")
 
         var send *core.Button
         var textField *core.TextField
@@ -411,7 +411,7 @@ func main() <span class="cov0" title="0">{
                         s.Border.Radius = styles.BorderRadiusLarge
                         s.Grow.Set(1, 0)
                 }</span>)
-                <span class="cov0" title="0">core.NewLabel(answer).SetText("&lt;b&gt;Cogent AI:&lt;/b&gt; Loading...")
+                <span class="cov0" title="0">core.NewText(answer).SetText("&lt;b&gt;Cogent AI:&lt;/b&gt; Loading...")
 
                 history.Update()
 
@@ -646,9 +646,9 @@ func clock(ts *core.Tabs) <span class="cov0" title="0">{
                 s.Align.Content = styles.Center
                 s.Align.Items = styles.Center
         }</span>)
-        <span class="cov0" title="0">core.NewLabel(cl).SetType(core.LabelHeadlineMedium).
+        <span class="cov0" title="0">core.NewText(cl).SetType(core.TextHeadlineMedium).
                 SetText(time.Now().Format("Monday, January 2"))
-        core.NewLabel(cl).SetType(core.LabelDisplayLarge).
+        core.NewText(cl).SetType(core.TextDisplayLarge).
                 SetText(time.Now().Format("3:04 PM"))</span>
 }
 
@@ -3157,8 +3157,8 @@ type Code interface {
         // SetStatus updates the statusbar label with given message, to be rendered next time
         SetStatus(msg string)
 
-        // UpdateStatusLabel updates the statusbar label with current data
-        UpdateStatusLabel()
+        // UpdateStatusText updates the status bar text with current data
+        UpdateStatusText()
 
         // SelectTabByName Selects given main tab, and returns all of its contents as well.
         SelectTabByName(label string) core.Widget
@@ -5009,12 +5009,12 @@ func (dv *DebugView) SetStatus(stat cdebug.Status) <span class="cov0" title="0">
 
         <span class="cov0" title="0">dv.State.Status = stat
         tb := dv.Toolbar()
-        stl := tb.ChildByName("status", 1).(*core.Label)
-        lbl := stat.String()
+        stl := tb.ChildByName("status", 1).(*core.Text)
+        text := stat.String()
         if stat == cdebug.Breakpoint </span><span class="cov0" title="0">{
-                lbl = fmt.Sprintf("Break: %d", dv.State.CurBreak)
+                text = fmt.Sprintf("Break: %d", dv.State.CurBreak)
         }</span>
-        <span class="cov0" title="0">stl.SetText(lbl)
+        <span class="cov0" title="0">stl.SetText(text)
         tb.Update()</span> // state change
 }
 
@@ -5149,7 +5149,7 @@ func (dv *DebugView) ConfigToolbar() <span class="cov0" title="0">{
         // rb := dv.ReplBar()
         // rb.SetStretchMaxWidth()
 
-        <span class="cov0" title="0">core.NewLabel(tb, "status").SetText("Building..   ").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">core.NewText(tb, "status").SetText("Building..   ").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 clr := DebugStatusColors[dv.State.Status]
                 s.Background = colors.C(clr)
                 s.Color = colors.C(hct.ContrastColor(clr, hct.ContrastAA))
@@ -5169,7 +5169,7 @@ func (dv *DebugView) ConfigToolbar() <span class="cov0" title="0">{
                         go dv.Continue()
                 }</span>)
 
-        <span class="cov0" title="0">core.NewLabel(tb).SetText("Step: ")
+        <span class="cov0" title="0">core.NewText(tb).SetText("Step: ")
 
         core.NewButton(tb).SetText("Over").SetIcon(icons.StepOver).
                 SetTooltip("continues to the next source line, not entering function calls").
@@ -5534,7 +5534,7 @@ func (vv *VarView) ConfigVarView() <span class="cov0" title="0">{
                 s.Direction = styles.Column
                 s.Grow.Set(1, 1)
         }</span>)
-        <span class="cov0" title="0">core.NewLabel(vv, "frame-info")
+        <span class="cov0" title="0">core.NewText(vv, "frame-info")
         core.NewSplits(vv, "splitview")
         vv.SetFrameInfo(vv.FrameInfo)
         vv.ConfigSplits()</span>
@@ -5569,7 +5569,7 @@ func (vv *VarView) ConfigToolbar(tb *core.Toolbar) <span class="cov0" title="0">
 
 // SetFrameInfo sets the frame info
 func (vv *VarView) SetFrameInfo(finfo string) <span class="cov0" title="0">{
-        lab := vv.ChildByName("frame-info", 0).(*core.Label)
+        lab := vv.ChildByName("frame-info", 0).(*core.Text)
         lab.Text = finfo
 }</span>
 
@@ -6775,7 +6775,7 @@ func (fv *FindView) ConfigToolbars(fb, rb *core.BasicBar) <span class="cov0" tit
                 fv.Params().Regexp = rx.StateIs(states.Checked)
         }</span>)
 
-        <span class="cov0" title="0">locl := core.NewLabel(fb).SetText("Loc:").
+        <span class="cov0" title="0">locl := core.NewText(fb).SetText("Loc:").
                 SetTooltip("location to find in: all = all open folders in browser; file = current active file; dir = directory of current active file; nottop = all except the top-level in browser")
 
         cf := core.NewChooser(fb, "loc").SetTooltip(locl.Tooltip)
@@ -6817,7 +6817,7 @@ func (fv *FindView) ConfigToolbars(fb, rb *core.BasicBar) <span class="cov0" tit
                         fv.ReplaceAllAction()
                 }</span>)
 
-        <span class="cov0" title="0">langl := core.NewLabel(rb).SetText("Lang:").SetTooltip("Language(s) to restrict search / replace to")
+        <span class="cov0" title="0">langl := core.NewText(rb).SetText("Lang:").SetTooltip("Language(s) to restrict search / replace to")
 
         fv.LangVV = views.NewValue(rb, &amp;fv.Params().Langs)
         fv.LangVV.AsWidgetBase().SetTooltip(langl.Tooltip)</span>
@@ -8708,7 +8708,7 @@ func (sv *SymbolsView) ConfigToolbar() <span class="cov0" title="0">{
                         sv.RefreshAction()
                 }</span>)
 
-        <span class="cov0" title="0">sl := core.NewLabel(tb).SetText("Scope:").SetTooltip("scope symbols to:")
+        <span class="cov0" title="0">sl := core.NewText(tb).SetText("Scope:").SetTooltip("scope symbols to:")
 
         ch := core.NewChooser(tb, "scope-chooser").SetEnum(sv.Params().Scope)
         ch.SetTooltip(sl.Tooltip)
@@ -8719,7 +8719,7 @@ func (sv *SymbolsView) ConfigToolbar() <span class="cov0" title="0">{
         }</span>)
         <span class="cov0" title="0">ch.SetCurrentValue(sv.Params().Scope)
 
-        core.NewLabel(tb).SetText("Search:").
+        core.NewText(tb).SetText("Search:").
                 SetTooltip("narrow symbols list to symbols containing text you enter here")
 
         tf := core.NewTextField(tb, "search-str")
@@ -9781,7 +9781,7 @@ func ProjectSettingsView(pf *ProjectSettings) *views.StructView <span class="cov
                 return nil
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Code project settings").SetData(pf)
-        core.NewLabel(d).SetText("Settings are saved in the project .code file, along with other current state (open directories, splitter settings, etc). Do Save All or Save Project to save.")
+        core.NewText(d).SetText("Settings are saved in the project .code file, along with other current state (open directories, splitter settings, etc). Do Save All or Save Project to save.")
         tv := views.NewStructView(d).SetStruct(pf)
         tv.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 pf.Update()
@@ -9798,7 +9798,7 @@ func DebugSettingsView(pf *cdebug.Params) *views.StructView <span class="cov0" t
                 return nil
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Project debug settings").SetData(pf)
-        core.NewLabel(d).SetText("For args: Use -- double-dash and then add args to pass args to the executable (double-dash is by itself as a separate arg first).  For Debug test, must use -test.run instead of plain -run to specify tests to run")
+        core.NewText(d).SetText("For args: Use -- double-dash and then add args to pass args to the executable (double-dash is by itself as a separate arg first).  For Debug test, must use -test.run instead of plain -run to specify tests to run")
         tv := views.NewStructView(d).SetStruct(pf)
         d.NewWindow().Run()
         return tv</span>
@@ -10015,7 +10015,7 @@ func RegistersView(pt *Registers) <span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>)
 
-        <span class="cov0" title="0">core.NewLabel(d).SetText("Available Registers: can duplicate an existing (using context menu) as starting point for new one").SetType(core.LabelHeadlineSmall)
+        <span class="cov0" title="0">core.NewText(d).SetText("Available Registers: can duplicate an existing (using context menu) as starting point for new one").SetType(core.TextHeadlineSmall)
 
         tv := views.NewTableView(d).SetSlice(pt)
 
@@ -10372,8 +10372,8 @@ func (ge *CodeView) AddChooserFiles(ac *core.Chooser) <span class="cov0" title="
                         switch </span>{
                         case fn.IsDir():<span class="cov0" title="0">
                                 ac.Items = append(ac.Items, core.ChooserItem{
-                                        Label: nmpath,
-                                        Icon:  icons.Folder,
+                                        Text: nmpath,
+                                        Icon: icons.Folder,
                                         Func: func() </span><span class="cov0" title="0">{
                                                 if !fn.HasChildren() </span><span class="cov0" title="0">{
                                                         fn.OpenEmptyDir()
@@ -10384,16 +10384,16 @@ func (ge *CodeView) AddChooserFiles(ac *core.Chooser) <span class="cov0" title="
                                 })
                         case fn.IsExec():<span class="cov0" title="0">
                                 ac.Items = append(ac.Items, core.ChooserItem{
-                                        Label: nmpath,
-                                        Icon:  icons.FileExe,
+                                        Text: nmpath,
+                                        Icon: icons.FileExe,
                                         Func: func() </span><span class="cov0" title="0">{
                                                 ge.FileNodeRunExe(fn)
                                         }</span>,
                                 })
                         default:<span class="cov0" title="0">
                                 ac.Items = append(ac.Items, core.ChooserItem{
-                                        Label: nmpath,
-                                        Icon:  fn.Info.Ic,
+                                        Text: nmpath,
+                                        Icon: fn.Info.Ic,
                                         Func: func() </span><span class="cov0" title="0">{
                                                 ge.NextViewFileNode(fn)
                                         }</span>,
@@ -10422,8 +10422,8 @@ func (ge *CodeView) AddChooserSymbols(ac *core.Chooser) <span class="cov0" title
                 syms.WalkDown(func(k tree.Node) bool </span><span class="cov0" title="0">{
                         sn := k.(*code.SymNode)
                         ac.Items = append(ac.Items, core.ChooserItem{
-                                Label: sn.Symbol.Label(),
-                                Icon:  sn.GetIcon(),
+                                Text: sn.Symbol.Label(),
+                                Icon: sn.GetIcon(),
                                 Func: func() </span><span class="cov0" title="0">{
                                         code.SelectSymbol(ge, sn.Symbol)
                                 }</span>,
@@ -11326,9 +11326,9 @@ func (ge *CodeView) StatusBar() *core.Frame <span class="cov0" title="0">{
         <span class="cov0" title="0">return ge.ChildByName("statusbar", 2).(*core.Frame)</span>
 }
 
-// StatusLabel returns the statusbar label widget
-func (ge *CodeView) StatusLabel() *core.Label <span class="cov0" title="0">{
-        return ge.StatusBar().Child(0).(*core.Label)
+// StatusText returns the status bar text widget
+func (ge *CodeView) StatusText() *core.Text <span class="cov0" title="0">{
+        return ge.StatusBar().Child(0).(*core.Text)
 }</span>
 
 // SelectedFileNode returns currently selected file tree node as a *filetree.Node
@@ -11391,7 +11391,7 @@ func (ge *CodeView) ConfigSplits() <span class="cov0" title="0">{
                 }</span>)
                 // get updates on cursor movement and qreplace
                 <span class="cov0" title="0">ted.OnInput(func(e events.Event) </span><span class="cov0" title="0">{
-                        ge.UpdateStatusLabel()
+                        ge.UpdateStatusText()
                 }</span>)
         }
 
@@ -11420,8 +11420,8 @@ func (ge *CodeView) ConfigStatusBar() <span class="cov0" title="0">{
                 s.Margin.Zero()
                 s.Padding.Set(units.Dp(4))
         }</span>)
-        <span class="cov0" title="0">lbl := core.NewLabel(sb, "sb-lbl").SetText("This is the status bar initial configuration.  Welcome to code!")
-        lbl.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">text := core.NewText(sb, "sb-text").SetText("This is the status bar initial configuration.  Welcome to code!")
+        text.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Min.X.Ch(100)
                 s.Min.Y.Em(1.0)
                 s.Margin.Zero()
@@ -12652,31 +12652,31 @@ func (ge *CodeView) FocusPrevPanel() <span class="cov0" title="0">{ //types:add
 }
 
 // TabByName returns a tab with given name, nil if not found.
-func (ge *CodeView) TabByName(label string) core.Widget <span class="cov0" title="0">{
+func (ge *CodeView) TabByName(name string) core.Widget <span class="cov0" title="0">{
         tv := ge.Tabs()
-        return tv.TabByName(label)
+        return tv.TabByName(name)
 }</span>
 
 // SelectTabByName Selects given main tab, and returns all of its contents as well.
-func (ge *CodeView) SelectTabByName(label string) core.Widget <span class="cov0" title="0">{
+func (ge *CodeView) SelectTabByName(name string) core.Widget <span class="cov0" title="0">{
         tv := ge.Tabs()
         if tv == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return tv.SelectTabByName(label)</span>
+        <span class="cov0" title="0">return tv.SelectTabByName(name)</span>
 }
 
 // RecycleTabTextEditor returns a tab with given
 // name, first by looking for an existing one, and if not found, making a new
 // one with a TextEditor in it.  if sel, then select it.
 // returns widget
-func (ge *CodeView) RecycleTabTextEditor(label string, sel bool) *texteditor.Editor <span class="cov0" title="0">{
+func (ge *CodeView) RecycleTabTextEditor(name string, sel bool) *texteditor.Editor <span class="cov0" title="0">{
         tv := ge.Tabs()
         if tv == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
 
-        <span class="cov0" title="0">fr := tv.RecycleTab(label, sel)
+        <span class="cov0" title="0">fr := tv.RecycleTab(name, sel)
         if fr.HasChildren() </span><span class="cov0" title="0">{
                 return fr.Child(0).(*texteditor.Editor)
         }</span>
@@ -13454,13 +13454,13 @@ func (ge *CodeView) SetStatus(msg string) <span class="cov0" title="0">{
         ge.UpdateTextButtons()
 }</span>
 
-// UpdateStatusLabel updates the statusbar label, called for each render!
-func (ge *CodeView) UpdateStatusLabel() <span class="cov0" title="0">{
+// UpdateStatusText updates the status bar text with current data.
+func (ge *CodeView) UpdateStatusText() <span class="cov0" title="0">{
         sb := ge.StatusBar()
         if sb == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">lbl := ge.StatusLabel()
+        <span class="cov0" title="0">text := ge.StatusText()
         fnm := ""
         ln := 0
         ch := 0
@@ -13487,7 +13487,7 @@ func (ge *CodeView) UpdateStatusLabel() <span class="cov0" title="0">{
         }
 
         <span class="cov0" title="0">str := fmt.Sprintf("%s\t%s\t&lt;b&gt;%s:&lt;/b&gt;\t(%d,%d)\t%s", ge.Nm, ge.ActiveVCSInfo, fnm, ln, ch, msg)
-        lbl.SetText(str).Update()</span>
+        text.SetText(str).Update()</span>
 }
 
 // HelpWiki opens wiki page for code on github
@@ -13773,7 +13773,7 @@ func (a *App) Config() <span class="cov0" title="0">{
         <span class="cov0" title="0">ef := core.NewFrame(sp, "editor-frame").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>)
-        <span class="cov0" title="0">dir := core.NewLabel(ef, "dir").SetText(a.Dir)
+        <span class="cov0" title="0">dir := core.NewText(ef, "dir").SetText(a.Dir)
 
         tb := texteditor.NewBuffer()
         tb.NewBuffer(0)
@@ -13808,8 +13808,8 @@ func (a *App) Config() <span class="cov0" title="0">{
 }
 
 // RunCmd runs the given command in the context of the given commands frame
-// and current directory label.
-func (a *App) RunCmd(cmd string, cmds *core.Frame, dir *core.Label) error <span class="cov0" title="0">{
+// and current directory text.
+func (a *App) RunCmd(cmd string, cmds *core.Frame, dir *core.Text) error <span class="cov0" title="0">{
         ctx, cancel := context.WithCancel(context.Background())
 
         cfr := core.NewFrame(cmds).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -13822,7 +13822,7 @@ func (a *App) RunCmd(cmd string, cmds *core.Frame, dir *core.Label) error <span 
                 s.Align.Items = styles.Center
                 s.Padding.Set(units.Dp(8)).SetBottom(units.Zero())
         }</span>)
-        <span class="cov0" title="0">core.NewLabel(tr, "cmd").SetType(core.LabelTitleLarge).SetText(cmd).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">core.NewText(tr, "cmd").SetType(core.TextTitleLarge).SetText(cmd).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Font.Family = string(core.AppearanceSettings.MonoFont)
                 s.Grow.Set(1, 0)
         }</span>)
@@ -14597,7 +14597,7 @@ func (av *AlignView) Config() <span class="cov0" title="0">{
         }</span>)
 
         <span class="cov0" title="0">all := core.NewLayout(av)
-        core.NewLabel(all).SetText("&lt;b&gt;Align:  &lt;/b&gt;")
+        core.NewText(all).SetText("&lt;b&gt;Align:  &lt;/b&gt;")
         core.NewChooser(all).SetEnum(AlignAnchorsN)
 
         agrid := core.NewLayout(av).Style(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -15345,7 +15345,7 @@ func (es *EditState) FirstSelectedPath() *svg.Path <span class="cov0" title="0">
 }
 
 // Select selects given item (if not already selected) -- updates select
-// status of index label
+// status of index text
 func (es *EditState) Select(itm svg.Node) <span class="cov0" title="0">{
         idx := len(es.Selected)
         ss := &amp;SelectedState{Order: idx}
@@ -18124,13 +18124,13 @@ func (pv *PaintView) Config() <span class="cov0" title="0">{
         <span class="cov0" title="0">sty := &amp;Settings.ShapeStyle
 
         spl := core.NewLayout(pv, "stroke-lab")
-        core.NewLabel(spl).SetText("&lt;b&gt;Stroke Paint:  &lt;/b&gt;")
+        core.NewText(spl).SetText("&lt;b&gt;Stroke Paint:  &lt;/b&gt;")
         spt := core.NewChooser(spl) // .SetStrings(PaintTypeNames)
         spt.SelectItem(int(pv.StrokeType))
         // spt.Mutex = true
 
         wr := core.NewLayout(pv, "stroke-width")
-        core.NewLabel(wr).SetText("Width:  ").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
+        core.NewText(wr).SetText("Width:  ").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Align.Items = styles.Center
         }</span>)
 
@@ -18282,7 +18282,7 @@ func (pv *PaintView) Config() <span class="cov0" title="0">{
         core.NewSeparator(pv)
 
         fpl := core.NewLayout(pv, "fill-lab")
-        core.NewLabel(fpl).SetText("&lt;b&gt;Fill Paint:  &lt;/b&gt;")
+        core.NewText(fpl).SetText("&lt;b&gt;Fill Paint:  &lt;/b&gt;")
 
         fpt := core.NewChooser(fpl, "fill-type").SetEnum(PaintTypesN)
         fpt.SelectItem(int(pv.FillType))
@@ -18547,7 +18547,7 @@ func (vv *VectorView) ConfigNodeToolbar() <span class="cov0" title="0">{
         //
         // core.NewSeparator(tb, "sep-group")
 
-        core.NewLabel(tb).SetText("X: ")
+        core.NewText(tb).SetText("X: ")
 
         px := core.NewSpinner(tb, "posx").SetStep(1).SetValue(0).
                 SetTooltip("horizontal coordinate of node, in document units")
@@ -18555,7 +18555,7 @@ func (vv *VectorView) ConfigNodeToolbar() <span class="cov0" title="0">{
                 vv.NodeSetXPos(px.Value)
         }</span>)
 
-        <span class="cov0" title="0">core.NewLabel(tb).SetText("Y: ")
+        <span class="cov0" title="0">core.NewText(tb).SetText("Y: ")
 
         py := core.NewSpinner(tb, "posy").SetStep(1).SetValue(0).
                 SetTooltip("vertical coordinate of node, in document units")
@@ -19474,24 +19474,24 @@ func (gv *VectorView) ConfigSelectToolbar() <span class="cov0" title="0">{
 
         core.NewSeparator(tb)
 
-        core.NewLabel(tb).SetText("X: ")
+        core.NewText(tb).SetText("X: ")
         views.NewValue(tb, &amp;gv.EditState.DragSelectEffectiveBBox.Min.X).SetDoc("Horizontal coordinate of selection, in document units").OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 gv.SelectSetXPos(gv.EditState.DragSelectEffectiveBBox.Min.X)
         }</span>)
 
-        <span class="cov0" title="0">core.NewLabel(tb).SetText("Y: ")
+        <span class="cov0" title="0">core.NewText(tb).SetText("Y: ")
         py := core.NewSpinner(tb, "posy").SetStep(1).SetTooltip("Vertical coordinate of selection, in document units")
         py.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 gv.SelectSetYPos(py.Value)
         }</span>)
 
-        <span class="cov0" title="0">core.NewLabel(tb).SetText("W: ")
+        <span class="cov0" title="0">core.NewText(tb).SetText("W: ")
         wd := core.NewSpinner(tb, "width").SetStep(1).SetTooltip("Width of selection, in document units")
         wd.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 gv.SelectSetWidth(wd.Value)
         }</span>)
 
-        <span class="cov0" title="0">core.NewLabel(tb).SetText("H: ")
+        <span class="cov0" title="0">core.NewText(tb).SetText("H: ")
         ht := core.NewSpinner(tb, "height").SetStep(1).SetTooltip("Height of selection, in document units")
         ht.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 gv.SelectSetHeight(ht.Value)
@@ -22926,9 +22926,9 @@ func (vv *VectorView) StatusBar() *core.Frame <span class="cov0" title="0">{
         return vv.ChildByName("statusbar", 4).(*core.Frame)
 }</span>
 
-// StatusLabel returns the statusbar label widget
-func (vv *VectorView) StatusLabel() *core.Label <span class="cov0" title="0">{
-        return vv.StatusBar().Child(0).(*core.Label)
+// StatusText returns the status bar text widget
+func (vv *VectorView) StatusText() *core.Text <span class="cov0" title="0">{
+        return vv.StatusBar().Child(0).(*core.Text)
 }</span>
 
 // Config configures entire view -- only runs if no children yet
@@ -23112,29 +23112,29 @@ func (vv *VectorView) ConfigModalToolbar() <span class="cov0" title="0">{
         vv.ConfigTextToolbar()</span>
 }
 
-// ConfigStatusBar configures statusbar with label
+// ConfigStatusBar configures statusbar with text
 func (vv *VectorView) ConfigStatusBar() <span class="cov0" title="0">{
         sb := vv.StatusBar()
         if sb == nil || sb.HasChildren() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">core.NewLabel(sb, "sb-lbl")</span>
+        <span class="cov0" title="0">core.NewText(sb, "sb-text")</span>
 }
 
-// SetStatus updates the statusbar label with given message, along with other status info
+// SetStatus updates the status bar text with the given message, along with other status info
 func (vv *VectorView) SetStatus(msg string) <span class="cov0" title="0">{
         sb := vv.StatusBar()
         if sb == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">lbl := vv.StatusLabel()
+        <span class="cov0" title="0">text := vv.StatusText()
         es := &amp;vv.EditState
         str := "&lt;b&gt;" + strings.TrimSuffix(es.Tool.String(), "Tool") + "&lt;/b&gt;\t"
         if es.CurLayer != "" </span><span class="cov0" title="0">{
                 str += "Layer: " + es.CurLayer + "\t\t"
         }</span>
         <span class="cov0" title="0">str += msg
-        lbl.SetText(str)</span>
+        text.SetText(str)</span>
 }
 
 // AddCloseDialog adds the close dialog that prompts the user to save the
@@ -23225,14 +23225,14 @@ func NewVectorWindow(fnm string) *VectorView <span class="cov0" title="0">{
 // RecycleTab returns the tab with given the name, first by looking for
 // an existing one, and if not found, making a new one.
 // If sel, then select it.
-func (gv *VectorView) RecycleTab(label string, sel bool) *core.Frame <span class="cov0" title="0">{
+func (gv *VectorView) RecycleTab(name string, sel bool) *core.Frame <span class="cov0" title="0">{
         tv := gv.Tabs()
-        return tv.RecycleTab(label, sel)
+        return tv.RecycleTab(name, sel)
 }</span>
 
-// Tab returns the tab with the given label
-func (gv *VectorView) Tab(label string) *core.Frame <span class="cov0" title="0">{
-        return gv.Tabs().TabByName(label)
+// Tab returns the tab with the given name
+func (gv *VectorView) Tab(name string) *core.Frame <span class="cov0" title="0">{
+        return gv.Tabs().TabByName(name)
 }</span>
 
 func (vv *VectorView) ConfigTabs() <span class="cov0" title="0">{
