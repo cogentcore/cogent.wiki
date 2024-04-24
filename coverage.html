@@ -301,11 +301,7 @@ func main() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">header := core.NewFrame(rightFrame)
         header.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Direction = styles.Column
-                s.Justify.Content = styles.Center
-                s.Align.Content = styles.Center
-                s.Align.Items = styles.Center
-                s.Text.Align = styles.Center
+                s.CenterAll()
         }</span>)
 
         <span class="cov0" title="0">core.NewText(header).SetType(core.TextDisplayLarge).SetText("Cogent AI")
@@ -642,9 +638,7 @@ func main() <span class="cov0" title="0">{
 
 func clock(ts *core.Tabs) <span class="cov0" title="0">{
         cl := ts.NewTab("Clock").Style(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.Justify.Content = styles.Center
-                s.Align.Content = styles.Center
-                s.Align.Items = styles.Center
+                s.CenterAll()
         }</span>)
         <span class="cov0" title="0">core.NewText(cl).SetType(core.TextHeadlineMedium).
                 SetText(time.Now().Format("Monday, January 2"))
@@ -11420,7 +11414,7 @@ func (ge *CodeView) ConfigStatusBar() <span class="cov0" title="0">{
                 s.Margin.Zero()
                 s.Padding.Set(units.Dp(4))
         }</span>)
-        <span class="cov0" title="0">text := core.NewText(sb, "sb-text").SetText("This is the status bar initial configuration.  Welcome to code!")
+        <span class="cov0" title="0">text := core.NewText(sb, "sb-text").SetText("Welcome to Cogent Code!")
         text.Style(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Min.X.Ch(100)
                 s.Min.Y.Em(1.0)
