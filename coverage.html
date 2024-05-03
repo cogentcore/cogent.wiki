@@ -229,11 +229,11 @@ import (
         "io"
         "net/http"
 
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/exec"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/exec"
         "cogentcore.org/core/htmlview"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
@@ -472,8 +472,8 @@ import (
         "os"
         "strings"
 
-        "cogentcore.org/core/errors"
-        "cogentcore.org/core/gox/dirs"
+        "cogentcore.org/core/base/dirs"
+        "cogentcore.org/core/base/errors"
         "github.com/aandrew-me/tgpt/v2/structs"
         http "github.com/bogdanfinn/fhttp"
         tls_client "github.com/bogdanfinn/tls-client"
@@ -686,7 +686,7 @@ import (
         "time"
 
         "cogentcore.org/cogent/code/cdebug"
-        "cogentcore.org/core/gox/num"
+        "cogentcore.org/core/base/num"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/texteditor"
         "github.com/go-delve/delve/service/api"
@@ -1454,7 +1454,7 @@ import (
         "unicode"
 
         "cogentcore.org/cogent/code/cdebug"
-        "cogentcore.org/core/gox/dirs"
+        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/parse/syms"
         "github.com/go-delve/delve/service/api"
@@ -1866,7 +1866,7 @@ import (
         "sort"
         "strings"
 
-        "cogentcore.org/core/gox/dirs"
+        "cogentcore.org/core/base/dirs"
 )
 
 // This file contains all the state structs used in communciating with the
@@ -2401,7 +2401,7 @@ import (
         "sort"
         "strings"
 
-        "cogentcore.org/core/gox/indent"
+        "cogentcore.org/core/base/indent"
         "cogentcore.org/core/parse/syms"
         "cogentcore.org/core/tree"
 )
@@ -2660,8 +2660,8 @@ import (
 
         "cogentcore.org/cogent/code/code"
         "cogentcore.org/cogent/code/codev"
+        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
 )
 
 func main() <span class="cov0" title="0">{
@@ -3108,9 +3108,9 @@ import (
         "io/fs"
         "time"
 
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/parse/complete"
@@ -3183,7 +3183,7 @@ type Code interface {
         // activated, returns text view and index
         NextViewFileNode(fn *filetree.Node) (*TextEditor, int)
 
-        // ActiveTextEditor returns the currently-active TextEditor
+        // ActiveTextEditor returns the currently active TextEditor
         ActiveTextEditor() *TextEditor
 
         // SetActiveTextEditor sets the given texteditor as the active one, and returns its index
@@ -3290,18 +3290,18 @@ import (
         "strings"
         "time"
 
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fileinfo"
+        "cogentcore.org/core/base/iox/jsonx"
+        "cogentcore.org/core/base/vcs"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/icons"
-        "cogentcore.org/core/iox/jsonx"
         "cogentcore.org/core/parse/complete"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor"
-        "cogentcore.org/core/vcs"
         "github.com/mattn/go-shellwords"
 )
 
@@ -3674,7 +3674,7 @@ func (cm *Command) PromptUser(ge Code, buf *texteditor.Buffer, pvals map[string]
                                         }</span>
                                 })
                         })
-                        <span class="cov0" title="0">d.NewDialog(tv).Run()</span> // SetModal(false).
+                        <span class="cov0" title="0">d.RunDialog(tv)</span> // SetModal(false).
 
                 // todo: looks like all the file prompts are not supported?
                 case "{PromptBranch}":<span class="cov0" title="0">
@@ -3723,7 +3723,7 @@ func (cm *Command) Run(ge Code, buf *texteditor.Buffer) <span class="cov0" title
                                 cm.RunAfterPrompts(ge, buf)
                         }</span>)
                 })
-                <span class="cov0" title="0">d.NewDialog(ge.AsWidget().Scene).Run()
+                <span class="cov0" title="0">d.RunDialog(ge.AsWidget().Scene)
                 return</span>
         }
         <span class="cov0" title="0">pvals, hasp := cm.HasPrompts()
@@ -4297,13 +4297,13 @@ import (
 
         "cogentcore.org/cogent/code/cdebug"
         "cogentcore.org/cogent/code/cdebug/cdelve"
-        "cogentcore.org/core/cam/hct"
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/colors"
+        "cogentcore.org/core/colors/cam/hct"
         "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor"
@@ -5613,7 +5613,7 @@ func VarViewDialog(vr *cdebug.Variable, frinfo string, dbgVw *DebugView) *VarVie
         vv.DbgView = dbgVw
         vv.SetVar(vr, frinfo)
         b.AddAppBar(vv.ConfigToolbar)
-        b.NewWindow().Run()
+        b.RunWindow()
         return vv</span>
 }
 </pre>
@@ -5812,13 +5812,13 @@ import (
         "sort"
         "strings"
 
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/icons"
-        "cogentcore.org/core/states"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/texteditor/textbuf"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/views"
@@ -6273,14 +6273,14 @@ import (
         "strings"
         "time"
 
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/paint"
         "cogentcore.org/core/parse/lexer"
-        "cogentcore.org/core/states"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/texteditor/textbuf"
         "cogentcore.org/core/views"
@@ -6530,7 +6530,7 @@ func (fv *FindView) ReplaceAllAction() <span class="cov0" title="0">{
                         fv.ReplaceAll()
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewDialog(fv).Run()</span>
+        <span class="cov0" title="0">d.RunDialog(fv)</span>
 }
 
 // CompileRegexp compiles the regexp if necessary -- returns false if it is invalid
@@ -6554,7 +6554,10 @@ func (fv *FindView) ReplaceAll() <span class="cov0" title="0">{
         if !fv.CheckValidRegexp() </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">go func() </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">wasGoMod := fv.Code.ProjectSettings().GoMod
+        fv.Code.ProjectSettings().GoMod = false
+        SetGoMod(false) // much faster without
+        go func() </span><span class="cov0" title="0">{
                 for </span><span class="cov0" title="0">{
                         sc := fv.Code.AsWidget().Scene
                         sc.AsyncLock()
@@ -6565,6 +6568,10 @@ func (fv *FindView) ReplaceAll() <span class="cov0" title="0">{
                                 break</span>
                         }
                 }
+                <span class="cov0" title="0">if wasGoMod </span><span class="cov0" title="0">{
+                        fv.Code.ProjectSettings().GoMod = true
+                        SetGoMod(true)
+                }</span>
         }()
 }
 
@@ -6792,7 +6799,7 @@ func (fv *FindView) ConfigToolbars(fb, rb *core.BasicBar) <span class="cov0" tit
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         fv.NextFind()
                 }</span>)
-        <span class="cov0" title="0">core.NewButton(rb).SetText("Replace:").SetTooltip("Replace find string with replace string for currently-selected find result").
+        <span class="cov0" title="0">core.NewButton(rb).SetText("Replace:").SetTooltip("Replace find string with replace string for currently selected find result").
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         fv.ReplaceAction()
                 }</span>)
@@ -6834,10 +6841,10 @@ import (
         "sort"
         "strings"
 
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events/key"
-        "cogentcore.org/core/iox/jsonx"
         "cogentcore.org/core/keymap"
 )
 
@@ -7231,7 +7238,7 @@ var AvailableKeyMapsChanged = false
 var StandardKeyMaps = KeyMaps{
         {"MacStandard", "Standard Mac KeyMap", KeySeqMap{
                 KeySeq{"Control+Tab", ""}:        KeyNextPanel,
-                KeySeq{"Shift+Control+Tab", ""}:  KeyPrevPanel,
+                KeySeq{"Control+Shift+Tab", ""}:  KeyPrevPanel,
                 KeySeq{"Control+M", "o"}:         KeyNextPanel,
                 KeySeq{"Control+M", "Control+O"}: KeyNextPanel,
                 KeySeq{"Control+M", "p"}:         KeyPrevPanel,
@@ -7242,7 +7249,7 @@ var StandardKeyMaps = KeyMaps{
                 KeySeq{"Control+M", "b"}:         KeyBufSelect,
                 KeySeq{"Control+M", "Control+B"}: KeyBufSelect,
                 KeySeq{"Control+S", ""}:          KeyBufSave,
-                KeySeq{"Shift+Control+S", ""}:    KeyBufSaveAs,
+                KeySeq{"Control+Shift+S", ""}:    KeyBufSaveAs,
                 KeySeq{"Control+M", "s"}:         KeyBufSave,
                 KeySeq{"Control+M", "Control+S"}: KeyBufSave,
                 KeySeq{"Control+M", "w"}:         KeyBufSaveAs,
@@ -7274,7 +7281,7 @@ var StandardKeyMaps = KeyMaps{
         }},
         {"MacEmacs", "Mac with emacs-style navigation -- emacs wins in conflicts", KeySeqMap{
                 KeySeq{"Control+Tab", ""}:        KeyNextPanel,
-                KeySeq{"Shift+Control+Tab", ""}:  KeyPrevPanel,
+                KeySeq{"Control+Shift+Tab", ""}:  KeyPrevPanel,
                 KeySeq{"Control+X", "o"}:         KeyNextPanel,
                 KeySeq{"Control+X", "Control+O"}: KeyNextPanel,
                 KeySeq{"Control+X", "p"}:         KeyPrevPanel,
@@ -7315,7 +7322,7 @@ var StandardKeyMaps = KeyMaps{
         }},
         {"LinuxEmacs", "Linux with emacs-style navigation -- emacs wins in conflicts", KeySeqMap{
                 KeySeq{"Control+Tab", ""}:        KeyNextPanel,
-                KeySeq{"Shift+Control+Tab", ""}:  KeyPrevPanel,
+                KeySeq{"Control+Shift+Tab", ""}:  KeyPrevPanel,
                 KeySeq{"Control+X", "o"}:         KeyNextPanel,
                 KeySeq{"Control+X", "Control+O"}: KeyNextPanel,
                 KeySeq{"Control+X", "p"}:         KeyPrevPanel,
@@ -7356,7 +7363,7 @@ var StandardKeyMaps = KeyMaps{
         }},
         {"LinuxStandard", "Standard Linux KeySeqMap", KeySeqMap{
                 KeySeq{"Control+Tab", ""}:        KeyNextPanel,
-                KeySeq{"Shift+Control+Tab", ""}:  KeyPrevPanel,
+                KeySeq{"Control+Shift+Tab", ""}:  KeyPrevPanel,
                 KeySeq{"Control+M", "o"}:         KeyNextPanel,
                 KeySeq{"Control+M", "Control+O"}: KeyNextPanel,
                 KeySeq{"Control+M", "p"}:         KeyPrevPanel,
@@ -7367,7 +7374,7 @@ var StandardKeyMaps = KeyMaps{
                 KeySeq{"Control+M", "b"}:         KeyBufSelect,
                 KeySeq{"Control+M", "Control+B"}: KeyBufSelect,
                 KeySeq{"Control+S", ""}:          KeyBufSave,
-                KeySeq{"Shift+Control+S", ""}:    KeyBufSaveAs,
+                KeySeq{"Control+Shift+S", ""}:    KeyBufSaveAs,
                 KeySeq{"Control+M", "s"}:         KeyBufSave,
                 KeySeq{"Control+M", "Control+S"}: KeyBufSave,
                 KeySeq{"Control+M", "w"}:         KeyBufSaveAs,
@@ -7399,7 +7406,7 @@ var StandardKeyMaps = KeyMaps{
         }},
         {"WindowsStandard", "Standard Windows KeySeqMap", KeySeqMap{
                 KeySeq{"Control+Tab", ""}:        KeyNextPanel,
-                KeySeq{"Shift+Control+Tab", ""}:  KeyPrevPanel,
+                KeySeq{"Control+Shift+Tab", ""}:  KeyPrevPanel,
                 KeySeq{"Control+M", "o"}:         KeyNextPanel,
                 KeySeq{"Control+M", "Control+O"}: KeyNextPanel,
                 KeySeq{"Control+M", "p"}:         KeyPrevPanel,
@@ -7410,7 +7417,7 @@ var StandardKeyMaps = KeyMaps{
                 KeySeq{"Control+M", "b"}:         KeyBufSelect,
                 KeySeq{"Control+M", "Control+B"}: KeyBufSelect,
                 KeySeq{"Control+S", ""}:          KeyBufSave,
-                KeySeq{"Shift+Control+S", ""}:    KeyBufSaveAs,
+                KeySeq{"Control+Shift+S", ""}:    KeyBufSaveAs,
                 KeySeq{"Control+M", "s"}:         KeyBufSave,
                 KeySeq{"Control+M", "Control+S"}: KeyBufSave,
                 KeySeq{"Control+M", "w"}:         KeyBufSaveAs,
@@ -7442,7 +7449,7 @@ var StandardKeyMaps = KeyMaps{
         }},
         {"ChromeStd", "Standard chrome-browser and linux-under-chrome bindings", KeySeqMap{
                 KeySeq{"Control+Tab", ""}:        KeyNextPanel,
-                KeySeq{"Shift+Control+Tab", ""}:  KeyPrevPanel,
+                KeySeq{"Control+Shift+Tab", ""}:  KeyPrevPanel,
                 KeySeq{"Control+M", "o"}:         KeyNextPanel,
                 KeySeq{"Control+M", "Control+O"}: KeyNextPanel,
                 KeySeq{"Control+M", "p"}:         KeyPrevPanel,
@@ -7453,7 +7460,7 @@ var StandardKeyMaps = KeyMaps{
                 KeySeq{"Control+M", "b"}:         KeyBufSelect,
                 KeySeq{"Control+M", "Control+B"}: KeyBufSelect,
                 KeySeq{"Control+S", ""}:          KeyBufSave,
-                KeySeq{"Shift+Control+S", ""}:    KeyBufSaveAs,
+                KeySeq{"Control+Shift+S", ""}:    KeyBufSaveAs,
                 KeySeq{"Control+M", "s"}:         KeyBufSave,
                 KeySeq{"Control+M", "Control+S"}: KeyBufSave,
                 KeySeq{"Control+M", "w"}:         KeyBufSaveAs,
@@ -7496,9 +7503,9 @@ import (
         "log"
         "path/filepath"
 
+        "cogentcore.org/core/base/fileinfo"
+        "cogentcore.org/core/base/iox/tomlx"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/fileinfo"
-        "cogentcore.org/core/iox/tomlx"
 )
 
 // LangOpts defines options associated with a given language / file format
@@ -7610,9 +7617,9 @@ package code
 import (
         "path/filepath"
 
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/iox/tomlx"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
-        "cogentcore.org/core/iox/tomlx"
 )
 
 // Registers is a list of named strings
@@ -7700,12 +7707,12 @@ import (
         "strings"
 
         "cogentcore.org/cogent/code/cdebug"
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fileinfo"
+        "cogentcore.org/core/base/iox/tomlx"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/icons"
-        "cogentcore.org/core/iox/tomlx"
         "cogentcore.org/core/views"
 )
 
@@ -7835,7 +7842,7 @@ func (se *SettingsData) Apply() <span class="cov0" title="0">{ //types:add
         se.ApplyEnvVars()</span>
 }
 
-// ApplyGoMod applies the given gomod setting, setting the GO111MODULE env var
+// SetGoMod applies the given gomod setting, setting the GO111MODULE env var
 func SetGoMod(gomod bool) <span class="cov0" title="0">{
         if gomod </span><span class="cov0" title="0">{
                 os.Setenv("GO111MODULE", "on")
@@ -7915,7 +7922,7 @@ type ProjectSettings struct { //types:add
         // current named-split config in use for configuring the splitters
         SplitName SplitName
 
-        // the language associated with the most frequently-encountered file
+        // the language associated with the most frequently encountered file
         // extension in the file tree -- can be manually set here as well
         MainLang fileinfo.Known
 
@@ -8367,7 +8374,7 @@ func (sv *SpellView) TrainAction() <span class="cov0" title="0">{
                         texteditor.AddToSpellModel(cur)
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewFullDialog(sv).Run()</span>
+        <span class="cov0" title="0">d.RunFullDialog(sv)</span>
 }
 
 // UnkStartPos returns the start position of the current unknown word
@@ -8434,10 +8441,10 @@ import (
         "path/filepath"
         "slices"
 
+        "cogentcore.org/core/base/dirs"
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
-        "cogentcore.org/core/gox/dirs"
-        "cogentcore.org/core/iox/jsonx"
 )
 
 // Split is a named splitter configuration
@@ -8984,17 +8991,17 @@ package code
 import (
         "image"
 
-        "cogentcore.org/core/abilities"
+        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/colors/gradient"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/parse/token"
-        "cogentcore.org/core/states"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/abilities"
+        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/views"
 )
@@ -9038,22 +9045,16 @@ func (ed *TextEditor) HandleEvents() <span class="cov0" title="0">{
                 }
         })
         <span class="cov0" title="0">ed.On(events.LongHoverStart, func(e events.Event) </span><span class="cov0" title="0">{
-                tt := ""
-                vv := ed.DebugVarValueAtPos(e.Pos())
-                if vv != "" </span><span class="cov0" title="0">{
-                        tt = vv
-                }</span>
+                tt := ed.DebugVarValueAtPos(e.Pos())
                 // todo: look for documentation on symbols here -- we don't actually have this
                 // in parse so we need lsp to make this work
-                <span class="cov0" title="0">if tt != "" </span><span class="cov0" title="0">{
-                        e.SetHandled()
-                        pos := e.Pos()
-                        pos.X += 20
-                        pos.Y += 20
-                        core.NewTooltipText(ed, tt).SetPos(pos).Run()
-                }</span>
-        })
+                ed.Tooltip = tt
+        }</span>)
 }
+
+func (ed *TextEditor) WidgetTooltip() (string, image.Point) <span class="cov0" title="0">{
+        return ed.Tooltip, ed.Events().LastMouseWindowPos
+}</span>
 
 // CurDebug returns the current debugger, true if it is present
 func (ed *TextEditor) CurDebug() (*DebugView, bool) <span class="cov0" title="0">{
@@ -9256,7 +9257,7 @@ import (
         "time"
 
         "cogentcore.org/core/core"
-        "cogentcore.org/core/fileinfo"
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/paint"
@@ -9264,7 +9265,7 @@ import (
         "cogentcore.org/core/parse/syms"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/types"
-        "cogentcore.org/core/units"
+        "cogentcore.org/core/styles/units"
         "cogentcore.org/core/views"
 )
 
@@ -9509,7 +9510,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code/code.Set
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code/code.FileSettings", IDName: "file-settings", Doc: "FileSettings contains file view settings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "DirsOnTop", Doc: "if true, then all directories are placed at the top of the tree view -- otherwise everything is alpha sorted"}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code/code.ProjectSettings", IDName: "project-settings", Doc: "ProjectSettings are the settings for saving for a project. This IS the project file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Open", Doc: "Open open from file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Save", Doc: "Save save to file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Fields: []types.Field{{Name: "Files", Doc: "file view settings"}, {Name: "Editor", Doc: "editor settings"}, {Name: "SplitName", Doc: "current named-split config in use for configuring the splitters"}, {Name: "MainLang", Doc: "the language associated with the most frequently-encountered file\nextension in the file tree -- can be manually set here as well"}, {Name: "VersionControl", Doc: "the type of version control system used in this project (git, svn, etc).\nfilters commands available"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code\nconfiguration information in a .code file (optional)"}, {Name: "ProjectRoot", Doc: "root directory for the project. all projects must be organized within\na top-level root directory, with all the files therein constituting\nthe scope of the project. By default it is the path for ProjectFilename"}, {Name: "GoMod", Doc: "if true, use Go modules, otherwise use GOPATH -- this sets your effective GO111MODULE environment variable accordingly, dynamically -- updated by toolbar checkbox, dynamically"}, {Name: "BuildCmds", Doc: "command(s) to run for main Build button"}, {Name: "BuildDir", Doc: "build directory for main Build button -- set this to the directory where you want to build the main target for this project -- avail as {BuildDir} in commands"}, {Name: "BuildTarg", Doc: "build target for main Build button, if relevant for your  BuildCmds"}, {Name: "RunExec", Doc: "executable to run for this project via main Run button -- called by standard Run Project command"}, {Name: "RunCmds", Doc: "command(s) to run for main Run button (typically Run Project)"}, {Name: "Debug", Doc: "custom debugger parameters for this project"}, {Name: "Find", Doc: "saved find params"}, {Name: "Symbols", Doc: "saved structure params"}, {Name: "Dirs", Doc: "directory properties"}, {Name: "Register", Doc: "last register used"}, {Name: "Splits", Doc: "current splitter splits"}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code/code.ProjectSettings", IDName: "project-settings", Doc: "ProjectSettings are the settings for saving for a project. This IS the project file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Open", Doc: "Open open from file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Save", Doc: "Save save to file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Fields: []types.Field{{Name: "Files", Doc: "file view settings"}, {Name: "Editor", Doc: "editor settings"}, {Name: "SplitName", Doc: "current named-split config in use for configuring the splitters"}, {Name: "MainLang", Doc: "the language associated with the most frequently encountered file\nextension in the file tree -- can be manually set here as well"}, {Name: "VersionControl", Doc: "the type of version control system used in this project (git, svn, etc).\nfilters commands available"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code\nconfiguration information in a .code file (optional)"}, {Name: "ProjectRoot", Doc: "root directory for the project. all projects must be organized within\na top-level root directory, with all the files therein constituting\nthe scope of the project. By default it is the path for ProjectFilename"}, {Name: "GoMod", Doc: "if true, use Go modules, otherwise use GOPATH -- this sets your effective GO111MODULE environment variable accordingly, dynamically -- updated by toolbar checkbox, dynamically"}, {Name: "BuildCmds", Doc: "command(s) to run for main Build button"}, {Name: "BuildDir", Doc: "build directory for main Build button -- set this to the directory where you want to build the main target for this project -- avail as {BuildDir} in commands"}, {Name: "BuildTarg", Doc: "build target for main Build button, if relevant for your  BuildCmds"}, {Name: "RunExec", Doc: "executable to run for this project via main Run button -- called by standard Run Project command"}, {Name: "RunCmds", Doc: "command(s) to run for main Run button (typically Run Project)"}, {Name: "Debug", Doc: "custom debugger parameters for this project"}, {Name: "Find", Doc: "saved find params"}, {Name: "Symbols", Doc: "saved structure params"}, {Name: "Dirs", Doc: "directory properties"}, {Name: "Register", Doc: "last register used"}, {Name: "Splits", Doc: "current splitter splits"}}})
 
 // SpellViewType is the [types.Type] for [SpellView]
 var SpellViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code/code.SpellView", IDName: "spell-view", Doc: "SpellView is a widget that displays results of spell check", Embeds: []types.Field{{Name: "Layout"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "Text", Doc: "texteditor that we're spell-checking"}, {Name: "Errs", Doc: "current spelling errors"}, {Name: "CurLn", Doc: "current line in text we're on"}, {Name: "CurIndex", Doc: "current index in Errs we're on"}, {Name: "UnkLex", Doc: "current unknown lex token"}, {Name: "UnkWord", Doc: "current unknown word"}, {Name: "Suggest", Doc: "a list of suggestions from spell checker"}, {Name: "LastAction", Doc: "last user action (ignore, change, learn)"}}, Instance: &amp;SpellView{}})
@@ -9727,18 +9728,18 @@ import (
         "strings"
 
         "cogentcore.org/cogent/code/cdebug"
+        "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
-        "cogentcore.org/core/reflectx"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/views"
 )
 
 // KeyMapsView opens a view of a key maps table
 func KeyMapsView(km *KeyMaps) <span class="cov0" title="0">{
-        if core.ActivateExistingMainWindow(km) </span><span class="cov0" title="0">{
+        if core.RecycleMainWindow(km) </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Available Key Maps: duplicate an existing map (using context menu) as starting point for creating a custom map").SetData(km)
@@ -9766,13 +9767,13 @@ func KeyMapsView(km *KeyMaps) <span class="cov0" title="0">{
                         views.NewFuncButton(m, km.OpenSettings).SetIcon(icons.Open).SetKey(keymap.OpenAlt1)
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewWindow().Run()</span>
+        <span class="cov0" title="0">d.RunWindow()</span>
 }
 
 // ProjectSettingsView opens a view of project settings,
 // returns structview if not already open
 func ProjectSettingsView(pf *ProjectSettings) *views.StructView <span class="cov0" title="0">{
-        if core.ActivateExistingMainWindow(pf) </span><span class="cov0" title="0">{
+        if core.RecycleMainWindow(pf) </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Code project settings").SetData(pf)
@@ -9782,20 +9783,20 @@ func ProjectSettingsView(pf *ProjectSettings) *views.StructView <span class="cov
                 pf.Update()
                 core.ErrorSnackbar(d, pf.Save(pf.ProjectFilename), "Error saving "+string(pf.ProjectFilename)+" settings")
         }</span>)
-        <span class="cov0" title="0">d.NewWindow().Run()
+        <span class="cov0" title="0">d.RunWindow()
         return tv</span>
 }
 
 // DebugSettingsView opens a view of project Debug settings,
 // returns structview if not already open
 func DebugSettingsView(pf *cdebug.Params) *views.StructView <span class="cov0" title="0">{
-        if core.ActivateExistingMainWindow(pf) </span><span class="cov0" title="0">{
+        if core.RecycleMainWindow(pf) </span><span class="cov0" title="0">{
                 return nil
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Project debug settings").SetData(pf)
         core.NewText(d).SetText("For args: Use -- double-dash and then add args to pass args to the executable (double-dash is by itself as a separate arg first).  For Debug test, must use -test.run instead of plain -run to specify tests to run")
         tv := views.NewStructView(d).SetStruct(pf)
-        d.NewWindow().Run()
+        d.RunWindow()
         return tv</span>
 }
 
@@ -9838,7 +9839,7 @@ func (vv *KeyMapValue) ConfigDialog(d *core.Body) (bool, func()) <span class="co
 
 // LangsView opens a view of a languages options map
 func LangsView(pt *Langs) <span class="cov0" title="0">{
-        if core.ActivateExistingMainWindow(pt) </span><span class="cov0" title="0">{
+        if core.RecycleMainWindow(pt) </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Available Language Opts: add or modify entries to customize options for language / file types").SetData(pt)
@@ -9867,12 +9868,12 @@ func LangsView(pt *Langs) <span class="cov0" title="0">{
                         views.NewFuncButton(m, pt.OpenSettings).SetIcon(icons.Open).SetKey(keymap.OpenAlt1)
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewWindow().Run()</span>
+        <span class="cov0" title="0">d.RunWindow()</span>
 }
 
 // CmdsView opens a view of a commands table
 func CmdsView(pt *Commands) <span class="cov0" title="0">{
-        if core.ActivateExistingMainWindow(pt) </span><span class="cov0" title="0">{
+        if core.RecycleMainWindow(pt) </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Code Commands").SetData(pt)
@@ -9897,7 +9898,7 @@ func CmdsView(pt *Commands) <span class="cov0" title="0">{
                         views.NewFuncButton(m, pt.OpenSettings).SetIcon(icons.Open).SetKey(keymap.OpenAlt1)
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewWindow().Run()</span>
+        <span class="cov0" title="0">d.RunWindow()</span>
 }
 
 // Value registers [CmdValue] as the [views.Value] for [CmdName].
@@ -9939,7 +9940,7 @@ func (vv *CmdValue) ConfigDialog(d *core.Body) (bool, func()) <span class="cov0"
 
 // SplitsView opens a view of a splits table
 func SplitsView(pt *Splits) <span class="cov0" title="0">{
-        if core.ActivateExistingMainWindow(pt) </span><span class="cov0" title="0">{
+        if core.RecycleMainWindow(pt) </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Available Splitter Settings: can duplicate an existing (using context menu) as starting point for new one").SetData(pt)
@@ -9961,7 +9962,7 @@ func SplitsView(pt *Splits) <span class="cov0" title="0">{
                         views.NewFuncButton(m, pt.OpenSettings).SetIcon(icons.Open).SetKey(keymap.OpenAlt1)
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewWindow().Run()</span>
+        <span class="cov0" title="0">d.RunWindow()</span>
 }
 
 // Value registers [SplitValue] as the [views.Value] for [SplitName].
@@ -10002,7 +10003,7 @@ func (v *SplitValue) OpenDialog(ctx core.Widget, fun func()) <span class="cov0" 
 
 // RegistersView opens a view of a commands table
 func RegistersView(pt *Registers) <span class="cov0" title="0">{
-        if core.ActivateExistingMainWindow(pt) </span><span class="cov0" title="0">{
+        if core.RecycleMainWindow(pt) </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Cogent Code Registers").SetData(pt)
@@ -10032,7 +10033,7 @@ func RegistersView(pt *Registers) <span class="cov0" title="0">{
                 }</span>)
         })
 
-        <span class="cov0" title="0">d.NewWindow().Run()</span>
+        <span class="cov0" title="0">d.RunWindow()</span>
 }
 
 // Value registers [RegisterValue] as the [views.Value] for [RegisterName].
@@ -10095,8 +10096,8 @@ import (
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
-        "cogentcore.org/core/states"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/views"
 )
@@ -10164,6 +10165,7 @@ func (ge *CodeView) ConfigToolbar(tb *core.Toolbar) <span class="cov0" title="0"
 
         core.NewSeparator(tb)
 
+        // todo: this does not work to apply project defaults!
         ge.ConfigFindButton(views.NewFuncButton(tb, ge.Find).SetIcon(icons.FindReplace))
 
         core.NewSeparator(tb)
@@ -10448,16 +10450,16 @@ import (
         "time"
 
         "cogentcore.org/cogent/code/code"
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fileinfo"
+        "cogentcore.org/core/base/vcs"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events"
         "cogentcore.org/core/events/key"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/spell"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/tree"
-        "cogentcore.org/core/vcs"
         "cogentcore.org/core/views"
 )
 
@@ -10473,7 +10475,7 @@ type CodeView struct {
         // current project filename for saving / loading specific Code configuration information in a .code file (optional)
         ProjectFilename core.Filename `ext:".code"`
 
-        // filename of the currently-active texteditor
+        // filename of the currently active texteditor
         ActiveFilename core.Filename `set:"-"`
 
         // language for current active filename
@@ -10497,7 +10499,7 @@ type CodeView struct {
         // all the files in the project directory and subdirectories
         Files *filetree.Tree `set:"-" json:"-"`
 
-        // index of the currently-active texteditor -- new files will be viewed in other views if available
+        // index of the currently active texteditor -- new files will be viewed in other views if available
         ActiveTextEditorIndex int `set:"-" json:"-"`
 
         // list of open nodes, most recent first
@@ -10600,7 +10602,7 @@ func (ge *CodeView) IsEmpty() bool <span class="cov0" title="0">{
         return ge.ProjectRoot == ""
 }</span>
 
-// OpenRecent opens a recently-used file
+// OpenRecent opens a recently used file
 func (ge *CodeView) OpenRecent(filename core.Filename) <span class="cov0" title="0">{ //types:add
         ext := strings.ToLower(filepath.Ext(string(filename)))
         if ext == ".code" </span><span class="cov0" title="0">{
@@ -10615,7 +10617,7 @@ func (ge *CodeView) EditRecentPaths() <span class="cov0" title="0">{
         d := core.NewBody().AddTitle("Recent project paths").
                 AddText("You can delete paths you no longer use")
         views.NewSliceView(d).SetSlice(&amp;code.RecentPaths)
-        d.AddOKOnly().NewDialog(ge).Run()
+        d.AddOKOnly().RunDialog(ge)
 }</span>
 
 // OpenFile opens file in an open project if it has the same path as the file
@@ -10823,7 +10825,7 @@ func (ge *CodeView) SaveAllCheck(cancelOpt bool, fun func()) bool <span class="c
                         }</span>
                 })
         })
-        <span class="cov0" title="0">d.NewDialog(ge).Run()
+        <span class="cov0" title="0">d.RunDialog(ge)
         return true</span>
 }
 
@@ -10953,7 +10955,7 @@ func NewCodeWindow(path, projnm, root string, doPath bool) *CodeView <span class
         core.TheApp.AppBarConfig = ge.AppBarConfig
         b.AddAppBar(ge.ConfigToolbar)
 
-        b.NewWindow().Run()
+        b.RunWindow()
 
         if doPath </span><span class="cov0" title="0">{
                 ge.OpenPath(core.Filename(path))
@@ -10976,9 +10978,9 @@ import (
         "strings"
 
         "cogentcore.org/cogent/code/code"
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/paint"
         "cogentcore.org/core/styles"
@@ -11226,7 +11228,7 @@ func (ge *CodeView) CommitNoChecks() <span class="cov0" title="0">{
                         ge.UpdateFiles()
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewDialog(ge).Run()</span>
+        <span class="cov0" title="0">d.RunDialog(ge)</span>
 }
 </pre>
 		
@@ -11244,7 +11246,7 @@ import (
         "cogentcore.org/core/events"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/styles"
-        "cogentcore.org/core/units"
+        "cogentcore.org/core/styles/units"
 )
 
 // NTextEditors is the number of text views to create -- to keep things simple
@@ -11440,18 +11442,18 @@ import (
         "path/filepath"
 
         "cogentcore.org/cogent/code/code"
+        "cogentcore.org/core/base/dirs"
+        "cogentcore.org/core/base/fileinfo/mimedata"
+        "cogentcore.org/core/base/strcase"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/filetree"
-        "cogentcore.org/core/gox/dirs"
         "cogentcore.org/core/icons"
-        "cogentcore.org/core/mimedata"
         "cogentcore.org/core/paint"
         "cogentcore.org/core/parse"
         "cogentcore.org/core/parse/complete"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/parse/parser"
-        "cogentcore.org/core/strcase"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/texteditor/textbuf"
 )
@@ -11540,7 +11542,7 @@ func (ge *CodeView) LookupFun(data any, text string, posLn, posCh int) (ld compl
                                 d.Clipboard().Write(mimedata.NewTextBytes(txt))
                         }</span>)
         })
-        <span class="cov0" title="0">d.NewFullDialog(ge.ActiveTextEditor()).SetNewWindow(true).Run()
+        <span class="cov0" title="0">d.RunWindowDialog(ge.ActiveTextEditor())
         tb.StartDelayedReMarkup() // update markup
         return</span>
 }
@@ -12039,9 +12041,9 @@ import (
         "time"
 
         "cogentcore.org/cogent/code/code"
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/texteditor"
@@ -12049,7 +12051,7 @@ import (
         "cogentcore.org/core/views"
 )
 
-// SaveActiveView saves the contents of the currently-active texteditor
+// SaveActiveView saves the contents of the currently active texteditor
 func (ge *CodeView) SaveActiveView() <span class="cov0" title="0">{ //types:add
         tv := ge.ActiveTextEditor()
         if tv.Buffer != nil </span><span class="cov0" title="0">{
@@ -12080,7 +12082,7 @@ func (ge *CodeView) CallSaveActiveViewAs(ctx core.Widget) <span class="cov0" tit
 }</span>
 
 // SaveActiveViewAs save with specified filename the contents of the
-// currently-active texteditor
+// currently active texteditor
 func (ge *CodeView) SaveActiveViewAs(filename core.Filename) <span class="cov0" title="0">{ //types:add
         tv := ge.ActiveTextEditor()
         if tv.Buffer != nil </span><span class="cov0" title="0">{
@@ -12187,7 +12189,7 @@ func (ge *CodeView) AutoSaveCheck(tv *code.TextEditor, vidx int, fn *filetree.No
                         ge.NextViewFile(core.Filename(fn.Buffer.AutoSaveFilename()))
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewDialog(ge).Run()
+        <span class="cov0" title="0">d.RunDialog(ge)
         return true</span>
 }
 
@@ -12529,7 +12531,7 @@ func (ge *CodeView) FileNodeOpened(fn *filetree.Node) <span class="cov0" title="
                                 ge.NextViewFileNode(fn)
                         }</span>)
                 })
-                <span class="cov0" title="0">d.NewDialog(ge).Run()</span>
+                <span class="cov0" title="0">d.RunDialog(ge)</span>
         } else<span class="cov0" title="0"> {
                 ge.NextViewFileNode(fn)
         }</span>
@@ -12557,7 +12559,7 @@ package codev
 import (
         "cogentcore.org/cogent/code/code"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/states"
+        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/texteditor"
 )
 
@@ -12693,9 +12695,9 @@ import (
 
         "cogentcore.org/cogent/code/cdebug"
         "cogentcore.org/cogent/code/code"
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/views"
 )
@@ -12857,11 +12859,11 @@ import (
         "strings"
 
         "cogentcore.org/cogent/code/code"
+        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/filetree"
-        "cogentcore.org/core/gox/dirs"
-        "cogentcore.org/core/states"
+        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/texteditor/textbuf"
         "cogentcore.org/core/tree"
@@ -12877,7 +12879,7 @@ func (ge *CodeView) ConfigTextBuffer(tb *texteditor.Buffer) <span class="cov0" t
         }</span>
 }
 
-// ActiveTextEditor returns the currently-active TextEditor
+// ActiveTextEditor returns the currently active TextEditor
 func (ge *CodeView) ActiveTextEditor() *code.TextEditor <span class="cov0" title="0">{
         //        fmt.Printf("stdout: active text view idx: %v\n", ge.ActiveTextEditorIndex)
         return ge.TextEditorByIndex(ge.ActiveTextEditorIndex)
@@ -12979,7 +12981,7 @@ func (ge *CodeView) SetActiveTextEditor(av *code.TextEditor) int <span class="co
         return idx</span>
 }
 
-// SetActiveTextEditorIndex sets the given view index as the currently-active
+// SetActiveTextEditorIndex sets the given view index as the currently active
 // TextEditor -- returns that texteditor.  This is the main method for
 // activating a text editor.
 func (ge *CodeView) SetActiveTextEditorIndex(idx int) *code.TextEditor <span class="cov0" title="0">{
@@ -13138,13 +13140,13 @@ package codev
 import (
         "cogentcore.org/cogent/code/code"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/fileinfo"
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/types"
 )
 
 // CodeViewType is the [types.Type] for [CodeView]
-var CodeViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code/codev.CodeView", IDName: "code-view", Doc: "CodeView is the core editor and tab viewer framework for the Code system.  The\ndefault view has a tree browser of files on the left, editor panels in the\nmiddle, and a tabbed viewer on the right.", Methods: []types.Method{{Name: "ConfigToolbar", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"tb"}}, {Name: "UpdateFiles", Doc: "UpdateFiles updates the list of files saved in project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenRecent", Doc: "OpenRecent opens a recently-used file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "OpenFile", Doc: "OpenFile opens file in an open project if it has the same path as the file\nor in a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}}, {Name: "OpenPath", Doc: "OpenPath creates a new project by opening given path, which can either be a\nspecific file or a folder containing multiple files of interest -- opens in\ncurrent CodeView object if it is empty, or otherwise opens a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path"}, Returns: []string{"CodeView"}}, {Name: "OpenProject", Doc: "OpenProject opens .code project file and its settings from given filename, in a standard\ntoml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"CodeView"}}, {Name: "NewProject", Doc: "NewProject creates a new project at given path, making a new folder in that\npath -- all CodeView projects are essentially defined by a path to a folder\ncontaining files.  If the folder already exists, then use OpenPath.\nCan also specify main language and version control type", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path", "folder", "mainLang", "VersionControl"}, Returns: []string{"CodeView"}}, {Name: "NewFile", Doc: "NewFile creates a new file in the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVcs"}}, {Name: "SaveProject", Doc: "SaveProject saves project file containing custom project settings, in a\nstandard toml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveProjectAs", Doc: "SaveProjectAs saves project custom settings to given filename, in a standard\ntoml-formatted file\nsaveAllFiles indicates if user should be prompted for saving all files\nreturns true if the user was prompted, false otherwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"bool"}}, {Name: "ExecCmdNameActive", Doc: "ExecCmdNameActive calls given command on current active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"cmdNm"}}, {Name: "ExecCmd", Doc: "ExecCmd pops up a menu to select a command appropriate for the current\nactive text view, and shows output in Tab with name of command", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Build", Doc: "Build runs the BuildCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Run", Doc: "Run runs the RunCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Commit", Doc: "Commit commits the current changes using relevant VCS tool.\nChecks for VCS setting and for unsaved files.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CursorToHistPrev", Doc: "CursorToHistPrev moves back to the previous history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "CursorToHistNext", Doc: "CursorToHistNext moves forward to the next history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReplaceInActive", Doc: "ReplaceInActive does query-replace in active file only", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutRect", Doc: "CutRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopyRect", Doc: "CopyRect copies rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteRect", Doc: "PasteRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RegisterCopy", Doc: "RegisterCopy saves current selection in active text view to register of given name\nreturns true if saved", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name"}, Returns: []string{"bool"}}, {Name: "RegisterPaste", Doc: "RegisterPaste pastes register of given name into active text view\nreturns true if pasted", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name"}, Returns: []string{"bool"}}, {Name: "CommentOut", Doc: "CommentOut comments-out selected lines in active text view\nand uncomments if already commented\nIf multiple lines are selected and any line is uncommented all will be commented", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "Indent", Doc: "Indent indents selected lines in active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReCase", Doc: "ReCase replaces currently selected text in current active view with given case", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"c"}, Returns: []string{"string"}}, {Name: "JoinParaLines", Doc: "JoinParaLines merges sequences of lines with hard returns forming paragraphs,\nseparated by blank lines, into a single line per paragraph,\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "TabsToSpaces", Doc: "TabsToSpaces converts tabs to spaces\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SpacesToTabs", Doc: "SpacesToTabs converts spaces to tabs\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffFiles", Doc: "DiffFiles shows the differences between two given files\nin side-by-side DiffView and in the console as a context diff.\nIt opens the files as file nodes and uses existing contents if open already.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnmA", "fnmB"}}, {Name: "DiffFileNode", Doc: "DiffFileNode shows the differences between given file node as the A file,\nand another given file as the B file,\nin side-by-side DiffView and in the console as a context diff.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fna", "fnmB"}}, {Name: "CountWords", Doc: "CountWords counts number of words (and lines) in active file\nreturns a string report thereof.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "CountWordsRegion", Doc: "CountWordsRegion counts number of words (and lines) in selected region in file\nif no selection, returns numbers for entire file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "SaveActiveView", Doc: "SaveActiveView saves the contents of the currently-active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveActiveViewAs", Doc: "SaveActiveViewAs save with specified filename the contents of the\ncurrently-active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "RevertActiveView", Doc: "RevertActiveView revert active view to saved version", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseActiveView", Doc: "CloseActiveView closes the buffer associated with active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "NextViewFile", Doc: "NextViewFile sets the next text view to view given file name -- include as\nmuch of name as possible to disambiguate -- will use the first matching --\nif already being viewed, that is activated -- returns texteditor and its\nindex, false if not found", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "ViewFile", Doc: "ViewFile views file in an existing TextEditor if it is already viewing that\nfile, otherwise opens ViewFileNode in active buffer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "CloneActiveView", Doc: "CloneActiveView sets the next text view to view the same file currently being vieweds\nin the active view. returns text view and index", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"TextEditor", "int"}}, {Name: "SaveAll", Doc: "SaveAll saves all of the open filenodes to their current file names\nand saves the project state if it has been saved before (i.e., the .code file exists)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusNextPanel", Doc: "FocusNextPanel moves the keyboard focus to the next panel to the right", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusPrevPanel", Doc: "FocusPrevPanel moves the keyboard focus to the previous panel to the left", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "EditProjectSettings", Doc: "EditProjectSettings allows editing of project settings (settings specific to this project)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SplitsSetView", Doc: "SplitsSetView sets split view splitters to given named setting", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSave", Doc: "SplitsSave saves current splitter settings to named splitter settings under\nexisting name, and saves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSaveAs", Doc: "SplitsSaveAs saves current splitter settings to new named splitter settings, and\nsaves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name", "desc"}}, {Name: "SplitsEdit", Doc: "SplitsEdit opens the SplitsView editor to customize saved splitter settings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Find", Doc: "Find does Find / Replace in files, using given options and filters -- opens up a\nmain tab with the results and further controls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"find", "repl", "ignoreCase", "regExp", "loc", "langs"}}, {Name: "Spell", Doc: "Spell checks spelling in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Symbols", Doc: "Symbols displays the Symbols of a file or package", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Debug", Doc: "Debug starts the debugger on the RunExec executable.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugTest", Doc: "DebugTest runs the debugger using testing mode in current active texteditor path", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugAttach", Doc: "DebugAttach runs the debugger by attaching to an already-running process.\npid is the process id to attach to.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"pid"}}, {Name: "VCSUpdateAll", Doc: "VCSUpdateAll does an Update (e.g., Pull) on all VCS repositories within\nthe open tree nodes in FileTree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "VCSLog", Doc: "VCSLog shows the VCS log of commits for this file, optionally with a\nsince date qualifier: If since is non-empty, it should be\na date-like expression that the VCS will understand, such as\n1/1/2020, yesterday, last year, etc.  SVN only understands a\nnumber as a maximum number of items to return.\nIf allFiles is true, then the log will show revisions for all files, not just\nthis one.\nReturns the Log and also shows it in a VCSLogView which supports further actions.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"since"}, Returns: []string{"Log", "error"}}, {Name: "OpenConsoleTab", Doc: "OpenConsoleTab opens a main tab displaying console output (stdout, stderr)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ChooseRunExec", Doc: "ChooseRunExec selects the executable to run for the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"exePath"}}, {Name: "HelpWiki", Doc: "HelpWiki opens wiki page for code on github", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "ProjectRoot", Doc: "root directory for the project -- all projects must be organized within a top-level root directory, with all the files therein constituting the scope of the project -- by default it is the path for ProjectFilename"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code configuration information in a .code file (optional)"}, {Name: "ActiveFilename", Doc: "filename of the currently-active texteditor"}, {Name: "ActiveLang", Doc: "language for current active filename"}, {Name: "ActiveVCS", Doc: "VCS repo for current active filename"}, {Name: "ActiveVCSInfo", Doc: "VCS info for current active filename (typically branch or revision) -- for status"}, {Name: "Changed", Doc: "has the root changed?  we receive update signals from root for changes"}, {Name: "StatusMessage", Doc: "the last status update message"}, {Name: "LastSaveTStamp", Doc: "timestamp for when a file was last saved -- provides dirty state for various updates including rebuilding in debugger"}, {Name: "Files", Doc: "all the files in the project directory and subdirectories"}, {Name: "ActiveTextEditorIndex", Doc: "index of the currently-active texteditor -- new files will be viewed in other views if available"}, {Name: "OpenNodes", Doc: "list of open nodes, most recent first"}, {Name: "CmdBufs", Doc: "the command buffers for commands run in this project"}, {Name: "CmdHistory", Doc: "history of commands executed in this session"}, {Name: "RunningCmds", Doc: "currently running commands in this project"}, {Name: "ArgVals", Doc: "current arg var vals"}, {Name: "Settings", Doc: "settings for this project -- this is what is saved in a .code project file"}, {Name: "CurDbg", Doc: "current debug view"}, {Name: "KeySeq1", Doc: "first key in sequence if needs2 key pressed"}, {Name: "UpdateMu", Doc: "mutex for protecting overall updates to CodeView"}}, Instance: &amp;CodeView{}})
+var CodeViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code/codev.CodeView", IDName: "code-view", Doc: "CodeView is the core editor and tab viewer framework for the Code system.  The\ndefault view has a tree browser of files on the left, editor panels in the\nmiddle, and a tabbed viewer on the right.", Methods: []types.Method{{Name: "ConfigToolbar", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"tb"}}, {Name: "UpdateFiles", Doc: "UpdateFiles updates the list of files saved in project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenRecent", Doc: "OpenRecent opens a recently used file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "OpenFile", Doc: "OpenFile opens file in an open project if it has the same path as the file\nor in a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}}, {Name: "OpenPath", Doc: "OpenPath creates a new project by opening given path, which can either be a\nspecific file or a folder containing multiple files of interest -- opens in\ncurrent CodeView object if it is empty, or otherwise opens a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path"}, Returns: []string{"CodeView"}}, {Name: "OpenProject", Doc: "OpenProject opens .code project file and its settings from given filename, in a standard\ntoml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"CodeView"}}, {Name: "NewProject", Doc: "NewProject creates a new project at given path, making a new folder in that\npath -- all CodeView projects are essentially defined by a path to a folder\ncontaining files.  If the folder already exists, then use OpenPath.\nCan also specify main language and version control type", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path", "folder", "mainLang", "VersionControl"}, Returns: []string{"CodeView"}}, {Name: "NewFile", Doc: "NewFile creates a new file in the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVcs"}}, {Name: "SaveProject", Doc: "SaveProject saves project file containing custom project settings, in a\nstandard toml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveProjectAs", Doc: "SaveProjectAs saves project custom settings to given filename, in a standard\ntoml-formatted file\nsaveAllFiles indicates if user should be prompted for saving all files\nreturns true if the user was prompted, false otherwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"bool"}}, {Name: "ExecCmdNameActive", Doc: "ExecCmdNameActive calls given command on current active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"cmdNm"}}, {Name: "ExecCmd", Doc: "ExecCmd pops up a menu to select a command appropriate for the current\nactive text view, and shows output in Tab with name of command", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Build", Doc: "Build runs the BuildCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Run", Doc: "Run runs the RunCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Commit", Doc: "Commit commits the current changes using relevant VCS tool.\nChecks for VCS setting and for unsaved files.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CursorToHistPrev", Doc: "CursorToHistPrev moves back to the previous history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "CursorToHistNext", Doc: "CursorToHistNext moves forward to the next history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReplaceInActive", Doc: "ReplaceInActive does query-replace in active file only", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutRect", Doc: "CutRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopyRect", Doc: "CopyRect copies rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteRect", Doc: "PasteRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RegisterCopy", Doc: "RegisterCopy saves current selection in active text view to register of given name\nreturns true if saved", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name"}, Returns: []string{"bool"}}, {Name: "RegisterPaste", Doc: "RegisterPaste pastes register of given name into active text view\nreturns true if pasted", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name"}, Returns: []string{"bool"}}, {Name: "CommentOut", Doc: "CommentOut comments-out selected lines in active text view\nand uncomments if already commented\nIf multiple lines are selected and any line is uncommented all will be commented", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "Indent", Doc: "Indent indents selected lines in active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReCase", Doc: "ReCase replaces currently selected text in current active view with given case", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"c"}, Returns: []string{"string"}}, {Name: "JoinParaLines", Doc: "JoinParaLines merges sequences of lines with hard returns forming paragraphs,\nseparated by blank lines, into a single line per paragraph,\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "TabsToSpaces", Doc: "TabsToSpaces converts tabs to spaces\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SpacesToTabs", Doc: "SpacesToTabs converts spaces to tabs\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffFiles", Doc: "DiffFiles shows the differences between two given files\nin side-by-side DiffView and in the console as a context diff.\nIt opens the files as file nodes and uses existing contents if open already.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnmA", "fnmB"}}, {Name: "DiffFileNode", Doc: "DiffFileNode shows the differences between given file node as the A file,\nand another given file as the B file,\nin side-by-side DiffView and in the console as a context diff.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fna", "fnmB"}}, {Name: "CountWords", Doc: "CountWords counts number of words (and lines) in active file\nreturns a string report thereof.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "CountWordsRegion", Doc: "CountWordsRegion counts number of words (and lines) in selected region in file\nif no selection, returns numbers for entire file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "SaveActiveView", Doc: "SaveActiveView saves the contents of the currently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveActiveViewAs", Doc: "SaveActiveViewAs save with specified filename the contents of the\ncurrently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "RevertActiveView", Doc: "RevertActiveView revert active view to saved version", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseActiveView", Doc: "CloseActiveView closes the buffer associated with active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "NextViewFile", Doc: "NextViewFile sets the next text view to view given file name -- include as\nmuch of name as possible to disambiguate -- will use the first matching --\nif already being viewed, that is activated -- returns texteditor and its\nindex, false if not found", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "ViewFile", Doc: "ViewFile views file in an existing TextEditor if it is already viewing that\nfile, otherwise opens ViewFileNode in active buffer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "CloneActiveView", Doc: "CloneActiveView sets the next text view to view the same file currently being vieweds\nin the active view. returns text view and index", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"TextEditor", "int"}}, {Name: "SaveAll", Doc: "SaveAll saves all of the open filenodes to their current file names\nand saves the project state if it has been saved before (i.e., the .code file exists)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusNextPanel", Doc: "FocusNextPanel moves the keyboard focus to the next panel to the right", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusPrevPanel", Doc: "FocusPrevPanel moves the keyboard focus to the previous panel to the left", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "EditProjectSettings", Doc: "EditProjectSettings allows editing of project settings (settings specific to this project)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SplitsSetView", Doc: "SplitsSetView sets split view splitters to given named setting", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSave", Doc: "SplitsSave saves current splitter settings to named splitter settings under\nexisting name, and saves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSaveAs", Doc: "SplitsSaveAs saves current splitter settings to new named splitter settings, and\nsaves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name", "desc"}}, {Name: "SplitsEdit", Doc: "SplitsEdit opens the SplitsView editor to customize saved splitter settings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Find", Doc: "Find does Find / Replace in files, using given options and filters -- opens up a\nmain tab with the results and further controls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"find", "repl", "ignoreCase", "regExp", "loc", "langs"}}, {Name: "Spell", Doc: "Spell checks spelling in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Symbols", Doc: "Symbols displays the Symbols of a file or package", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Debug", Doc: "Debug starts the debugger on the RunExec executable.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugTest", Doc: "DebugTest runs the debugger using testing mode in current active texteditor path", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugAttach", Doc: "DebugAttach runs the debugger by attaching to an already-running process.\npid is the process id to attach to.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"pid"}}, {Name: "VCSUpdateAll", Doc: "VCSUpdateAll does an Update (e.g., Pull) on all VCS repositories within\nthe open tree nodes in FileTree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "VCSLog", Doc: "VCSLog shows the VCS log of commits for this file, optionally with a\nsince date qualifier: If since is non-empty, it should be\na date-like expression that the VCS will understand, such as\n1/1/2020, yesterday, last year, etc.  SVN only understands a\nnumber as a maximum number of items to return.\nIf allFiles is true, then the log will show revisions for all files, not just\nthis one.\nReturns the Log and also shows it in a VCSLogView which supports further actions.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"since"}, Returns: []string{"Log", "error"}}, {Name: "OpenConsoleTab", Doc: "OpenConsoleTab opens a main tab displaying console output (stdout, stderr)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ChooseRunExec", Doc: "ChooseRunExec selects the executable to run for the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"exePath"}}, {Name: "HelpWiki", Doc: "HelpWiki opens wiki page for code on github", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "ProjectRoot", Doc: "root directory for the project -- all projects must be organized within a top-level root directory, with all the files therein constituting the scope of the project -- by default it is the path for ProjectFilename"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code configuration information in a .code file (optional)"}, {Name: "ActiveFilename", Doc: "filename of the currently active texteditor"}, {Name: "ActiveLang", Doc: "language for current active filename"}, {Name: "ActiveVCS", Doc: "VCS repo for current active filename"}, {Name: "ActiveVCSInfo", Doc: "VCS info for current active filename (typically branch or revision) -- for status"}, {Name: "Changed", Doc: "has the root changed?  we receive update signals from root for changes"}, {Name: "StatusMessage", Doc: "the last status update message"}, {Name: "LastSaveTStamp", Doc: "timestamp for when a file was last saved -- provides dirty state for various updates including rebuilding in debugger"}, {Name: "Files", Doc: "all the files in the project directory and subdirectories"}, {Name: "ActiveTextEditorIndex", Doc: "index of the currently active texteditor -- new files will be viewed in other views if available"}, {Name: "OpenNodes", Doc: "list of open nodes, most recent first"}, {Name: "CmdBufs", Doc: "the command buffers for commands run in this project"}, {Name: "CmdHistory", Doc: "history of commands executed in this session"}, {Name: "RunningCmds", Doc: "currently running commands in this project"}, {Name: "ArgVals", Doc: "current arg var vals"}, {Name: "Settings", Doc: "settings for this project -- this is what is saved in a .code project file"}, {Name: "CurDbg", Doc: "current debug view"}, {Name: "KeySeq1", Doc: "first key in sequence if needs2 key pressed"}, {Name: "UpdateMu", Doc: "mutex for protecting overall updates to CodeView"}}, Instance: &amp;CodeView{}})
 
 // NewCodeView adds a new [CodeView] with the given name to the given parent:
 // CodeView is the core editor and tab viewer framework for the Code system.  The
@@ -13200,12 +13202,12 @@ import (
 
         "cogentcore.org/cogent/code/cdebug"
         "cogentcore.org/cogent/code/code"
+        "cogentcore.org/core/base/fileinfo"
+        "cogentcore.org/core/base/vcs"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/spell"
-        "cogentcore.org/core/vcs"
         "cogentcore.org/core/views"
 )
 
@@ -13547,10 +13549,10 @@ package main
 import (
         "time"
 
+        "cogentcore.org/core/base/datasize"
+        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/gox/datasize"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/views"
 
@@ -13596,7 +13598,7 @@ func main() <span class="cov0" title="0">{
                 t := ts[tv.SelectedIndex]
                 d := core.NewBody().AddTitle("Task info")
                 views.NewStructView(d).SetStruct(&amp;t).SetReadOnly(true)
-                d.AddOKOnly().NewDialog(b).Run()
+                d.AddOKOnly().RunDialog(b)
         }</span>)
 
         <span class="cov0" title="0">tick := time.NewTicker(time.Second)
@@ -13687,18 +13689,18 @@ import (
         "strconv"
         "strings"
 
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/exec"
+        "cogentcore.org/core/base/strcase"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/exec"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
-        "cogentcore.org/core/strcase"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/units"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/tree"
-        "cogentcore.org/core/units"
         "cogentcore.org/core/views"
         "github.com/mattn/go-shellwords"
         "github.com/robert-nix/ansihtml"
@@ -13741,7 +13743,7 @@ func (a *App) AppBar(tb *core.Toolbar) <span class="cov0" title="0">{
                                         errors.Log(exec.Verbose().Run(fields[0], fields[1:]...))
                                 }</span>)
                         })
-                        <span class="cov0" title="0">d.NewFullDialog(bt).Run()</span>
+                        <span class="cov0" title="0">d.RunFullDialog(bt)</span>
                 })
         }
 }
@@ -13958,7 +13960,7 @@ func StructForFlags(flags []*Flag) any <span class="cov0" title="0">{
 // generation of GUIs and interactive CLIs for any existing command line tools.
 package terminal
 
-import "cogentcore.org/core/strcase"
+import "cogentcore.org/core/base/strcase"
 
 // Cmd contains all of the data for a parsed command line command.
 type Cmd struct {
@@ -14052,9 +14054,9 @@ import (
         "strings"
         "unicode"
 
-        "cogentcore.org/core/errors"
-        "cogentcore.org/core/exec"
-        "cogentcore.org/core/strcase"
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/exec"
+        "cogentcore.org/core/base/strcase"
 )
 
 // Parse uses the help messages of the app to fill in its data fields.
@@ -15447,7 +15449,7 @@ func (es *EditState) NewRecents() <span class="cov0" title="0">{
         es.RecentlySelected = make(map[svg.Node]*SelectedState)
 }</span>
 
-// StartRecents starts a new list of recently-selected items
+// StartRecents starts a new list of recently selected items
 func (es *EditState) StartRecents(pos image.Point) <span class="cov0" title="0">{
         es.NewRecents()
         es.LastSelectPos = pos
@@ -16110,7 +16112,7 @@ import (
         "embed"
         "io/fs"
 
-        "cogentcore.org/core/errors"
+        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/icons"
 )
 
@@ -16133,7 +16135,7 @@ package vector
 import (
         "fmt"
 
-        "cogentcore.org/core/reflectx"
+        "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/views"
@@ -16640,7 +16642,7 @@ func (sv *SVGView) ConstrainPoint(st, rawpt math32.Vector2) (math32.Vector2, boo
         <span class="cov0" title="0">mind := float32(math.MaxFloat32)
         mini := 0
         for i := 0; i &lt; 4; i++ </span><span class="cov0" title="0">{
-                d := del.DistTo(cpts[i])
+                d := del.DistanceTo(cpts[i])
                 if d &lt; mind </span><span class="cov0" title="0">{
                         mini = i
                         mind = d
@@ -16923,8 +16925,8 @@ import (
         "maps"
         "strings"
 
+        "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/icons"
-        "cogentcore.org/core/reflectx"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
 )
@@ -17606,13 +17608,13 @@ package vector
 import (
         "fmt"
 
+        "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/reflectx"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/units"
         "cogentcore.org/core/svg"
-        "cogentcore.org/core/units"
         "cogentcore.org/core/views"
 )
 
@@ -18835,7 +18837,7 @@ import (
         "fmt"
 
         "cogentcore.org/core/math32"
-        "cogentcore.org/core/units"
+        "cogentcore.org/core/styles/units"
 )
 
 // PhysSize specifies the physical size of the drawing, when making a new one
@@ -19448,7 +19450,7 @@ func (gv *VectorView) ConfigSelectToolbar() <span class="cov0" title="0">{
                 SetIcon("sel-group").SetShortcut("Command+G")
 
         gv.NewSelectFuncButton(tb, gv.SelectUnGroup).SetText("Ungroup").
-                SetIcon("sel-ungroup").SetShortcut("Shift+Command+G")
+                SetIcon("sel-ungroup").SetShortcut("Command+Shift+G")
 
         core.NewSeparator(tb)
 
@@ -20072,10 +20074,10 @@ import (
         "path/filepath"
         "slices"
 
+        "cogentcore.org/core/base/dirs"
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
-        "cogentcore.org/core/gox/dirs"
-        "cogentcore.org/core/iox/jsonx"
 )
 
 // Split is a named splitter configuration
@@ -20643,15 +20645,15 @@ import (
         "image/draw"
         "strings"
 
+        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/iox/jsonx"
+        "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events"
         "cogentcore.org/core/events/key"
         "cogentcore.org/core/icons"
-        "cogentcore.org/core/iox/jsonx"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/math32"
-        "cogentcore.org/core/reflectx"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/types"
@@ -21403,7 +21405,7 @@ func (sv *SVGView) NewPath(start, end image.Point) *svg.Path <span class="cov0" 
 ///////////////////////////////////////////////////////////////////////
 // Gradients
 
-// Gradients returns the currently-defined gradients with stops
+// Gradients returns the currently defined gradients with stops
 // that are shared among obj-specific ones
 func (sv *SVGView) Gradients() []*Gradient <span class="cov0" title="0">{
         gl := make([]*Gradient, 0)
@@ -21568,8 +21570,8 @@ package vector
 import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/units"
         "cogentcore.org/core/svg"
-        "cogentcore.org/core/units"
         "cogentcore.org/core/views"
 )
 
@@ -21960,8 +21962,8 @@ func (gv *VectorView) ConfigTools() <span class="cov0" title="0">{
 package vector
 
 import (
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/fileinfo"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/views"
@@ -21985,7 +21987,7 @@ func (gv *VectorView) SelectNodeInTree(kn tree.Node, mode events.SelectModes) <s
         }</span>
 }
 
-// SelectedAsTreeViews returns the currently-selected items from SVG as TreeView nodes
+// SelectedAsTreeViews returns the currently selected items from SVG as TreeView nodes
 func (gv *VectorView) SelectedAsTreeViews() []views.TreeViewer <span class="cov0" title="0">{
         es := &amp;gv.EditState
         sl := es.SelectedList(false)
@@ -22334,7 +22336,7 @@ import (
         "cogentcore.org/core/math32"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/types"
-        "cogentcore.org/core/units"
+        "cogentcore.org/core/styles/units"
         "cogentcore.org/core/views"
 )
 
@@ -22507,11 +22509,11 @@ func (t *VectorView) SetTooltip(v string) *VectorView <span class="cov0" title="
 package vector
 
 import (
+        "cogentcore.org/core/base/reflectx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
-        "cogentcore.org/core/reflectx"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/views"
 )
@@ -22521,7 +22523,7 @@ import (
 
 // SplitsView opens a view of a splits table
 func SplitsView(pt *Splits) <span class="cov0" title="0">{
-        if core.ActivateExistingMainWindow(pt) </span><span class="cov0" title="0">{
+        if core.RecycleMainWindow(pt) </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">d := core.NewBody().SetTitle("Available Splitter Settings: can duplicate an existing ß(using context menu) as starting point for new one").SetData(pt)
@@ -22543,7 +22545,7 @@ func SplitsView(pt *Splits) <span class="cov0" title="0">{
                         views.NewFuncButton(m, pt.OpenSettings).SetIcon(icons.Open).SetKey(keymap.OpenAlt1)
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewWindow().Run()</span>
+        <span class="cov0" title="0">d.RunWindow()</span>
 }
 
 // Value registers [SplitValue] as the [views.Value] for [SplitName].
@@ -22600,10 +22602,10 @@ import (
         "path/filepath"
         "strings"
 
+        "cogentcore.org/core/base/dirs"
+        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/errors"
         "cogentcore.org/core/events"
-        "cogentcore.org/core/gox/dirs"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/math32"
@@ -22706,7 +22708,7 @@ func (vv *VectorView) PromptPhysSize() <span class="cov0" title="0">{ //types:ad
                         sv.UpdateView(true)
                 }</span>)
         })
-        <span class="cov0" title="0">d.NewDialog(vv).Run()</span>
+        <span class="cov0" title="0">d.RunDialog(vv)</span>
 }
 
 // SetPhysSize sets physical size of drawing
@@ -23209,7 +23211,7 @@ func NewVectorWindow(fnm string) *VectorView <span class="cov0" title="0">{
                 }</span>
         })
 
-        <span class="cov0" title="0">b.NewWindow().Run()
+        <span class="cov0" title="0">b.RunWindow()
 
         return vv</span>
 }
@@ -23353,7 +23355,7 @@ func (gv *VectorView) OSFileEvent() {
 }
 */
 
-// OpenRecent opens a recently-used file
+// OpenRecent opens a recently used file
 func (vv *VectorView) OpenRecent(filename core.Filename) {<span class="cov0" title="0">
         // if string(filename) == VectorViewResetRecents {
         //         SavedPaths = nil
