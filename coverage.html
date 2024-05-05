@@ -13716,7 +13716,7 @@ func (a *App) SignIn() (string, error) <span class="cov0" title="0">{
                         "google": {"https://mail.google.com/"},
                 },
         })
-        <span class="cov0" title="0">d.NewDialog(a).Run()
+        <span class="cov0" title="0">d.RunDialog(a)
         return &lt;-email, nil</span>
 }
 
@@ -14047,7 +14047,7 @@ func (a *App) Compose() <span class="cov0" title="0">{ //types:add
                         a.SendMessage()
                 }</span>)
         })
-        <span class="cov0" title="0">b.NewFullDialog(a).Run()</span>
+        <span class="cov0" title="0">b.RunFullDialog(a)</span>
 }
 
 // SendMessage sends the current message
