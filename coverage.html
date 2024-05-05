@@ -13709,7 +13709,7 @@ func (a *App) SignIn() (string, error) <span class="cov0" title="0">{
         <span class="cov0" title="0">auth.Buttons(d, &amp;auth.ButtonsConfig{
                 SuccessFunc: fun,
                 TokenFile: func(provider, email string) string </span><span class="cov0" title="0">{
-                        return filepath.Join(core.TheApp.DataDir(), "auth", FilenameBase32(email), provider+"-token.json")
+                        return filepath.Join(core.TheApp.AppDataDir(), "auth", FilenameBase32(email), provider+"-token.json")
                 }</span>,
                 Accounts: Settings.Accounts,
                 Scopes: map[string][]string{
@@ -13839,7 +13839,7 @@ func (a *App) CacheMessagesForMailbox(c *imapclient.Client, email string, mailbo
                 a.UpdateMessageList()
         }</span>)
 
-        <span class="cov0" title="0">dir := maildir.Dir(filepath.Join(core.TheApp.DataDir(), "mail", bemail, bmbox))
+        <span class="cov0" title="0">dir := maildir.Dir(filepath.Join(core.TheApp.AppDataDir(), "mail", bemail, bmbox))
         err := os.MkdirAll(string(dir), 0700)
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -13849,7 +13849,7 @@ func (a *App) CacheMessagesForMailbox(c *imapclient.Client, email string, mailbo
                 return fmt.Errorf("initializing maildir: %w", err)
         }</span>
 
-        <span class="cov0" title="0">cachedFile := filepath.Join(core.TheApp.DataDir(), "caching", bemail, bmbox, "cached-messages.json")
+        <span class="cov0" title="0">cachedFile := filepath.Join(core.TheApp.AppDataDir(), "caching", bemail, bmbox, "cached-messages.json")
         err = os.MkdirAll(filepath.Dir(cachedFile), 0700)
         if err != nil </span><span class="cov0" title="0">{
                 return err
@@ -14186,7 +14186,7 @@ func (a *App) UpdateReadMessage() error <span class="cov0" title="0">{
         bemail := FilenameBase32(a.CurEmail)
         bmbox := FilenameBase32(a.CurMailbox)
         // there can be flags at the end of the filename, so we have to glob it
-        glob := filepath.Join(core.TheApp.DataDir(), "mail", bemail, bmbox, "cur", a.ReadMessage.Filename+"*")
+        glob := filepath.Join(core.TheApp.AppDataDir(), "mail", bemail, bmbox, "cur", a.ReadMessage.Filename+"*")
         matches, err := filepath.Glob(glob)
         if err != nil </span><span class="cov0" title="0">{
                 return err
