@@ -13646,12 +13646,13 @@ func (a *App) Config() <span class="cov0" title="0">{
 // }
 
 func (a *App) GetMail() error <span class="cov0" title="0">{
-        err := a.Auth()
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">go func() </span><span class="cov0" title="0">{
-                err = a.CacheMessages()
+        go func() </span><span class="cov0" title="0">{
+                err := a.Auth()
+                if err != nil </span><span class="cov0" title="0">{
+                        core.ErrorDialog(a, err, "Error authorizing")
+                        return
+                }</span>
+                <span class="cov0" title="0">err = a.CacheMessages()
                 if err != nil </span><span class="cov0" title="0">{
                         core.ErrorDialog(a, err, "Error caching messages")
                 }</span>
