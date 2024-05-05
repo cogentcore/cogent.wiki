@@ -13773,17 +13773,15 @@ func (a *App) CacheMessages() error <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">mbox := a.FindPath("splits/mbox").(*views.TreeView)
         mbox.AsyncLock()
-        defer mbox.AsyncUnlock()
         mbox.DeleteChildren()
+        mbox.AsyncUnlock()
         for _, account := range Settings.Accounts </span><span class="cov0" title="0">{
                 err := a.CacheMessagesForAccount(account)
                 if err != nil </span><span class="cov0" title="0">{
-                        mbox.Update()
                         return fmt.Errorf("caching messages for account %q: %w", account, err)
                 }</span>
         }
-        <span class="cov0" title="0">mbox.Update()
-        return nil</span>
+        <span class="cov0" title="0">return nil</span>
 }
 
 // CacheMessages caches all of the messages from the server that
@@ -13833,6 +13831,7 @@ func (a *App) CacheMessagesForMailbox(c *imapclient.Client, email string, mailbo
         bmbox := FilenameBase32(mailbox)
 
         mbox := a.FindPath("splits/mbox").(*views.TreeView)
+        mbox.AsyncLock()
         embox := mbox.ChildByName(bemail)
         if embox == nil </span><span class="cov0" title="0">{
                 embox = views.NewTreeView(mbox, bemail).SetText(email)
@@ -13841,8 +13840,9 @@ func (a *App) CacheMessagesForMailbox(c *imapclient.Client, email string, mailbo
                 a.CurrentMailbox = mailbox
                 a.UpdateMessageList()
         }</span>)
+        <span class="cov0" title="0">mbox.AsyncUnlock()
 
-        <span class="cov0" title="0">dir := maildir.Dir(filepath.Join(core.TheApp.AppDataDir(), "mail", bemail, bmbox))
+        dir := maildir.Dir(filepath.Join(core.TheApp.AppDataDir(), "mail", bemail, bmbox))
         err := os.MkdirAll(string(dir), 0700)
         if err != nil </span><span class="cov0" title="0">{
                 return err
