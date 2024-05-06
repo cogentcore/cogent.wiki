@@ -14000,10 +14000,14 @@ type Message struct {
         To      []*mail.Address `view:"inline"`
         Subject string
         // only for sending
-        Body string `view:"text-editor" viewif:"BodyReader==nil"`
+        Body string
         // only for receiving
         BodyReader imap.LiteralReader `view:"-"`
 }
+
+func (m *Message) ShouldShow(field string) bool <span class="cov0" title="0">{
+        return !(field == "Body" &amp;&amp; m.BodyReader != nil)
+}</span>
 
 // Compose pulls up a dialog to send a new message
 func (a *App) Compose() <span class="cov0" title="0">{ //types:add
