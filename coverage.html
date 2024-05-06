@@ -13987,6 +13987,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/abilities"
+        "cogentcore.org/core/texteditor"
         "cogentcore.org/core/views"
         "github.com/emersion/go-imap/v2"
         "github.com/emersion/go-message/mail"
@@ -13996,18 +13997,12 @@ import (
 
 // Message contains the relevant information for an email message.
 type Message struct {
-        From    []*mail.Address `view:"inline"`
-        To      []*mail.Address `view:"inline"`
-        Subject string
-        // only for sending
-        Body string
-        // only for receiving
-        BodyReader imap.LiteralReader `view:"-"`
+        From       []*mail.Address `view:"inline"`
+        To         []*mail.Address `view:"inline"`
+        Subject    string
+        Body       string             `view:"-"` // only for sending
+        BodyReader imap.LiteralReader `view:"-"` // only for receiving
 }
-
-func (m *Message) ShouldShow(field string) bool <span class="cov0" title="0">{
-        return !(field == "Body" &amp;&amp; m.BodyReader != nil)
-}</span>
 
 // Compose pulls up a dialog to send a new message
 func (a *App) Compose() <span class="cov0" title="0">{ //types:add
@@ -14015,9 +14010,13 @@ func (a *App) Compose() <span class="cov0" title="0">{ //types:add
         a.ComposeMessage.From = []*mail.Address{{Address: Settings.Accounts[0]}}
         b := core.NewBody().AddTitle("Send message")
         views.NewStructView(b).SetStruct(a.ComposeMessage)
+        te := texteditor.NewSoloEditor(b)
+        te.Buffer.SetLang("md")
+        te.Buffer.Options.LineNumbers = false
         b.AddBottomBar(func(pw core.Widget) </span><span class="cov0" title="0">{
                 b.AddCancel(pw)
                 b.AddOK(pw).SetText("Send").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        a.ComposeMessage.Body = te.Buffer.String()
                         a.SendMessage()
                 }</span>)
         })
@@ -14687,7 +14686,7 @@ func (a *App) Config() <span class="cov0" title="0">{
                 kf := keymap.Of(e.KeyChord())
                 if kf == keymap.Enter &amp;&amp; e.Modifiers() == 0 </span><span class="cov0" title="0">{
                         e.SetHandled()
-                        txt := string(te.Buffer.Text())
+                        txt := te.Buffer.String()
                         te.Buffer.SetTextString("")
 
                         errors.Log(a.RunCmd(txt, cmds, dir))
