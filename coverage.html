@@ -13570,12 +13570,13 @@ type CacheData struct {
         Filename string
 }
 
-// ToMessage converts the [CacheData] to a [SendMessage].
-func (cd *CacheData) ToMessage() *SendMessage <span class="cov0" title="0">{
-        return &amp;SendMessage{
+// ToMessage converts the [CacheData] to a [ReadMessage].
+func (cd *CacheData) ToMessage() *ReadMessage <span class="cov0" title="0">{
+        return &amp;ReadMessage{
                 From:    IMAPToMailAddresses(cd.From),
                 To:      IMAPToMailAddresses(cd.To),
                 Subject: cd.Subject,
+                Date:    cd.Date,
         }
 }</span>
 
