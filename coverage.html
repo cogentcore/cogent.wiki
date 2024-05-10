@@ -13944,7 +13944,11 @@ func (a *App) UpdateMessageList() <span class="cov0" title="0">{
 
         list := a.FindPath("splits/list").(*core.Frame)
 
-        list.DeleteChildren()
+        if list.NumChildren() &gt; 100 </span><span class="cov0" title="0">{
+                return
+        }</span>
+
+        <span class="cov0" title="0">list.DeleteChildren()
 
         slices.SortFunc(cached, func(a, b *CacheData) int </span><span class="cov0" title="0">{
                 return cmp.Compare(b.Date.UnixNano(), a.Date.UnixNano())
