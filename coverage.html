@@ -13520,6 +13520,8 @@ import (
         "net/mail"
         "os"
         "path/filepath"
+        "strconv"
+        "strings"
 
         "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/core"
@@ -13724,7 +13726,8 @@ func (a *App) CacheUIDs(uids []imap.UID, c *imapclient.Client, email string, mai
                                 return err
                         }</span>
 
-                        <span class="cov0" title="0">filename := FilenameBase32(fmt.Sprintf("%d", mdata.UID))
+                        <span class="cov0" title="0">filename := strconv.FormatUint(uint64(mdata.UID), 32)
+                        filename = strings.Repeat("0", 7-len(filename)) + filename
                         f, err := os.Create(filepath.Join(dir, filename))
                         if err != nil </span><span class="cov0" title="0">{
                                 return err
