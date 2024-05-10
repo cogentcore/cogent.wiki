@@ -13915,8 +13915,12 @@ func (a *App) UpdateMessageList() <span class="cov0" title="0">{
 
                 <span class="cov0" title="0">ftxt := ""
                 for _, f := range cd.From </span><span class="cov0" title="0">{
-                        ftxt += f.Name + " "
-                }</span>
+                        if f.Name != "" </span><span class="cov0" title="0">{
+                                ftxt += f.Name + " "
+                        }</span> else<span class="cov0" title="0"> {
+                                ftxt += f.Addr() + " "
+                        }</span>
+                }
 
                 <span class="cov0" title="0">core.NewText(fr, "from").SetType(core.TextTitleMedium).SetText(ftxt).
                         Style(func(s *styles.Style) </span><span class="cov0" title="0">{
