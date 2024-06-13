@@ -5574,7 +5574,6 @@ func (dv *DebugView) InitTabs() <span class="cov0" title="0">{
 
         bv := w.NewTab(DebugTabBreaks)
         core.AddChild(bv, func(w *views.TableView) </span><span class="cov0" title="0">{
-                w.SetFlag(false, views.SliceViewShowIndex)
                 w.SetSlice(&amp;dv.State.Breaks)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                         idx := w.SelectedIndex
@@ -5596,7 +5595,6 @@ func (dv *DebugView) InitTabs() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">sv := w.NewTab(DebugTabStack)
         core.AddChild(sv, func(w *views.TableView) </span><span class="cov0" title="0">{
-                w.SetFlag(false, views.SliceViewShowIndex)
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.Stack)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5610,7 +5608,6 @@ func (dv *DebugView) InitTabs() <span class="cov0" title="0">{
         <span class="cov0" title="0">if dv.Sup == fileinfo.Go </span><span class="cov0" title="0">{ // dv.Dbg.HasTasks() { // todo: not avail here yet
                 tv := w.NewTab(DebugTabTasks)
                 core.AddChild(tv, func(w *views.TableView) </span><span class="cov0" title="0">{
-                        w.SetFlag(false, views.SliceViewShowIndex)
                         w.SetReadOnly(true)
                         w.SetSlice(&amp;dv.State.Tasks)
                         w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5629,7 +5626,6 @@ func (dv *DebugView) InitTabs() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">tv := w.NewTab(DebugTabThreads)
         core.AddChild(tv, func(w *views.TableView) </span><span class="cov0" title="0">{
-                w.SetFlag(false, views.SliceViewShowIndex)
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.Threads)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5647,7 +5643,6 @@ func (dv *DebugView) InitTabs() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">vv := w.NewTab(DebugTabVars)
         core.AddChild(vv, func(w *views.TableView) </span><span class="cov0" title="0">{
-                w.SetFlag(false, views.SliceViewShowIndex)
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.Vars)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5658,7 +5653,6 @@ func (dv *DebugView) InitTabs() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">ff := w.NewTab(DebugTabFrames)
         core.AddChild(ff, func(w *views.TableView) </span><span class="cov0" title="0">{
-                w.SetFlag(false, views.SliceViewShowIndex)
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.FindFrames)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5672,7 +5666,6 @@ func (dv *DebugView) InitTabs() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">gv := w.NewTab(DebugTabGlobals)
         core.AddChild(gv, func(w *views.TableView) </span><span class="cov0" title="0">{
-                w.SetFlag(false, views.SliceViewShowIndex)
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.GlobalVars)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -6556,7 +6549,7 @@ func (cv *CodeView) LookupFun(data any, text string, posLine, posChar int) (ld c
 
         // note: must have this set to true to allow viewing of AST
         // must set it in pi/parse directly -- so it is changed in the fileparse too
-        <span class="cov0" title="0">parser.GuiActive = true // note: this is key for debugging -- runs slower but makes the tree unique
+        <span class="cov0" title="0">parser.GUIActive = true // note: this is key for debugging -- runs slower but makes the tree unique
 
         ld = lp.Lang.Lookup(sfs, text, lexer.Pos{posLine, posChar})
         if len(ld.Text) &gt; 0 </span><span class="cov0" title="0">{
@@ -7624,7 +7617,7 @@ func (cv *CodeView) SaveAllOpenNodes() <span class="cov0" title="0">{
                 if ond.Buffer == nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov0" title="0">if ond.Buffer.IsNotSaved() </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if ond.Buffer.NotSaved </span><span class="cov0" title="0">{
                         ond.Buffer.Save()
                         cv.RunPostCmdsFileNode(ond)
                 }</span>
@@ -8986,7 +8979,7 @@ func (cv *CodeView) CurPanel() int <span class="cov0" title="0">{
         sv := cv.Splits()
         for i, ski := range sv.Children </span><span class="cov0" title="0">{
                 _, sk := core.AsWidget(ski)
-                if sk.HasStateWithin(states.Focused) </span><span class="cov0" title="0">{
+                if sk.StateIs(states.Focused) </span><span class="cov0" title="0">{
                         return i
                 }</span>
         }
@@ -11129,7 +11122,7 @@ func (cv *CodeView) UpdateTextButtons() <span class="cov0" title="0">{
                 txnm := "&lt;no file&gt;"
                 if tv.Buffer != nil </span><span class="cov0" title="0">{
                         txnm = dirs.DirAndFile(string(tv.Buffer.Filename))
-                        if tv.Buffer.IsNotSaved() </span><span class="cov0" title="0">{
+                        if tv.Buffer.NotSaved </span><span class="cov0" title="0">{
                                 txnm += " &lt;b&gt;*&lt;/b&gt;"
                         }</span> else<span class="cov0" title="0"> {
                                 txnm += "   "
@@ -11878,7 +11871,7 @@ func (cv *CodeView) UpdateStatusText() <span class="cov0" title="0">{
                 ch = tv.CursorPos.Ch
                 if tv.Buffer != nil </span><span class="cov0" title="0">{
                         fnm = cv.Files.RelPath(tv.Buffer.Filename)
-                        if tv.Buffer.IsNotSaved() </span><span class="cov0" title="0">{
+                        if tv.Buffer.NotSaved </span><span class="cov0" title="0">{
                                 fnm += "*"
                         }</span>
                         <span class="cov0" title="0">if tv.Buffer.Info.Known != fileinfo.Unknown </span><span class="cov0" title="0">{
@@ -13421,7 +13414,7 @@ func (br *Browser) NewTabTable(label string) *tensorview.TableView <span class="
         <span class="cov0" title="0">dt := table.NewTable()
         tb := core.NewToolbar(tab)
         tv := tensorview.NewTableView(tab)
-        tv.SetFlag(true, views.SliceViewReadOnlyMultiSelect)
+        tv.SetReadOnlyMultiSelect(true)
         tv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetReadOnly(true) // todo: not taking effect
         }</span>)
@@ -13442,7 +13435,7 @@ func (br *Browser) NewTabTableView(label string, slc any) *views.TableView <span
                 return tv
         }</span>
         <span class="cov0" title="0">tv := views.NewTableView(tab)
-        tv.SetFlag(true, views.SliceViewReadOnlyMultiSelect)
+        tv.SetReadOnlyMultiSelect(true)
         tv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetReadOnly(true) // todo: not taking effect
         }</span>)
@@ -13870,12 +13863,8 @@ package imports
 
 import (
         "cogentcore.org/core/core"
-        "cogentcore.org/core/enums"
         "cogentcore.org/core/events"
         "cogentcore.org/core/math32"
-        "cogentcore.org/core/styles"
-        "cogentcore.org/core/styles/abilities"
-        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/system"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/types"
@@ -13944,9 +13933,6 @@ func init() <span class="cov0" title="0">{
                 "ErrorDialog":              reflect.ValueOf(core.ErrorDialog),
                 "ErrorSnackbar":            reflect.ValueOf(core.ErrorSnackbar),
                 "ForceAppColor":            reflect.ValueOf(&amp;core.ForceAppColor).Elem(),
-                "FrameFlagsN":              reflect.ValueOf(core.FrameFlagsN),
-                "FrameFlagsValues":         reflect.ValueOf(core.FrameFlagsValues),
-                "FrameStackTopOnly":        reflect.ValueOf(core.FrameStackTopOnly),
                 "FrameType":                reflect.ValueOf(&amp;core.FrameType).Elem(),
                 "FunctionalTabs":           reflect.ValueOf(core.FunctionalTabs),
                 "GrabRenderFrom":           reflect.ValueOf(core.GrabRenderFrom),
@@ -13981,7 +13967,6 @@ func init() <span class="cov0" title="0">{
                 "NavigationBar":            reflect.ValueOf(core.NavigationBar),
                 "NavigationDrawer":         reflect.ValueOf(core.NavigationDrawer),
                 "NavigationRail":           reflect.ValueOf(core.NavigationRail),
-                "NeedsRender":              reflect.ValueOf(core.NeedsRender),
                 "NewBasicBar":              reflect.ValueOf(core.NewBasicBar),
                 "NewBody":                  reflect.ValueOf(core.NewBody),
                 "NewBodyScene":             reflect.ValueOf(core.NewBodyScene),
@@ -14033,10 +14018,6 @@ func init() <span class="cov0" title="0">{
                 "RecycleDialog":            reflect.ValueOf(core.RecycleDialog),
                 "RecycleMainWindow":        reflect.ValueOf(core.RecycleMainWindow),
                 "RecycleToolbar":           reflect.ValueOf(core.RecycleToolbar),
-                "RenderContextFlagsN":      reflect.ValueOf(core.RenderContextFlagsN),
-                "RenderContextFlagsValues": reflect.ValueOf(core.RenderContextFlagsValues),
-                "RenderRebuild":            reflect.ValueOf(core.RenderRebuild),
-                "RenderVisible":            reflect.ValueOf(core.RenderVisible),
                 "RenderWindowGlobalMu":     reflect.ValueOf(&amp;core.RenderWindowGlobalMu).Elem(),
                 "ResetAllSettings":         reflect.ValueOf(core.ResetAllSettings),
                 "ResetSettings":            reflect.ValueOf(core.ResetSettings),
@@ -14045,16 +14026,6 @@ func init() <span class="cov0" title="0">{
                 "SaveRecentPaths":          reflect.ValueOf(core.SaveRecentPaths),
                 "SaveSettings":             reflect.ValueOf(core.SaveSettings),
                 "SavedPathsFilename":       reflect.ValueOf(&amp;core.SavedPathsFilename).Elem(),
-                "ScFlagsN":                 reflect.ValueOf(core.ScFlagsN),
-                "ScFlagsValues":            reflect.ValueOf(core.ScFlagsValues),
-                "ScImageUpdated":           reflect.ValueOf(core.ScImageUpdated),
-                "ScNeedsLayout":            reflect.ValueOf(core.ScNeedsLayout),
-                "ScNeedsRebuild":           reflect.ValueOf(core.ScNeedsRebuild),
-                "ScNeedsRender":            reflect.ValueOf(core.ScNeedsRender),
-                "ScPrefSizing":             reflect.ValueOf(core.ScPrefSizing),
-                "ScPreserve":               reflect.ValueOf(core.ScPreserve),
-                "ScRenderBBoxes":           reflect.ValueOf(core.ScRenderBBoxes),
-                "ScUpdating":               reflect.ValueOf(core.ScUpdating),
                 "SceneShowIters":           reflect.ValueOf(&amp;core.SceneShowIters).Elem(),
                 "SceneType":                reflect.ValueOf(&amp;core.SceneType).Elem(),
                 "ScrimType":                reflect.ValueOf(&amp;core.ScrimType).Elem(),
@@ -14142,12 +14113,9 @@ func init() <span class="cov0" title="0">{
                 "UpdateAll":                reflect.ValueOf(core.UpdateAll),
                 "UpdateSettings":           reflect.ValueOf(core.UpdateSettings),
                 "ValueConverters":          reflect.ValueOf(&amp;core.ValueConverters).Elem(),
-                "ValueDialogNewWindow":     reflect.ValueOf(core.ValueDialogNewWindow),
                 "ValueTypes":               reflect.ValueOf(&amp;core.ValueTypes).Elem(),
                 "Wait":                     reflect.ValueOf(core.Wait),
                 "WidgetBaseType":           reflect.ValueOf(&amp;core.WidgetBaseType).Elem(),
-                "WidgetFlagsN":             reflect.ValueOf(core.WidgetFlagsN),
-                "WidgetFlagsValues":        reflect.ValueOf(core.WidgetFlagsValues),
                 "WidgetLastChild":          reflect.ValueOf(core.WidgetLastChild),
                 "WidgetLastChildParts":     reflect.ValueOf(core.WidgetLastChildParts),
                 "WidgetNext":               reflect.ValueOf(core.WidgetNext),
@@ -14155,16 +14123,7 @@ func init() <span class="cov0" title="0">{
                 "WidgetNextSibling":        reflect.ValueOf(core.WidgetNextSibling),
                 "WidgetPrev":               reflect.ValueOf(core.WidgetPrev),
                 "WidgetPrevFunc":           reflect.ValueOf(core.WidgetPrevFunc),
-                "WindowClosing":            reflect.ValueOf(core.WindowClosing),
-                "WindowFlagsN":             reflect.ValueOf(core.WindowFlagsN),
-                "WindowFlagsValues":        reflect.ValueOf(core.WindowFlagsValues),
-                "WindowGotFocus":           reflect.ValueOf(core.WindowGotFocus),
-                "WindowHasSavedGeom":       reflect.ValueOf(core.WindowHasSavedGeom),
-                "WindowResizing":           reflect.ValueOf(core.WindowResizing),
-                "WindowSelectionMode":      reflect.ValueOf(core.WindowSelectionMode),
-                "WindowSentShow":           reflect.ValueOf(core.WindowSentShow),
                 "WindowStage":              reflect.ValueOf(core.WindowStage),
-                "WindowStopEventLoop":      reflect.ValueOf(core.WindowStopEventLoop),
                 "WindowWait":               reflect.ValueOf(&amp;core.WindowWait).Elem(),
 
                 // type definitions
@@ -14194,7 +14153,6 @@ func init() <span class="cov0" title="0">{
                 "Filename":               reflect.ValueOf((*core.Filename)(nil)),
                 "FontName":               reflect.ValueOf((*core.FontName)(nil)),
                 "Frame":                  reflect.ValueOf((*core.Frame)(nil)),
-                "FrameFlags":             reflect.ValueOf((*core.FrameFlags)(nil)),
                 "GeomCT":                 reflect.ValueOf((*core.GeomCT)(nil)),
                 "GeomSize":               reflect.ValueOf((*core.GeomSize)(nil)),
                 "GeomState":              reflect.ValueOf((*core.GeomState)(nil)),
@@ -14214,13 +14172,11 @@ func init() <span class="cov0" title="0">{
                 "Plan":                   reflect.ValueOf((*core.Plan)(nil)),
                 "PlanItem":               reflect.ValueOf((*core.PlanItem)(nil)),
                 "RenderContext":          reflect.ValueOf((*core.RenderContext)(nil)),
-                "RenderContextFlags":     reflect.ValueOf((*core.RenderContextFlags)(nil)),
                 "RenderParams":           reflect.ValueOf((*core.RenderParams)(nil)),
                 "RenderScenes":           reflect.ValueOf((*core.RenderScenes)(nil)),
                 "RenderWindow":           reflect.ValueOf((*core.RenderWindow)(nil)),
                 "RenderWindowList":       reflect.ValueOf((*core.RenderWindowList)(nil)),
                 "SVG":                    reflect.ValueOf((*core.SVG)(nil)),
-                "ScFlags":                reflect.ValueOf((*core.ScFlags)(nil)),
                 "Scene":                  reflect.ValueOf((*core.Scene)(nil)),
                 "ScreenSettings":         reflect.ValueOf((*core.ScreenSettings)(nil)),
                 "Scrim":                  reflect.ValueOf((*core.Scrim)(nil)),
@@ -14268,8 +14224,6 @@ func init() <span class="cov0" title="0">{
                 "Valuer":                 reflect.ValueOf((*core.Valuer)(nil)),
                 "Widget":                 reflect.ValueOf((*core.Widget)(nil)),
                 "WidgetBase":             reflect.ValueOf((*core.WidgetBase)(nil)),
-                "WidgetFlags":            reflect.ValueOf((*core.WidgetFlags)(nil)),
-                "WindowFlags":            reflect.ValueOf((*core.WindowFlags)(nil)),
                 "WindowGeometries":       reflect.ValueOf((*core.WindowGeometries)(nil)),
                 "WindowGeometry":         reflect.ValueOf((*core.WindowGeometry)(nil)),
                 "WindowGeometrySaver":    reflect.ValueOf((*core.WindowGeometrySaver)(nil)),
@@ -14316,47 +14270,26 @@ func (W _cogentcore_org_core_core_FieldValidator) ValidateField(field string) er
 // _cogentcore_org_core_core_Layouter is an interface wrapper for Layouter type
 type _cogentcore_org_core_core_Layouter struct {
         IValue             interface{}
-        WAbilityIs         func(flag abilities.Abilities) bool
-        WAddContextMenu    func(menu func(m *core.Scene)) *core.WidgetBase
-        WApplyContextMenus func(m *core.Scene)
-        WApplyStyle        func()
         WAsFrame           func() *core.Frame
         WAsTree            func() *tree.NodeBase
         WAsWidget          func() *core.WidgetBase
         WBaseType          func() *types.Type
-        WChild             func(i int) tree.Node
         WChildBackground   func(child core.Widget) image.Image
-        WChildByName       func(name string, startIndex ...int) tree.Node
-        WClone             func() tree.Node
         WContextMenuPos    func(e events.Event) image.Point
         WCopyFieldsFrom    func(from tree.Node)
-        WCopyFrom          func(src tree.Node)
         WDestroy           func()
         WDirectRenderDraw  func(drw system.Drawer, idx int, flipY bool)
         WDirectRenderImage func(drw system.Drawer, idx int)
-        WFieldByName       func(field string) (tree.Node, error)
-        WFindPath          func(path string) tree.Node
-        WFlagType          func() enums.BitFlagSetter
-        WHandleEvent       func(e events.Event)
-        WHasChildren       func() bool
         WInit              func()
-        WIs                func(f enums.BitFlag) bool
         WIsVisible         func() bool
         WLayoutSpace       func()
         WManageOverflow    func(iter int, updateSize bool) bool
-        WName              func() string
         WNew               func() tree.Node
         WNodeType          func() *types.Type
         WNodeWalkDown      func(fun func(n tree.Node) bool)
-        WNumChildren       func() int
-        WOn                func(etype events.Types, fun func(e events.Event)) *core.WidgetBase
         WOnAdd             func()
         WOnChildAdded      func(child tree.Node)
-        WOnClick           func(fun func(e events.Event)) *core.WidgetBase
-        WOnWidgetAdded     func(f func(w core.Widget)) *core.WidgetBase
-        WParent            func() tree.Node
-        WPath              func() string
-        WPathFrom          func(parent tree.Node) string
+        WPlanName          func() string
         WPosition          func()
         WRender            func()
         WRenderWidget      func()
@@ -14364,42 +14297,17 @@ type _cogentcore_org_core_core_Layouter struct {
         WScrollChanged     func(d math32.Dims, sb *core.Slider)
         WScrollGeom        func(d math32.Dims) (pos math32.Vector2, sz math32.Vector2)
         WScrollValues      func(d math32.Dims) (maxSize float32, visSize float32, visPct float32)
-        WSend              func(e events.Types, orig ...events.Event)
-        WSetAbilities      func(on bool, able ...abilities.Abilities) *core.WidgetBase
-        WSetFlag           func(on bool, f ...enums.BitFlag)
-        WSetName           func(name string)
         WSetScrollParams   func(d math32.Dims, sb *core.Slider)
-        WSetState          func(on bool, state ...states.States) *core.WidgetBase
         WShowContextMenu   func(e events.Event)
         WSizeDown          func(iter int) bool
         WSizeDownSetAllocs func(iter int)
         WSizeFinal         func()
         WSizeFromChildren  func(iter int, pass core.LayoutPasses) math32.Vector2
         WSizeUp            func()
-        WStateIs           func(flag states.States) bool
-        WStyle             func(s func(s *styles.Style)) *core.WidgetBase
-        WThis              func() tree.Node
-        WUpdate            func()
-        WWalkDown          func(fun func(n tree.Node) bool)
-        WWalkDownBreadth   func(fun func(n tree.Node) bool)
-        WWalkDownPost      func(doChildTest func(n tree.Node) bool, fun func(n tree.Node) bool)
-        WWalkUp            func(fun func(n tree.Node) bool) bool
-        WWalkUpParent      func(fun func(n tree.Node) bool) bool
+        WStyle             func()
         WWidgetTooltip     func(pos image.Point) (string, image.Point)
 }
 
-func (W _cogentcore_org_core_core_Layouter) AbilityIs(flag abilities.Abilities) bool <span class="cov0" title="0">{
-        return W.WAbilityIs(flag)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) AddContextMenu(menu func(m *core.Scene)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WAddContextMenu(menu)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) ApplyContextMenus(m *core.Scene) <span class="cov0" title="0">{
-        W.WApplyContextMenus(m)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) ApplyStyle() <span class="cov0" title="0">{
-        W.WApplyStyle()
-}</span>
 func (W _cogentcore_org_core_core_Layouter) AsFrame() *core.Frame <span class="cov0" title="0">{
         return W.WAsFrame()
 }</span>
@@ -14412,26 +14320,14 @@ func (W _cogentcore_org_core_core_Layouter) AsWidget() *core.WidgetBase <span cl
 func (W _cogentcore_org_core_core_Layouter) BaseType() *types.Type <span class="cov0" title="0">{
         return W.WBaseType()
 }</span>
-func (W _cogentcore_org_core_core_Layouter) Child(i int) tree.Node <span class="cov0" title="0">{
-        return W.WChild(i)
-}</span>
 func (W _cogentcore_org_core_core_Layouter) ChildBackground(child core.Widget) image.Image <span class="cov0" title="0">{
         return W.WChildBackground(child)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) ChildByName(name string, startIndex ...int) tree.Node <span class="cov0" title="0">{
-        return W.WChildByName(name, startIndex...)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) Clone() tree.Node <span class="cov0" title="0">{
-        return W.WClone()
 }</span>
 func (W _cogentcore_org_core_core_Layouter) ContextMenuPos(e events.Event) image.Point <span class="cov0" title="0">{
         return W.WContextMenuPos(e)
 }</span>
 func (W _cogentcore_org_core_core_Layouter) CopyFieldsFrom(from tree.Node) <span class="cov0" title="0">{
         W.WCopyFieldsFrom(from)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) CopyFrom(src tree.Node) <span class="cov0" title="0">{
-        W.WCopyFrom(src)
 }</span>
 func (W _cogentcore_org_core_core_Layouter) Destroy() <span class="cov0" title="0">{
         W.WDestroy()
@@ -14442,26 +14338,8 @@ func (W _cogentcore_org_core_core_Layouter) DirectRenderDraw(drw system.Drawer, 
 func (W _cogentcore_org_core_core_Layouter) DirectRenderImage(drw system.Drawer, idx int) <span class="cov0" title="0">{
         W.WDirectRenderImage(drw, idx)
 }</span>
-func (W _cogentcore_org_core_core_Layouter) FieldByName(field string) (tree.Node, error) <span class="cov0" title="0">{
-        return W.WFieldByName(field)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) FindPath(path string) tree.Node <span class="cov0" title="0">{
-        return W.WFindPath(path)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
-        return W.WFlagType()
-}</span>
-func (W _cogentcore_org_core_core_Layouter) HandleEvent(e events.Event) <span class="cov0" title="0">{
-        W.WHandleEvent(e)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) HasChildren() bool <span class="cov0" title="0">{
-        return W.WHasChildren()
-}</span>
 func (W _cogentcore_org_core_core_Layouter) Init() <span class="cov0" title="0">{
         W.WInit()
-}</span>
-func (W _cogentcore_org_core_core_Layouter) Is(f enums.BitFlag) bool <span class="cov0" title="0">{
-        return W.WIs(f)
 }</span>
 func (W _cogentcore_org_core_core_Layouter) IsVisible() bool <span class="cov0" title="0">{
         return W.WIsVisible()
@@ -14472,9 +14350,6 @@ func (W _cogentcore_org_core_core_Layouter) LayoutSpace() <span class="cov0" tit
 func (W _cogentcore_org_core_core_Layouter) ManageOverflow(iter int, updateSize bool) bool <span class="cov0" title="0">{
         return W.WManageOverflow(iter, updateSize)
 }</span>
-func (W _cogentcore_org_core_core_Layouter) Name() string <span class="cov0" title="0">{
-        return W.WName()
-}</span>
 func (W _cogentcore_org_core_core_Layouter) New() tree.Node <span class="cov0" title="0">{
         return W.WNew()
 }</span>
@@ -14484,32 +14359,14 @@ func (W _cogentcore_org_core_core_Layouter) NodeType() *types.Type <span class="
 func (W _cogentcore_org_core_core_Layouter) NodeWalkDown(fun func(n tree.Node) bool) <span class="cov0" title="0">{
         W.WNodeWalkDown(fun)
 }</span>
-func (W _cogentcore_org_core_core_Layouter) NumChildren() int <span class="cov0" title="0">{
-        return W.WNumChildren()
-}</span>
-func (W _cogentcore_org_core_core_Layouter) On(etype events.Types, fun func(e events.Event)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOn(etype, fun)
-}</span>
 func (W _cogentcore_org_core_core_Layouter) OnAdd() <span class="cov0" title="0">{
         W.WOnAdd()
 }</span>
 func (W _cogentcore_org_core_core_Layouter) OnChildAdded(child tree.Node) <span class="cov0" title="0">{
         W.WOnChildAdded(child)
 }</span>
-func (W _cogentcore_org_core_core_Layouter) OnClick(fun func(e events.Event)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOnClick(fun)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) OnWidgetAdded(f func(w core.Widget)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOnWidgetAdded(f)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) Parent() tree.Node <span class="cov0" title="0">{
-        return W.WParent()
-}</span>
-func (W _cogentcore_org_core_core_Layouter) Path() string <span class="cov0" title="0">{
-        return W.WPath()
-}</span>
-func (W _cogentcore_org_core_core_Layouter) PathFrom(parent tree.Node) string <span class="cov0" title="0">{
-        return W.WPathFrom(parent)
+func (W _cogentcore_org_core_core_Layouter) PlanName() string <span class="cov0" title="0">{
+        return W.WPlanName()
 }</span>
 func (W _cogentcore_org_core_core_Layouter) Position() <span class="cov0" title="0">{
         W.WPosition()
@@ -14532,23 +14389,8 @@ func (W _cogentcore_org_core_core_Layouter) ScrollGeom(d math32.Dims) (pos math3
 func (W _cogentcore_org_core_core_Layouter) ScrollValues(d math32.Dims) (maxSize float32, visSize float32, visPct float32) <span class="cov0" title="0">{
         return W.WScrollValues(d)
 }</span>
-func (W _cogentcore_org_core_core_Layouter) Send(e events.Types, orig ...events.Event) <span class="cov0" title="0">{
-        W.WSend(e, orig...)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) SetAbilities(on bool, able ...abilities.Abilities) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WSetAbilities(on, able...)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) SetFlag(on bool, f ...enums.BitFlag) <span class="cov0" title="0">{
-        W.WSetFlag(on, f...)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) SetName(name string) <span class="cov0" title="0">{
-        W.WSetName(name)
-}</span>
 func (W _cogentcore_org_core_core_Layouter) SetScrollParams(d math32.Dims, sb *core.Slider) <span class="cov0" title="0">{
         W.WSetScrollParams(d, sb)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) SetState(on bool, state ...states.States) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WSetState(on, state...)
 }</span>
 func (W _cogentcore_org_core_core_Layouter) ShowContextMenu(e events.Event) <span class="cov0" title="0">{
         W.WShowContextMenu(e)
@@ -14568,32 +14410,8 @@ func (W _cogentcore_org_core_core_Layouter) SizeFromChildren(iter int, pass core
 func (W _cogentcore_org_core_core_Layouter) SizeUp() <span class="cov0" title="0">{
         W.WSizeUp()
 }</span>
-func (W _cogentcore_org_core_core_Layouter) StateIs(flag states.States) bool <span class="cov0" title="0">{
-        return W.WStateIs(flag)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) Style(s func(s *styles.Style)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WStyle(s)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) This() tree.Node <span class="cov0" title="0">{
-        return W.WThis()
-}</span>
-func (W _cogentcore_org_core_core_Layouter) Update() <span class="cov0" title="0">{
-        W.WUpdate()
-}</span>
-func (W _cogentcore_org_core_core_Layouter) WalkDown(fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDown(fun)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) WalkDownBreadth(fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDownBreadth(fun)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) WalkDownPost(doChildTest func(n tree.Node) bool, fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDownPost(doChildTest, fun)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) WalkUp(fun func(n tree.Node) bool) bool <span class="cov0" title="0">{
-        return W.WWalkUp(fun)
-}</span>
-func (W _cogentcore_org_core_core_Layouter) WalkUpParent(fun func(n tree.Node) bool) bool <span class="cov0" title="0">{
-        return W.WWalkUpParent(fun)
+func (W _cogentcore_org_core_core_Layouter) Style() <span class="cov0" title="0">{
+        W.WStyle()
 }</span>
 func (W _cogentcore_org_core_core_Layouter) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov0" title="0">{
         return W.WWidgetTooltip(pos)
@@ -14738,82 +14556,36 @@ func (W _cogentcore_org_core_core_Validator) Validate() error <span class="cov0"
 // _cogentcore_org_core_core_Value is an interface wrapper for Value type
 type _cogentcore_org_core_core_Value struct {
         IValue             interface{}
-        WAbilityIs         func(flag abilities.Abilities) bool
-        WAddContextMenu    func(menu func(m *core.Scene)) *core.WidgetBase
-        WApplyContextMenus func(m *core.Scene)
-        WApplyStyle        func()
         WAsTree            func() *tree.NodeBase
         WAsWidget          func() *core.WidgetBase
         WBaseType          func() *types.Type
-        WChild             func(i int) tree.Node
         WChildBackground   func(child core.Widget) image.Image
-        WChildByName       func(name string, startIndex ...int) tree.Node
-        WClone             func() tree.Node
         WContextMenuPos    func(e events.Event) image.Point
         WCopyFieldsFrom    func(from tree.Node)
-        WCopyFrom          func(src tree.Node)
         WDestroy           func()
         WDirectRenderDraw  func(drw system.Drawer, idx int, flipY bool)
         WDirectRenderImage func(drw system.Drawer, idx int)
-        WFieldByName       func(field string) (tree.Node, error)
-        WFindPath          func(path string) tree.Node
-        WFlagType          func() enums.BitFlagSetter
-        WHandleEvent       func(e events.Event)
-        WHasChildren       func() bool
         WInit              func()
-        WIs                func(f enums.BitFlag) bool
         WIsVisible         func() bool
-        WName              func() string
         WNew               func() tree.Node
         WNodeType          func() *types.Type
         WNodeWalkDown      func(fun func(n tree.Node) bool)
-        WNumChildren       func() int
-        WOn                func(etype events.Types, fun func(e events.Event)) *core.WidgetBase
         WOnAdd             func()
         WOnChildAdded      func(child tree.Node)
-        WOnClick           func(fun func(e events.Event)) *core.WidgetBase
-        WOnWidgetAdded     func(f func(w core.Widget)) *core.WidgetBase
-        WParent            func() tree.Node
-        WPath              func() string
-        WPathFrom          func(parent tree.Node) string
+        WPlanName          func() string
         WPosition          func()
         WRender            func()
         WRenderWidget      func()
         WScenePos          func()
-        WSend              func(e events.Types, orig ...events.Event)
-        WSetAbilities      func(on bool, able ...abilities.Abilities) *core.WidgetBase
-        WSetFlag           func(on bool, f ...enums.BitFlag)
-        WSetName           func(name string)
-        WSetState          func(on bool, state ...states.States) *core.WidgetBase
         WShowContextMenu   func(e events.Event)
         WSizeDown          func(iter int) bool
         WSizeFinal         func()
         WSizeUp            func()
-        WStateIs           func(flag states.States) bool
-        WStyle             func(s func(s *styles.Style)) *core.WidgetBase
-        WThis              func() tree.Node
-        WUpdate            func()
-        WWalkDown          func(fun func(n tree.Node) bool)
-        WWalkDownBreadth   func(fun func(n tree.Node) bool)
-        WWalkDownPost      func(doChildTest func(n tree.Node) bool, fun func(n tree.Node) bool)
-        WWalkUp            func(fun func(n tree.Node) bool) bool
-        WWalkUpParent      func(fun func(n tree.Node) bool) bool
+        WStyle             func()
         WWidgetTooltip     func(pos image.Point) (string, image.Point)
         WWidgetValue       func() any
 }
 
-func (W _cogentcore_org_core_core_Value) AbilityIs(flag abilities.Abilities) bool <span class="cov0" title="0">{
-        return W.WAbilityIs(flag)
-}</span>
-func (W _cogentcore_org_core_core_Value) AddContextMenu(menu func(m *core.Scene)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WAddContextMenu(menu)
-}</span>
-func (W _cogentcore_org_core_core_Value) ApplyContextMenus(m *core.Scene) <span class="cov0" title="0">{
-        W.WApplyContextMenus(m)
-}</span>
-func (W _cogentcore_org_core_core_Value) ApplyStyle() <span class="cov0" title="0">{
-        W.WApplyStyle()
-}</span>
 func (W _cogentcore_org_core_core_Value) AsTree() *tree.NodeBase <span class="cov0" title="0">{
         return W.WAsTree()
 }</span>
@@ -14823,26 +14595,14 @@ func (W _cogentcore_org_core_core_Value) AsWidget() *core.WidgetBase <span class
 func (W _cogentcore_org_core_core_Value) BaseType() *types.Type <span class="cov0" title="0">{
         return W.WBaseType()
 }</span>
-func (W _cogentcore_org_core_core_Value) Child(i int) tree.Node <span class="cov0" title="0">{
-        return W.WChild(i)
-}</span>
 func (W _cogentcore_org_core_core_Value) ChildBackground(child core.Widget) image.Image <span class="cov0" title="0">{
         return W.WChildBackground(child)
-}</span>
-func (W _cogentcore_org_core_core_Value) ChildByName(name string, startIndex ...int) tree.Node <span class="cov0" title="0">{
-        return W.WChildByName(name, startIndex...)
-}</span>
-func (W _cogentcore_org_core_core_Value) Clone() tree.Node <span class="cov0" title="0">{
-        return W.WClone()
 }</span>
 func (W _cogentcore_org_core_core_Value) ContextMenuPos(e events.Event) image.Point <span class="cov0" title="0">{
         return W.WContextMenuPos(e)
 }</span>
 func (W _cogentcore_org_core_core_Value) CopyFieldsFrom(from tree.Node) <span class="cov0" title="0">{
         W.WCopyFieldsFrom(from)
-}</span>
-func (W _cogentcore_org_core_core_Value) CopyFrom(src tree.Node) <span class="cov0" title="0">{
-        W.WCopyFrom(src)
 }</span>
 func (W _cogentcore_org_core_core_Value) Destroy() <span class="cov0" title="0">{
         W.WDestroy()
@@ -14853,32 +14613,11 @@ func (W _cogentcore_org_core_core_Value) DirectRenderDraw(drw system.Drawer, idx
 func (W _cogentcore_org_core_core_Value) DirectRenderImage(drw system.Drawer, idx int) <span class="cov0" title="0">{
         W.WDirectRenderImage(drw, idx)
 }</span>
-func (W _cogentcore_org_core_core_Value) FieldByName(field string) (tree.Node, error) <span class="cov0" title="0">{
-        return W.WFieldByName(field)
-}</span>
-func (W _cogentcore_org_core_core_Value) FindPath(path string) tree.Node <span class="cov0" title="0">{
-        return W.WFindPath(path)
-}</span>
-func (W _cogentcore_org_core_core_Value) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
-        return W.WFlagType()
-}</span>
-func (W _cogentcore_org_core_core_Value) HandleEvent(e events.Event) <span class="cov0" title="0">{
-        W.WHandleEvent(e)
-}</span>
-func (W _cogentcore_org_core_core_Value) HasChildren() bool <span class="cov0" title="0">{
-        return W.WHasChildren()
-}</span>
 func (W _cogentcore_org_core_core_Value) Init() <span class="cov0" title="0">{
         W.WInit()
 }</span>
-func (W _cogentcore_org_core_core_Value) Is(f enums.BitFlag) bool <span class="cov0" title="0">{
-        return W.WIs(f)
-}</span>
 func (W _cogentcore_org_core_core_Value) IsVisible() bool <span class="cov0" title="0">{
         return W.WIsVisible()
-}</span>
-func (W _cogentcore_org_core_core_Value) Name() string <span class="cov0" title="0">{
-        return W.WName()
 }</span>
 func (W _cogentcore_org_core_core_Value) New() tree.Node <span class="cov0" title="0">{
         return W.WNew()
@@ -14889,32 +14628,14 @@ func (W _cogentcore_org_core_core_Value) NodeType() *types.Type <span class="cov
 func (W _cogentcore_org_core_core_Value) NodeWalkDown(fun func(n tree.Node) bool) <span class="cov0" title="0">{
         W.WNodeWalkDown(fun)
 }</span>
-func (W _cogentcore_org_core_core_Value) NumChildren() int <span class="cov0" title="0">{
-        return W.WNumChildren()
-}</span>
-func (W _cogentcore_org_core_core_Value) On(etype events.Types, fun func(e events.Event)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOn(etype, fun)
-}</span>
 func (W _cogentcore_org_core_core_Value) OnAdd() <span class="cov0" title="0">{
         W.WOnAdd()
 }</span>
 func (W _cogentcore_org_core_core_Value) OnChildAdded(child tree.Node) <span class="cov0" title="0">{
         W.WOnChildAdded(child)
 }</span>
-func (W _cogentcore_org_core_core_Value) OnClick(fun func(e events.Event)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOnClick(fun)
-}</span>
-func (W _cogentcore_org_core_core_Value) OnWidgetAdded(f func(w core.Widget)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOnWidgetAdded(f)
-}</span>
-func (W _cogentcore_org_core_core_Value) Parent() tree.Node <span class="cov0" title="0">{
-        return W.WParent()
-}</span>
-func (W _cogentcore_org_core_core_Value) Path() string <span class="cov0" title="0">{
-        return W.WPath()
-}</span>
-func (W _cogentcore_org_core_core_Value) PathFrom(parent tree.Node) string <span class="cov0" title="0">{
-        return W.WPathFrom(parent)
+func (W _cogentcore_org_core_core_Value) PlanName() string <span class="cov0" title="0">{
+        return W.WPlanName()
 }</span>
 func (W _cogentcore_org_core_core_Value) Position() <span class="cov0" title="0">{
         W.WPosition()
@@ -14928,21 +14649,6 @@ func (W _cogentcore_org_core_core_Value) RenderWidget() <span class="cov0" title
 func (W _cogentcore_org_core_core_Value) ScenePos() <span class="cov0" title="0">{
         W.WScenePos()
 }</span>
-func (W _cogentcore_org_core_core_Value) Send(e events.Types, orig ...events.Event) <span class="cov0" title="0">{
-        W.WSend(e, orig...)
-}</span>
-func (W _cogentcore_org_core_core_Value) SetAbilities(on bool, able ...abilities.Abilities) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WSetAbilities(on, able...)
-}</span>
-func (W _cogentcore_org_core_core_Value) SetFlag(on bool, f ...enums.BitFlag) <span class="cov0" title="0">{
-        W.WSetFlag(on, f...)
-}</span>
-func (W _cogentcore_org_core_core_Value) SetName(name string) <span class="cov0" title="0">{
-        W.WSetName(name)
-}</span>
-func (W _cogentcore_org_core_core_Value) SetState(on bool, state ...states.States) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WSetState(on, state...)
-}</span>
 func (W _cogentcore_org_core_core_Value) ShowContextMenu(e events.Event) <span class="cov0" title="0">{
         W.WShowContextMenu(e)
 }</span>
@@ -14955,32 +14661,8 @@ func (W _cogentcore_org_core_core_Value) SizeFinal() <span class="cov0" title="0
 func (W _cogentcore_org_core_core_Value) SizeUp() <span class="cov0" title="0">{
         W.WSizeUp()
 }</span>
-func (W _cogentcore_org_core_core_Value) StateIs(flag states.States) bool <span class="cov0" title="0">{
-        return W.WStateIs(flag)
-}</span>
-func (W _cogentcore_org_core_core_Value) Style(s func(s *styles.Style)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WStyle(s)
-}</span>
-func (W _cogentcore_org_core_core_Value) This() tree.Node <span class="cov0" title="0">{
-        return W.WThis()
-}</span>
-func (W _cogentcore_org_core_core_Value) Update() <span class="cov0" title="0">{
-        W.WUpdate()
-}</span>
-func (W _cogentcore_org_core_core_Value) WalkDown(fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDown(fun)
-}</span>
-func (W _cogentcore_org_core_core_Value) WalkDownBreadth(fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDownBreadth(fun)
-}</span>
-func (W _cogentcore_org_core_core_Value) WalkDownPost(doChildTest func(n tree.Node) bool, fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDownPost(doChildTest, fun)
-}</span>
-func (W _cogentcore_org_core_core_Value) WalkUp(fun func(n tree.Node) bool) bool <span class="cov0" title="0">{
-        return W.WWalkUp(fun)
-}</span>
-func (W _cogentcore_org_core_core_Value) WalkUpParent(fun func(n tree.Node) bool) bool <span class="cov0" title="0">{
-        return W.WWalkUpParent(fun)
+func (W _cogentcore_org_core_core_Value) Style() <span class="cov0" title="0">{
+        W.WStyle()
 }</span>
 func (W _cogentcore_org_core_core_Value) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov0" title="0">{
         return W.WWidgetTooltip(pos)
@@ -15012,81 +14694,35 @@ func (W _cogentcore_org_core_core_Valuer) Value() core.Value <span class="cov0" 
 // _cogentcore_org_core_core_Widget is an interface wrapper for Widget type
 type _cogentcore_org_core_core_Widget struct {
         IValue             interface{}
-        WAbilityIs         func(flag abilities.Abilities) bool
-        WAddContextMenu    func(menu func(m *core.Scene)) *core.WidgetBase
-        WApplyContextMenus func(m *core.Scene)
-        WApplyStyle        func()
         WAsTree            func() *tree.NodeBase
         WAsWidget          func() *core.WidgetBase
         WBaseType          func() *types.Type
-        WChild             func(i int) tree.Node
         WChildBackground   func(child core.Widget) image.Image
-        WChildByName       func(name string, startIndex ...int) tree.Node
-        WClone             func() tree.Node
         WContextMenuPos    func(e events.Event) image.Point
         WCopyFieldsFrom    func(from tree.Node)
-        WCopyFrom          func(src tree.Node)
         WDestroy           func()
         WDirectRenderDraw  func(drw system.Drawer, idx int, flipY bool)
         WDirectRenderImage func(drw system.Drawer, idx int)
-        WFieldByName       func(field string) (tree.Node, error)
-        WFindPath          func(path string) tree.Node
-        WFlagType          func() enums.BitFlagSetter
-        WHandleEvent       func(e events.Event)
-        WHasChildren       func() bool
         WInit              func()
-        WIs                func(f enums.BitFlag) bool
         WIsVisible         func() bool
-        WName              func() string
         WNew               func() tree.Node
         WNodeType          func() *types.Type
         WNodeWalkDown      func(fun func(n tree.Node) bool)
-        WNumChildren       func() int
-        WOn                func(etype events.Types, fun func(e events.Event)) *core.WidgetBase
         WOnAdd             func()
         WOnChildAdded      func(child tree.Node)
-        WOnClick           func(fun func(e events.Event)) *core.WidgetBase
-        WOnWidgetAdded     func(f func(w core.Widget)) *core.WidgetBase
-        WParent            func() tree.Node
-        WPath              func() string
-        WPathFrom          func(parent tree.Node) string
+        WPlanName          func() string
         WPosition          func()
         WRender            func()
         WRenderWidget      func()
         WScenePos          func()
-        WSend              func(e events.Types, orig ...events.Event)
-        WSetAbilities      func(on bool, able ...abilities.Abilities) *core.WidgetBase
-        WSetFlag           func(on bool, f ...enums.BitFlag)
-        WSetName           func(name string)
-        WSetState          func(on bool, state ...states.States) *core.WidgetBase
         WShowContextMenu   func(e events.Event)
         WSizeDown          func(iter int) bool
         WSizeFinal         func()
         WSizeUp            func()
-        WStateIs           func(flag states.States) bool
-        WStyle             func(s func(s *styles.Style)) *core.WidgetBase
-        WThis              func() tree.Node
-        WUpdate            func()
-        WWalkDown          func(fun func(n tree.Node) bool)
-        WWalkDownBreadth   func(fun func(n tree.Node) bool)
-        WWalkDownPost      func(doChildTest func(n tree.Node) bool, fun func(n tree.Node) bool)
-        WWalkUp            func(fun func(n tree.Node) bool) bool
-        WWalkUpParent      func(fun func(n tree.Node) bool) bool
+        WStyle             func()
         WWidgetTooltip     func(pos image.Point) (string, image.Point)
 }
 
-func (W _cogentcore_org_core_core_Widget) AbilityIs(flag abilities.Abilities) bool <span class="cov0" title="0">{
-        return W.WAbilityIs(flag)
-}</span>
-func (W _cogentcore_org_core_core_Widget) AddContextMenu(menu func(m *core.Scene)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WAddContextMenu(menu)
-}</span>
-func (W _cogentcore_org_core_core_Widget) ApplyContextMenus(m *core.Scene) <span class="cov0" title="0">{
-        W.WApplyContextMenus(m)
-}</span>
-func (W _cogentcore_org_core_core_Widget) ApplyStyle() <span class="cov0" title="0">{
-        W.WApplyStyle()
-}</span>
 func (W _cogentcore_org_core_core_Widget) AsTree() *tree.NodeBase <span class="cov0" title="0">{
         return W.WAsTree()
 }</span>
@@ -15096,26 +14732,14 @@ func (W _cogentcore_org_core_core_Widget) AsWidget() *core.WidgetBase <span clas
 func (W _cogentcore_org_core_core_Widget) BaseType() *types.Type <span class="cov0" title="0">{
         return W.WBaseType()
 }</span>
-func (W _cogentcore_org_core_core_Widget) Child(i int) tree.Node <span class="cov0" title="0">{
-        return W.WChild(i)
-}</span>
 func (W _cogentcore_org_core_core_Widget) ChildBackground(child core.Widget) image.Image <span class="cov0" title="0">{
         return W.WChildBackground(child)
-}</span>
-func (W _cogentcore_org_core_core_Widget) ChildByName(name string, startIndex ...int) tree.Node <span class="cov0" title="0">{
-        return W.WChildByName(name, startIndex...)
-}</span>
-func (W _cogentcore_org_core_core_Widget) Clone() tree.Node <span class="cov0" title="0">{
-        return W.WClone()
 }</span>
 func (W _cogentcore_org_core_core_Widget) ContextMenuPos(e events.Event) image.Point <span class="cov0" title="0">{
         return W.WContextMenuPos(e)
 }</span>
 func (W _cogentcore_org_core_core_Widget) CopyFieldsFrom(from tree.Node) <span class="cov0" title="0">{
         W.WCopyFieldsFrom(from)
-}</span>
-func (W _cogentcore_org_core_core_Widget) CopyFrom(src tree.Node) <span class="cov0" title="0">{
-        W.WCopyFrom(src)
 }</span>
 func (W _cogentcore_org_core_core_Widget) Destroy() <span class="cov0" title="0">{
         W.WDestroy()
@@ -15126,32 +14750,11 @@ func (W _cogentcore_org_core_core_Widget) DirectRenderDraw(drw system.Drawer, id
 func (W _cogentcore_org_core_core_Widget) DirectRenderImage(drw system.Drawer, idx int) <span class="cov0" title="0">{
         W.WDirectRenderImage(drw, idx)
 }</span>
-func (W _cogentcore_org_core_core_Widget) FieldByName(field string) (tree.Node, error) <span class="cov0" title="0">{
-        return W.WFieldByName(field)
-}</span>
-func (W _cogentcore_org_core_core_Widget) FindPath(path string) tree.Node <span class="cov0" title="0">{
-        return W.WFindPath(path)
-}</span>
-func (W _cogentcore_org_core_core_Widget) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
-        return W.WFlagType()
-}</span>
-func (W _cogentcore_org_core_core_Widget) HandleEvent(e events.Event) <span class="cov0" title="0">{
-        W.WHandleEvent(e)
-}</span>
-func (W _cogentcore_org_core_core_Widget) HasChildren() bool <span class="cov0" title="0">{
-        return W.WHasChildren()
-}</span>
 func (W _cogentcore_org_core_core_Widget) Init() <span class="cov0" title="0">{
         W.WInit()
 }</span>
-func (W _cogentcore_org_core_core_Widget) Is(f enums.BitFlag) bool <span class="cov0" title="0">{
-        return W.WIs(f)
-}</span>
 func (W _cogentcore_org_core_core_Widget) IsVisible() bool <span class="cov0" title="0">{
         return W.WIsVisible()
-}</span>
-func (W _cogentcore_org_core_core_Widget) Name() string <span class="cov0" title="0">{
-        return W.WName()
 }</span>
 func (W _cogentcore_org_core_core_Widget) New() tree.Node <span class="cov0" title="0">{
         return W.WNew()
@@ -15162,32 +14765,14 @@ func (W _cogentcore_org_core_core_Widget) NodeType() *types.Type <span class="co
 func (W _cogentcore_org_core_core_Widget) NodeWalkDown(fun func(n tree.Node) bool) <span class="cov0" title="0">{
         W.WNodeWalkDown(fun)
 }</span>
-func (W _cogentcore_org_core_core_Widget) NumChildren() int <span class="cov0" title="0">{
-        return W.WNumChildren()
-}</span>
-func (W _cogentcore_org_core_core_Widget) On(etype events.Types, fun func(e events.Event)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOn(etype, fun)
-}</span>
 func (W _cogentcore_org_core_core_Widget) OnAdd() <span class="cov0" title="0">{
         W.WOnAdd()
 }</span>
 func (W _cogentcore_org_core_core_Widget) OnChildAdded(child tree.Node) <span class="cov0" title="0">{
         W.WOnChildAdded(child)
 }</span>
-func (W _cogentcore_org_core_core_Widget) OnClick(fun func(e events.Event)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOnClick(fun)
-}</span>
-func (W _cogentcore_org_core_core_Widget) OnWidgetAdded(f func(w core.Widget)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOnWidgetAdded(f)
-}</span>
-func (W _cogentcore_org_core_core_Widget) Parent() tree.Node <span class="cov0" title="0">{
-        return W.WParent()
-}</span>
-func (W _cogentcore_org_core_core_Widget) Path() string <span class="cov0" title="0">{
-        return W.WPath()
-}</span>
-func (W _cogentcore_org_core_core_Widget) PathFrom(parent tree.Node) string <span class="cov0" title="0">{
-        return W.WPathFrom(parent)
+func (W _cogentcore_org_core_core_Widget) PlanName() string <span class="cov0" title="0">{
+        return W.WPlanName()
 }</span>
 func (W _cogentcore_org_core_core_Widget) Position() <span class="cov0" title="0">{
         W.WPosition()
@@ -15201,21 +14786,6 @@ func (W _cogentcore_org_core_core_Widget) RenderWidget() <span class="cov0" titl
 func (W _cogentcore_org_core_core_Widget) ScenePos() <span class="cov0" title="0">{
         W.WScenePos()
 }</span>
-func (W _cogentcore_org_core_core_Widget) Send(e events.Types, orig ...events.Event) <span class="cov0" title="0">{
-        W.WSend(e, orig...)
-}</span>
-func (W _cogentcore_org_core_core_Widget) SetAbilities(on bool, able ...abilities.Abilities) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WSetAbilities(on, able...)
-}</span>
-func (W _cogentcore_org_core_core_Widget) SetFlag(on bool, f ...enums.BitFlag) <span class="cov0" title="0">{
-        W.WSetFlag(on, f...)
-}</span>
-func (W _cogentcore_org_core_core_Widget) SetName(name string) <span class="cov0" title="0">{
-        W.WSetName(name)
-}</span>
-func (W _cogentcore_org_core_core_Widget) SetState(on bool, state ...states.States) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WSetState(on, state...)
-}</span>
 func (W _cogentcore_org_core_core_Widget) ShowContextMenu(e events.Event) <span class="cov0" title="0">{
         W.WShowContextMenu(e)
 }</span>
@@ -15228,32 +14798,8 @@ func (W _cogentcore_org_core_core_Widget) SizeFinal() <span class="cov0" title="
 func (W _cogentcore_org_core_core_Widget) SizeUp() <span class="cov0" title="0">{
         W.WSizeUp()
 }</span>
-func (W _cogentcore_org_core_core_Widget) StateIs(flag states.States) bool <span class="cov0" title="0">{
-        return W.WStateIs(flag)
-}</span>
-func (W _cogentcore_org_core_core_Widget) Style(s func(s *styles.Style)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WStyle(s)
-}</span>
-func (W _cogentcore_org_core_core_Widget) This() tree.Node <span class="cov0" title="0">{
-        return W.WThis()
-}</span>
-func (W _cogentcore_org_core_core_Widget) Update() <span class="cov0" title="0">{
-        W.WUpdate()
-}</span>
-func (W _cogentcore_org_core_core_Widget) WalkDown(fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDown(fun)
-}</span>
-func (W _cogentcore_org_core_core_Widget) WalkDownBreadth(fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDownBreadth(fun)
-}</span>
-func (W _cogentcore_org_core_core_Widget) WalkDownPost(doChildTest func(n tree.Node) bool, fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDownPost(doChildTest, fun)
-}</span>
-func (W _cogentcore_org_core_core_Widget) WalkUp(fun func(n tree.Node) bool) bool <span class="cov0" title="0">{
-        return W.WWalkUp(fun)
-}</span>
-func (W _cogentcore_org_core_core_Widget) WalkUpParent(fun func(n tree.Node) bool) bool <span class="cov0" title="0">{
-        return W.WWalkUpParent(fun)
+func (W _cogentcore_org_core_core_Widget) Style() <span class="cov0" title="0">{
+        W.WStyle()
 }</span>
 func (W _cogentcore_org_core_core_Widget) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov0" title="0">{
         return W.WWidgetTooltip(pos)
@@ -16087,11 +15633,8 @@ package imports
 import (
         "cogentcore.org/core/base/fileinfo/mimedata"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/enums"
         "cogentcore.org/core/events"
         "cogentcore.org/core/styles"
-        "cogentcore.org/core/styles/abilities"
-        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/system"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/types"
@@ -16105,100 +15648,86 @@ import (
 func init() <span class="cov0" title="0">{
         Symbols["cogentcore.org/core/views/views"] = map[string]reflect.Value{
                 // function, constant and variable definitions
-                "AsTreeView":                   reflect.ValueOf(views.AsTreeView),
-                "CallFunc":                     reflect.ValueOf(views.CallFunc),
-                "ColorButtonType":              reflect.ValueOf(&amp;views.ColorButtonType).Elem(),
-                "ColorMapButtonType":           reflect.ValueOf(&amp;views.ColorMapButtonType).Elem(),
-                "ColorViewType":                reflect.ValueOf(&amp;views.ColorViewType).Elem(),
-                "ConfigImageToolbar":           reflect.ValueOf(views.ConfigImageToolbar),
-                "ConfigSVGToolbar":             reflect.ValueOf(views.ConfigSVGToolbar),
-                "DatePickerType":               reflect.ValueOf(&amp;views.DatePickerType).Elem(),
-                "DurationInputType":            reflect.ValueOf(&amp;views.DurationInputType).Elem(),
-                "FileButtonType":               reflect.ValueOf(&amp;views.FileButtonType).Elem(),
-                "FileViewDialog":               reflect.ValueOf(views.FileViewDialog),
-                "FileViewDirOnlyFilter":        reflect.ValueOf(views.FileViewDirOnlyFilter),
-                "FileViewExtOnlyFilter":        reflect.ValueOf(views.FileViewExtOnlyFilter),
-                "FileViewKindColorMap":         reflect.ValueOf(&amp;views.FileViewKindColorMap).Elem(),
-                "FileViewType":                 reflect.ValueOf(&amp;views.FileViewType).Elem(),
-                "FontButtonType":               reflect.ValueOf(&amp;views.FontButtonType).Elem(),
-                "FuncArgsToStruct":             reflect.ValueOf(views.FuncArgsToStruct),
-                "FuncButtonType":               reflect.ValueOf(&amp;views.FuncButtonType).Elem(),
-                "IconButtonType":               reflect.ValueOf(&amp;views.IconButtonType).Elem(),
-                "InspectorType":                reflect.ValueOf(&amp;views.InspectorType).Elem(),
-                "InspectorView":                reflect.ValueOf(views.InspectorView),
-                "InspectorWindow":              reflect.ValueOf(views.InspectorWindow),
-                "KeyChordButtonType":           reflect.ValueOf(&amp;views.KeyChordButtonType).Elem(),
-                "KeyMapButtonType":             reflect.ValueOf(&amp;views.KeyMapButtonType).Elem(),
-                "MapButtonType":                reflect.ValueOf(&amp;views.MapButtonType).Elem(),
-                "MapViewType":                  reflect.ValueOf(&amp;views.MapViewType).Elem(),
-                "NewColorButton":               reflect.ValueOf(views.NewColorButton),
-                "NewColorMapButton":            reflect.ValueOf(views.NewColorMapButton),
-                "NewColorView":                 reflect.ValueOf(views.NewColorView),
-                "NewDatePicker":                reflect.ValueOf(views.NewDatePicker),
-                "NewDurationInput":             reflect.ValueOf(views.NewDurationInput),
-                "NewFileButton":                reflect.ValueOf(views.NewFileButton),
-                "NewFileView":                  reflect.ValueOf(views.NewFileView),
-                "NewFontButton":                reflect.ValueOf(views.NewFontButton),
-                "NewFuncButton":                reflect.ValueOf(views.NewFuncButton),
-                "NewIconButton":                reflect.ValueOf(views.NewIconButton),
-                "NewInspector":                 reflect.ValueOf(views.NewInspector),
-                "NewKeyChordButton":            reflect.ValueOf(views.NewKeyChordButton),
-                "NewKeyMapButton":              reflect.ValueOf(views.NewKeyMapButton),
-                "NewMapButton":                 reflect.ValueOf(views.NewMapButton),
-                "NewMapView":                   reflect.ValueOf(views.NewMapView),
-                "NewSliceButton":               reflect.ValueOf(views.NewSliceButton),
-                "NewSliceView":                 reflect.ValueOf(views.NewSliceView),
-                "NewSliceViewBase":             reflect.ValueOf(views.NewSliceViewBase),
-                "NewSliceViewGrid":             reflect.ValueOf(views.NewSliceViewGrid),
-                "NewSliceViewInline":           reflect.ValueOf(views.NewSliceViewInline),
-                "NewSoloFuncButton":            reflect.ValueOf(views.NewSoloFuncButton),
-                "NewStructButton":              reflect.ValueOf(views.NewStructButton),
-                "NewStructView":                reflect.ValueOf(views.NewStructView),
-                "NewTableView":                 reflect.ValueOf(views.NewTableView),
-                "NewTimeInput":                 reflect.ValueOf(views.NewTimeInput),
-                "NewTimePicker":                reflect.ValueOf(views.NewTimePicker),
-                "NewTreeButton":                reflect.ValueOf(views.NewTreeButton),
-                "NewTreeView":                  reflect.ValueOf(views.NewTreeView),
-                "NewTreeViewFrame":             reflect.ValueOf(views.NewTreeViewFrame),
-                "NewTypeChooser":               reflect.ValueOf(views.NewTypeChooser),
-                "NoSentenceCaseFor":            reflect.ValueOf(&amp;views.NoSentenceCaseFor).Elem(),
-                "NoSentenceCaseForType":        reflect.ValueOf(views.NoSentenceCaseForType),
-                "SettingsView":                 reflect.ValueOf(views.SettingsView),
-                "SettingsViewToolbarBase":      reflect.ValueOf(views.SettingsViewToolbarBase),
-                "SettingsWindow":               reflect.ValueOf(views.SettingsWindow),
-                "SliceButtonType":              reflect.ValueOf(&amp;views.SliceButtonType).Elem(),
-                "SliceIndexByValue":            reflect.ValueOf(views.SliceIndexByValue),
-                "SliceViewBaseType":            reflect.ValueOf(&amp;views.SliceViewBaseType).Elem(),
-                "SliceViewColProperty":         reflect.ValueOf(constant.MakeFromLiteral("\"sv-col\"", token.STRING, 0)),
-                "SliceViewFlagsN":              reflect.ValueOf(views.SliceViewFlagsN),
-                "SliceViewFlagsValues":         reflect.ValueOf(views.SliceViewFlagsValues),
-                "SliceViewGridType":            reflect.ValueOf(&amp;views.SliceViewGridType).Elem(),
-                "SliceViewInFocusGrab":         reflect.ValueOf(views.SliceViewInFocusGrab),
-                "SliceViewInFullRebuild":       reflect.ValueOf(views.SliceViewInFullRebuild),
-                "SliceViewInlineType":          reflect.ValueOf(&amp;views.SliceViewInlineType).Elem(),
-                "SliceViewIsArray":             reflect.ValueOf(views.SliceViewIsArray),
-                "SliceViewReadOnlyKeyNav":      reflect.ValueOf(views.SliceViewReadOnlyKeyNav),
-                "SliceViewReadOnlyMultiSelect": reflect.ValueOf(views.SliceViewReadOnlyMultiSelect),
-                "SliceViewRowProperty":         reflect.ValueOf(constant.MakeFromLiteral("\"sv-row\"", token.STRING, 0)),
-                "SliceViewSelectMode":          reflect.ValueOf(views.SliceViewSelectMode),
-                "SliceViewShowIndex":           reflect.ValueOf(views.SliceViewShowIndex),
-                "SliceViewType":                reflect.ValueOf(&amp;views.SliceViewType).Elem(),
-                "StructButtonType":             reflect.ValueOf(&amp;views.StructButtonType).Elem(),
-                "StructSliceIndexByValue":      reflect.ValueOf(views.StructSliceIndexByValue),
-                "StructViewType":               reflect.ValueOf(&amp;views.StructViewType).Elem(),
-                "TableViewType":                reflect.ValueOf(&amp;views.TableViewType).Elem(),
-                "TimeInputType":                reflect.ValueOf(&amp;views.TimeInputType).Elem(),
-                "TimePickerType":               reflect.ValueOf(&amp;views.TimePickerType).Elem(),
-                "TreeButtonType":               reflect.ValueOf(&amp;views.TreeButtonType).Elem(),
-                "TreeViewFlagClosed":           reflect.ValueOf(views.TreeViewFlagClosed),
-                "TreeViewFlagSelectMode":       reflect.ValueOf(views.TreeViewFlagSelectMode),
-                "TreeViewFlagsN":               reflect.ValueOf(views.TreeViewFlagsN),
-                "TreeViewFlagsValues":          reflect.ValueOf(views.TreeViewFlagsValues),
-                "TreeViewInOpen":               reflect.ValueOf(views.TreeViewInOpen),
-                "TreeViewPageSteps":            reflect.ValueOf(&amp;views.TreeViewPageSteps).Elem(),
-                "TreeViewTempMovedTag":         reflect.ValueOf(constant.MakeFromLiteral("\"_\\\\&amp;MOVED\\\\&amp;\"", token.STRING, 0)),
-                "TreeViewType":                 reflect.ValueOf(&amp;views.TreeViewType).Elem(),
-                "TypeChooserType":              reflect.ValueOf(&amp;views.TypeChooserType).Elem(),
+                "AsTreeView":              reflect.ValueOf(views.AsTreeView),
+                "CallFunc":                reflect.ValueOf(views.CallFunc),
+                "ColorButtonType":         reflect.ValueOf(&amp;views.ColorButtonType).Elem(),
+                "ColorMapButtonType":      reflect.ValueOf(&amp;views.ColorMapButtonType).Elem(),
+                "ColorViewType":           reflect.ValueOf(&amp;views.ColorViewType).Elem(),
+                "ConfigImageToolbar":      reflect.ValueOf(views.ConfigImageToolbar),
+                "ConfigSVGToolbar":        reflect.ValueOf(views.ConfigSVGToolbar),
+                "DatePickerType":          reflect.ValueOf(&amp;views.DatePickerType).Elem(),
+                "DurationInputType":       reflect.ValueOf(&amp;views.DurationInputType).Elem(),
+                "FileButtonType":          reflect.ValueOf(&amp;views.FileButtonType).Elem(),
+                "FileViewDialog":          reflect.ValueOf(views.FileViewDialog),
+                "FileViewDirOnlyFilter":   reflect.ValueOf(views.FileViewDirOnlyFilter),
+                "FileViewExtOnlyFilter":   reflect.ValueOf(views.FileViewExtOnlyFilter),
+                "FileViewKindColorMap":    reflect.ValueOf(&amp;views.FileViewKindColorMap).Elem(),
+                "FileViewType":            reflect.ValueOf(&amp;views.FileViewType).Elem(),
+                "FontButtonType":          reflect.ValueOf(&amp;views.FontButtonType).Elem(),
+                "FuncArgsToStruct":        reflect.ValueOf(views.FuncArgsToStruct),
+                "FuncButtonType":          reflect.ValueOf(&amp;views.FuncButtonType).Elem(),
+                "IconButtonType":          reflect.ValueOf(&amp;views.IconButtonType).Elem(),
+                "InspectorType":           reflect.ValueOf(&amp;views.InspectorType).Elem(),
+                "InspectorView":           reflect.ValueOf(views.InspectorView),
+                "InspectorWindow":         reflect.ValueOf(views.InspectorWindow),
+                "KeyChordButtonType":      reflect.ValueOf(&amp;views.KeyChordButtonType).Elem(),
+                "KeyMapButtonType":        reflect.ValueOf(&amp;views.KeyMapButtonType).Elem(),
+                "MapButtonType":           reflect.ValueOf(&amp;views.MapButtonType).Elem(),
+                "MapViewType":             reflect.ValueOf(&amp;views.MapViewType).Elem(),
+                "NewColorButton":          reflect.ValueOf(views.NewColorButton),
+                "NewColorMapButton":       reflect.ValueOf(views.NewColorMapButton),
+                "NewColorView":            reflect.ValueOf(views.NewColorView),
+                "NewDatePicker":           reflect.ValueOf(views.NewDatePicker),
+                "NewDurationInput":        reflect.ValueOf(views.NewDurationInput),
+                "NewFileButton":           reflect.ValueOf(views.NewFileButton),
+                "NewFileView":             reflect.ValueOf(views.NewFileView),
+                "NewFontButton":           reflect.ValueOf(views.NewFontButton),
+                "NewFuncButton":           reflect.ValueOf(views.NewFuncButton),
+                "NewIconButton":           reflect.ValueOf(views.NewIconButton),
+                "NewInspector":            reflect.ValueOf(views.NewInspector),
+                "NewKeyChordButton":       reflect.ValueOf(views.NewKeyChordButton),
+                "NewKeyMapButton":         reflect.ValueOf(views.NewKeyMapButton),
+                "NewMapButton":            reflect.ValueOf(views.NewMapButton),
+                "NewMapView":              reflect.ValueOf(views.NewMapView),
+                "NewSliceButton":          reflect.ValueOf(views.NewSliceButton),
+                "NewSliceView":            reflect.ValueOf(views.NewSliceView),
+                "NewSliceViewBase":        reflect.ValueOf(views.NewSliceViewBase),
+                "NewSliceViewGrid":        reflect.ValueOf(views.NewSliceViewGrid),
+                "NewSliceViewInline":      reflect.ValueOf(views.NewSliceViewInline),
+                "NewSoloFuncButton":       reflect.ValueOf(views.NewSoloFuncButton),
+                "NewStructButton":         reflect.ValueOf(views.NewStructButton),
+                "NewStructView":           reflect.ValueOf(views.NewStructView),
+                "NewTableView":            reflect.ValueOf(views.NewTableView),
+                "NewTimeInput":            reflect.ValueOf(views.NewTimeInput),
+                "NewTimePicker":           reflect.ValueOf(views.NewTimePicker),
+                "NewTreeButton":           reflect.ValueOf(views.NewTreeButton),
+                "NewTreeView":             reflect.ValueOf(views.NewTreeView),
+                "NewTreeViewFrame":        reflect.ValueOf(views.NewTreeViewFrame),
+                "NewTypeChooser":          reflect.ValueOf(views.NewTypeChooser),
+                "NoSentenceCaseFor":       reflect.ValueOf(&amp;views.NoSentenceCaseFor).Elem(),
+                "NoSentenceCaseForType":   reflect.ValueOf(views.NoSentenceCaseForType),
+                "SettingsView":            reflect.ValueOf(views.SettingsView),
+                "SettingsViewToolbarBase": reflect.ValueOf(views.SettingsViewToolbarBase),
+                "SettingsWindow":          reflect.ValueOf(views.SettingsWindow),
+                "SliceButtonType":         reflect.ValueOf(&amp;views.SliceButtonType).Elem(),
+                "SliceIndexByValue":       reflect.ValueOf(views.SliceIndexByValue),
+                "SliceViewBaseType":       reflect.ValueOf(&amp;views.SliceViewBaseType).Elem(),
+                "SliceViewColProperty":    reflect.ValueOf(constant.MakeFromLiteral("\"sv-col\"", token.STRING, 0)),
+                "SliceViewGridType":       reflect.ValueOf(&amp;views.SliceViewGridType).Elem(),
+                "SliceViewInlineType":     reflect.ValueOf(&amp;views.SliceViewInlineType).Elem(),
+                "SliceViewRowProperty":    reflect.ValueOf(constant.MakeFromLiteral("\"sv-row\"", token.STRING, 0)),
+                "SliceViewType":           reflect.ValueOf(&amp;views.SliceViewType).Elem(),
+                "StructButtonType":        reflect.ValueOf(&amp;views.StructButtonType).Elem(),
+                "StructSliceIndexByValue": reflect.ValueOf(views.StructSliceIndexByValue),
+                "StructViewType":          reflect.ValueOf(&amp;views.StructViewType).Elem(),
+                "TableViewType":           reflect.ValueOf(&amp;views.TableViewType).Elem(),
+                "TimeInputType":           reflect.ValueOf(&amp;views.TimeInputType).Elem(),
+                "TimePickerType":          reflect.ValueOf(&amp;views.TimePickerType).Elem(),
+                "TreeButtonType":          reflect.ValueOf(&amp;views.TreeButtonType).Elem(),
+                "TreeViewPageSteps":       reflect.ValueOf(&amp;views.TreeViewPageSteps).Elem(),
+                "TreeViewTempMovedTag":    reflect.ValueOf(constant.MakeFromLiteral("\"_\\\\&amp;MOVED\\\\&amp;\"", token.STRING, 0)),
+                "TreeViewType":            reflect.ValueOf(&amp;views.TreeViewType).Elem(),
+                "TypeChooserType":         reflect.ValueOf(&amp;views.TypeChooserType).Elem(),
 
                 // type definitions
                 "ColorButton":        reflect.ValueOf((*views.ColorButton)(nil)),
@@ -16222,7 +15751,6 @@ func init() <span class="cov0" title="0">{
                 "SliceButton":        reflect.ValueOf((*views.SliceButton)(nil)),
                 "SliceView":          reflect.ValueOf((*views.SliceView)(nil)),
                 "SliceViewBase":      reflect.ValueOf((*views.SliceViewBase)(nil)),
-                "SliceViewFlags":     reflect.ValueOf((*views.SliceViewFlags)(nil)),
                 "SliceViewGrid":      reflect.ValueOf((*views.SliceViewGrid)(nil)),
                 "SliceViewInline":    reflect.ValueOf((*views.SliceViewInline)(nil)),
                 "SliceViewStyleFunc": reflect.ValueOf((*views.SliceViewStyleFunc)(nil)),
@@ -16235,7 +15763,6 @@ func init() <span class="cov0" title="0">{
                 "TimePicker":         reflect.ValueOf((*views.TimePicker)(nil)),
                 "TreeButton":         reflect.ValueOf((*views.TreeButton)(nil)),
                 "TreeView":           reflect.ValueOf((*views.TreeView)(nil)),
-                "TreeViewFlags":      reflect.ValueOf((*views.TreeViewFlags)(nil)),
                 "TreeViewer":         reflect.ValueOf((*views.TreeViewer)(nil)),
                 "TypeChooser":        reflect.ValueOf((*views.TypeChooser)(nil)),
 
@@ -16346,24 +15873,16 @@ func (W _cogentcore_org_core_views_SliceViewer) UpdateSliceSize() int <span clas
 // _cogentcore_org_core_views_TreeViewer is an interface wrapper for TreeViewer type
 type _cogentcore_org_core_views_TreeViewer struct {
         IValue             interface{}
-        WAbilityIs         func(flag abilities.Abilities) bool
         WAddChildNode      func()
-        WAddContextMenu    func(menu func(m *core.Scene)) *core.WidgetBase
-        WApplyContextMenus func(m *core.Scene)
-        WApplyStyle        func()
         WAsTree            func() *tree.NodeBase
         WAsTreeView        func() *views.TreeView
         WAsWidget          func() *core.WidgetBase
         WBaseType          func() *types.Type
         WCanOpen           func() bool
-        WChild             func(i int) tree.Node
         WChildBackground   func(child core.Widget) image.Image
-        WChildByName       func(name string, startIndex ...int) tree.Node
-        WClone             func() tree.Node
         WContextMenuPos    func(e events.Event) image.Point
         WCopy              func(reset bool)
         WCopyFieldsFrom    func(from tree.Node)
-        WCopyFrom          func(src tree.Node)
         WCut               func()
         WDeleteNode        func()
         WDestroy           func()
@@ -16374,75 +15893,37 @@ type _cogentcore_org_core_views_TreeViewer struct {
         WDropDeleteSource  func(e events.Event)
         WDropFinalize      func(de *events.DragDrop)
         WDuplicate         func()
-        WFieldByName       func(field string) (tree.Node, error)
-        WFindPath          func(path string) tree.Node
-        WFlagType          func() enums.BitFlagSetter
-        WHandleEvent       func(e events.Event)
-        WHasChildren       func() bool
         WInit              func()
         WInsertAfter       func()
         WInsertBefore      func()
-        WIs                func(f enums.BitFlag) bool
         WIsVisible         func() bool
         WMakePasteMenu     func(m *core.Scene, md mimedata.Mimes, fun func())
         WMimeData          func(md *mimedata.Mimes)
-        WName              func() string
         WNew               func() tree.Node
         WNodeType          func() *types.Type
         WNodeWalkDown      func(fun func(n tree.Node) bool)
-        WNumChildren       func() int
-        WOn                func(etype events.Types, fun func(e events.Event)) *core.WidgetBase
         WOnAdd             func()
         WOnChildAdded      func(child tree.Node)
-        WOnClick           func(fun func(e events.Event)) *core.WidgetBase
         WOnClose           func()
         WOnDoubleClick     func(e events.Event)
         WOnOpen            func()
-        WOnWidgetAdded     func(f func(w core.Widget)) *core.WidgetBase
-        WParent            func() tree.Node
         WPaste             func()
-        WPath              func() string
-        WPathFrom          func(parent tree.Node) string
+        WPlanName          func() string
         WPosition          func()
         WRender            func()
         WRenderWidget      func()
         WScenePos          func()
-        WSend              func(e events.Types, orig ...events.Event)
-        WSetAbilities      func(on bool, able ...abilities.Abilities) *core.WidgetBase
-        WSetFlag           func(on bool, f ...enums.BitFlag)
-        WSetName           func(name string)
-        WSetState          func(on bool, state ...states.States) *core.WidgetBase
         WShowContextMenu   func(e events.Event)
         WSizeDown          func(iter int) bool
         WSizeFinal         func()
         WSizeUp            func()
-        WStateIs           func(flag states.States) bool
-        WStyle             func(s func(s *styles.Style)) *core.WidgetBase
-        WThis              func() tree.Node
-        WUpdate            func()
+        WStyle             func()
         WUpdateBranchIcons func()
-        WWalkDown          func(fun func(n tree.Node) bool)
-        WWalkDownBreadth   func(fun func(n tree.Node) bool)
-        WWalkDownPost      func(doChildTest func(n tree.Node) bool, fun func(n tree.Node) bool)
-        WWalkUp            func(fun func(n tree.Node) bool) bool
-        WWalkUpParent      func(fun func(n tree.Node) bool) bool
         WWidgetTooltip     func(pos image.Point) (string, image.Point)
 }
 
-func (W _cogentcore_org_core_views_TreeViewer) AbilityIs(flag abilities.Abilities) bool <span class="cov0" title="0">{
-        return W.WAbilityIs(flag)
-}</span>
 func (W _cogentcore_org_core_views_TreeViewer) AddChildNode() <span class="cov0" title="0">{
         W.WAddChildNode()
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) AddContextMenu(menu func(m *core.Scene)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WAddContextMenu(menu)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) ApplyContextMenus(m *core.Scene) <span class="cov0" title="0">{
-        W.WApplyContextMenus(m)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) ApplyStyle() <span class="cov0" title="0">{
-        W.WApplyStyle()
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) AsTree() *tree.NodeBase <span class="cov0" title="0">{
         return W.WAsTree()
@@ -16459,17 +15940,8 @@ func (W _cogentcore_org_core_views_TreeViewer) BaseType() *types.Type <span clas
 func (W _cogentcore_org_core_views_TreeViewer) CanOpen() bool <span class="cov0" title="0">{
         return W.WCanOpen()
 }</span>
-func (W _cogentcore_org_core_views_TreeViewer) Child(i int) tree.Node <span class="cov0" title="0">{
-        return W.WChild(i)
-}</span>
 func (W _cogentcore_org_core_views_TreeViewer) ChildBackground(child core.Widget) image.Image <span class="cov0" title="0">{
         return W.WChildBackground(child)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) ChildByName(name string, startIndex ...int) tree.Node <span class="cov0" title="0">{
-        return W.WChildByName(name, startIndex...)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) Clone() tree.Node <span class="cov0" title="0">{
-        return W.WClone()
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) ContextMenuPos(e events.Event) image.Point <span class="cov0" title="0">{
         return W.WContextMenuPos(e)
@@ -16479,9 +15951,6 @@ func (W _cogentcore_org_core_views_TreeViewer) Copy(reset bool) <span class="cov
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) CopyFieldsFrom(from tree.Node) <span class="cov0" title="0">{
         W.WCopyFieldsFrom(from)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) CopyFrom(src tree.Node) <span class="cov0" title="0">{
-        W.WCopyFrom(src)
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) Cut() <span class="cov0" title="0">{
         W.WCut()
@@ -16513,21 +15982,6 @@ func (W _cogentcore_org_core_views_TreeViewer) DropFinalize(de *events.DragDrop)
 func (W _cogentcore_org_core_views_TreeViewer) Duplicate() <span class="cov0" title="0">{
         W.WDuplicate()
 }</span>
-func (W _cogentcore_org_core_views_TreeViewer) FieldByName(field string) (tree.Node, error) <span class="cov0" title="0">{
-        return W.WFieldByName(field)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) FindPath(path string) tree.Node <span class="cov0" title="0">{
-        return W.WFindPath(path)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) FlagType() enums.BitFlagSetter <span class="cov0" title="0">{
-        return W.WFlagType()
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) HandleEvent(e events.Event) <span class="cov0" title="0">{
-        W.WHandleEvent(e)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) HasChildren() bool <span class="cov0" title="0">{
-        return W.WHasChildren()
-}</span>
 func (W _cogentcore_org_core_views_TreeViewer) Init() <span class="cov0" title="0">{
         W.WInit()
 }</span>
@@ -16536,9 +15990,6 @@ func (W _cogentcore_org_core_views_TreeViewer) InsertAfter() <span class="cov0" 
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) InsertBefore() <span class="cov0" title="0">{
         W.WInsertBefore()
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) Is(f enums.BitFlag) bool <span class="cov0" title="0">{
-        return W.WIs(f)
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) IsVisible() bool <span class="cov0" title="0">{
         return W.WIsVisible()
@@ -16549,9 +16000,6 @@ func (W _cogentcore_org_core_views_TreeViewer) MakePasteMenu(m *core.Scene, md m
 func (W _cogentcore_org_core_views_TreeViewer) MimeData(md *mimedata.Mimes) <span class="cov0" title="0">{
         W.WMimeData(md)
 }</span>
-func (W _cogentcore_org_core_views_TreeViewer) Name() string <span class="cov0" title="0">{
-        return W.WName()
-}</span>
 func (W _cogentcore_org_core_views_TreeViewer) New() tree.Node <span class="cov0" title="0">{
         return W.WNew()
 }</span>
@@ -16561,20 +16009,11 @@ func (W _cogentcore_org_core_views_TreeViewer) NodeType() *types.Type <span clas
 func (W _cogentcore_org_core_views_TreeViewer) NodeWalkDown(fun func(n tree.Node) bool) <span class="cov0" title="0">{
         W.WNodeWalkDown(fun)
 }</span>
-func (W _cogentcore_org_core_views_TreeViewer) NumChildren() int <span class="cov0" title="0">{
-        return W.WNumChildren()
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) On(etype events.Types, fun func(e events.Event)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOn(etype, fun)
-}</span>
 func (W _cogentcore_org_core_views_TreeViewer) OnAdd() <span class="cov0" title="0">{
         W.WOnAdd()
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) OnChildAdded(child tree.Node) <span class="cov0" title="0">{
         W.WOnChildAdded(child)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) OnClick(fun func(e events.Event)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOnClick(fun)
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) OnClose() <span class="cov0" title="0">{
         W.WOnClose()
@@ -16585,20 +16024,11 @@ func (W _cogentcore_org_core_views_TreeViewer) OnDoubleClick(e events.Event) <sp
 func (W _cogentcore_org_core_views_TreeViewer) OnOpen() <span class="cov0" title="0">{
         W.WOnOpen()
 }</span>
-func (W _cogentcore_org_core_views_TreeViewer) OnWidgetAdded(f func(w core.Widget)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WOnWidgetAdded(f)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) Parent() tree.Node <span class="cov0" title="0">{
-        return W.WParent()
-}</span>
 func (W _cogentcore_org_core_views_TreeViewer) Paste() <span class="cov0" title="0">{
         W.WPaste()
 }</span>
-func (W _cogentcore_org_core_views_TreeViewer) Path() string <span class="cov0" title="0">{
-        return W.WPath()
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) PathFrom(parent tree.Node) string <span class="cov0" title="0">{
-        return W.WPathFrom(parent)
+func (W _cogentcore_org_core_views_TreeViewer) PlanName() string <span class="cov0" title="0">{
+        return W.WPlanName()
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) Position() <span class="cov0" title="0">{
         W.WPosition()
@@ -16612,21 +16042,6 @@ func (W _cogentcore_org_core_views_TreeViewer) RenderWidget() <span class="cov0"
 func (W _cogentcore_org_core_views_TreeViewer) ScenePos() <span class="cov0" title="0">{
         W.WScenePos()
 }</span>
-func (W _cogentcore_org_core_views_TreeViewer) Send(e events.Types, orig ...events.Event) <span class="cov0" title="0">{
-        W.WSend(e, orig...)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) SetAbilities(on bool, able ...abilities.Abilities) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WSetAbilities(on, able...)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) SetFlag(on bool, f ...enums.BitFlag) <span class="cov0" title="0">{
-        W.WSetFlag(on, f...)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) SetName(name string) <span class="cov0" title="0">{
-        W.WSetName(name)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) SetState(on bool, state ...states.States) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WSetState(on, state...)
-}</span>
 func (W _cogentcore_org_core_views_TreeViewer) ShowContextMenu(e events.Event) <span class="cov0" title="0">{
         W.WShowContextMenu(e)
 }</span>
@@ -16639,35 +16054,11 @@ func (W _cogentcore_org_core_views_TreeViewer) SizeFinal() <span class="cov0" ti
 func (W _cogentcore_org_core_views_TreeViewer) SizeUp() <span class="cov0" title="0">{
         W.WSizeUp()
 }</span>
-func (W _cogentcore_org_core_views_TreeViewer) StateIs(flag states.States) bool <span class="cov0" title="0">{
-        return W.WStateIs(flag)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) Style(s func(s *styles.Style)) *core.WidgetBase <span class="cov0" title="0">{
-        return W.WStyle(s)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) This() tree.Node <span class="cov0" title="0">{
-        return W.WThis()
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) Update() <span class="cov0" title="0">{
-        W.WUpdate()
+func (W _cogentcore_org_core_views_TreeViewer) Style() <span class="cov0" title="0">{
+        W.WStyle()
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) UpdateBranchIcons() <span class="cov0" title="0">{
         W.WUpdateBranchIcons()
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) WalkDown(fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDown(fun)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) WalkDownBreadth(fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDownBreadth(fun)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) WalkDownPost(doChildTest func(n tree.Node) bool, fun func(n tree.Node) bool) <span class="cov0" title="0">{
-        W.WWalkDownPost(doChildTest, fun)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) WalkUp(fun func(n tree.Node) bool) bool <span class="cov0" title="0">{
-        return W.WWalkUp(fun)
-}</span>
-func (W _cogentcore_org_core_views_TreeViewer) WalkUpParent(fun func(n tree.Node) bool) bool <span class="cov0" title="0">{
-        return W.WWalkUpParent(fun)
 }</span>
 func (W _cogentcore_org_core_views_TreeViewer) WidgetTooltip(pos image.Point) (string, image.Point) <span class="cov0" title="0">{
         return W.WWidgetTooltip(pos)
@@ -18911,7 +18302,6 @@ func (gr *Gradient) UpdateIcon() {<span class="cov0" title="0">
 package vector
 
 import (
-        "cogentcore.org/core/core"
         "cogentcore.org/core/enums"
 )
 
@@ -19248,75 +18638,6 @@ func (i Tools) MarshalText() ([]byte, error) <span class="cov0" title="0">{ retu
 
 // UnmarshalText implements the [encoding.TextUnmarshaler] interface.
 func (i *Tools) UnmarshalText(text []byte) error <span class="cov0" title="0">{ return enums.UnmarshalText(i, text, "Tools") }</span>
-
-var _VectorViewFlagsValues = []VectorViewFlags{3}
-
-// VectorViewFlagsN is the highest valid value for type VectorViewFlags, plus one.
-const VectorViewFlagsN VectorViewFlags = 4
-
-var _VectorViewFlagsValueMap = map[string]VectorViewFlags{`VectorViewAutoSaving`: 3}
-
-var _VectorViewFlagsDescMap = map[VectorViewFlags]string{3: `VectorViewAutoSaving means`}
-
-var _VectorViewFlagsMap = map[VectorViewFlags]string{3: `VectorViewAutoSaving`}
-
-// String returns the string representation of this VectorViewFlags value.
-func (i VectorViewFlags) String() string <span class="cov0" title="0">{
-        return enums.BitFlagStringExtended(i, _VectorViewFlagsValues, core.WidgetFlagsValues())
-}</span>
-
-// BitIndexString returns the string representation of this VectorViewFlags value
-// if it is a bit index value (typically an enum constant), and
-// not an actual bit flag value.
-func (i VectorViewFlags) BitIndexString() string <span class="cov0" title="0">{
-        return enums.BitIndexStringExtended[VectorViewFlags, core.WidgetFlags](i, _VectorViewFlagsMap)
-}</span>
-
-// SetString sets the VectorViewFlags value from its string representation,
-// and returns an error if the string is invalid.
-func (i *VectorViewFlags) SetString(s string) error <span class="cov0" title="0">{ *i = 0; return i.SetStringOr(s) }</span>
-
-// SetStringOr sets the VectorViewFlags value from its string representation
-// while preserving any bit flags already set, and returns an
-// error if the string is invalid.
-func (i *VectorViewFlags) SetStringOr(s string) error <span class="cov0" title="0">{
-        return enums.SetStringOrExtended(i, (*core.WidgetFlags)(i), s, _VectorViewFlagsValueMap)
-}</span>
-
-// Int64 returns the VectorViewFlags value as an int64.
-func (i VectorViewFlags) Int64() int64 <span class="cov0" title="0">{ return int64(i) }</span>
-
-// SetInt64 sets the VectorViewFlags value from an int64.
-func (i *VectorViewFlags) SetInt64(in int64) <span class="cov0" title="0">{ *i = VectorViewFlags(in) }</span>
-
-// Desc returns the description of the VectorViewFlags value.
-func (i VectorViewFlags) Desc() string <span class="cov0" title="0">{
-        return enums.DescExtended[VectorViewFlags, core.WidgetFlags](i, _VectorViewFlagsDescMap)
-}</span>
-
-// VectorViewFlagsValues returns all possible values for the type VectorViewFlags.
-func VectorViewFlagsValues() []VectorViewFlags <span class="cov0" title="0">{
-        return enums.ValuesGlobalExtended(_VectorViewFlagsValues, core.WidgetFlagsValues())
-}</span>
-
-// Values returns all possible values for the type VectorViewFlags.
-func (i VectorViewFlags) Values() []enums.Enum <span class="cov0" title="0">{
-        return enums.ValuesExtended(_VectorViewFlagsValues, core.WidgetFlagsValues())
-}</span>
-
-// HasFlag returns whether these bit flags have the given bit flag set.
-func (i VectorViewFlags) HasFlag(f enums.BitFlag) bool <span class="cov0" title="0">{ return enums.HasFlag((*int64)(&amp;i), f) }</span>
-
-// SetFlag sets the value of the given flags in these flags to the given value.
-func (i *VectorViewFlags) SetFlag(on bool, f ...enums.BitFlag) <span class="cov0" title="0">{ enums.SetFlag((*int64)(i), on, f...) }</span>
-
-// MarshalText implements the [encoding.TextMarshaler] interface.
-func (i VectorViewFlags) MarshalText() ([]byte, error) <span class="cov0" title="0">{ return []byte(i.String()), nil }</span>
-
-// UnmarshalText implements the [encoding.TextUnmarshaler] interface.
-func (i *VectorViewFlags) UnmarshalText(text []byte) error <span class="cov0" title="0">{
-        return enums.UnmarshalText(i, text, "VectorViewFlags")
-}</span>
 </pre>
 		
 		<pre class="file" id="file88" style="display: none">// Copyright (c) 2024, Cogent Core. All rights reserved.
@@ -21767,7 +21088,6 @@ import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/math32"
-        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
 )
@@ -21785,10 +21105,10 @@ func (vv *VectorView) ConfigNodeToolbar() <span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov0" title="0">grs := core.NewSwitch(tb).SetText("Snap Node").SetChecked(Settings.SnapNodes).
-                SetTooltip("snap movement and sizing of nodes, using overall snap settings")
+        <span class="cov0" title="0">grs := core.NewSwitch(tb).SetText("Snap Node").SetChecked(Settings.SnapNodes)
+        grs.SetTooltip("snap movement and sizing of nodes, using overall snap settings")
         grs.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                Settings.SnapNodes = grs.Is(states.Checked)
+                Settings.SnapNodes = grs.IsChecked()
         }</span>)
 
         <span class="cov0" title="0">core.NewSeparator(tb)
@@ -22671,7 +21991,6 @@ import (
         "cogentcore.org/core/events/key"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
-        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/views"
@@ -22690,18 +22009,18 @@ func (gv *VectorView) ConfigSelectToolbar() <span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov0" title="0">grs := core.NewSwitch(tb).SetText("Snap grid").
-                SetTooltip("snap movement and sizing of selection to grid")
-                // SetChecked(Settings.SnapVector)
+        <span class="cov0" title="0">grs := core.NewSwitch(tb).SetText("Snap grid")
+        grs.SetTooltip("snap movement and sizing of selection to grid")
+        // SetChecked(Settings.SnapVector)
         grs.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                Settings.SnapVector = grs.Is(states.Checked)
+                Settings.SnapVector = grs.IsChecked()
         }</span>)
 
-        <span class="cov0" title="0">gis := core.NewSwitch(tb).SetText("Snap guide").
-                SetTooltip("snap movement and sizing of selection to align with other elements in the scene")
-                // SetChecked(Settings.SnapGuide)
+        <span class="cov0" title="0">gis := core.NewSwitch(tb).SetText("Snap guide")
+        gis.SetTooltip("snap movement and sizing of selection to align with other elements in the scene")
+        // SetChecked(Settings.SnapGuide)
         gis.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                Settings.SnapGuide = gis.Is(states.Checked)
+                Settings.SnapGuide = gis.IsChecked()
         }</span>)
 
         <span class="cov0" title="0">core.NewSeparator(tb)
@@ -26639,14 +25958,6 @@ func (vv *VectorView) AutoSaveCheck() bool <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">return true</span>
 }
-
-// VectorViewFlags extend WidgetFlags to hold VectorView state
-type VectorViewFlags core.WidgetFlags //enums:bitflag -trim-prefix VectorViewFlag
-
-const (
-        // VectorViewAutoSaving means
-        VectorViewAutoSaving VectorViewFlags = VectorViewFlags(core.WidgetFlagsN) + iota
-)
 </pre>
 		
 		<pre class="file" id="file105" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
