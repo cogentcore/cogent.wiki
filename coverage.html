@@ -113,7 +113,7 @@
 				
 				<option value="file28">cogentcore.org/cogent/code/settings.go (4.2%)</option>
 				
-				<option value="file29">cogentcore.org/cogent/code/spellpanel.go (0.0%)</option>
+				<option value="file29">cogentcore.org/cogent/code/spellview.go (0.0%)</option>
 				
 				<option value="file30">cogentcore.org/cogent/code/splits.go (21.7%)</option>
 				
@@ -9719,8 +9719,8 @@ import (
         "cogentcore.org/core/core"
 )
 
-// SpellPanel is a widget that displays results of a spell check.
-type SpellPanel struct {
+// SpellView is a widget that displays results of spell check
+type SpellView struct {
         core.Frame
 
         // parent code project
@@ -9751,7 +9751,7 @@ type SpellPanel struct {
         LastAction *core.Button
 }
 
-func (sv *SpellPanel) Init() <span class="cov0" title="0">{
+func (sv *SpellView) Init() <span class="cov0" title="0">{
         sv.Frame.Init()
         sv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
@@ -9859,7 +9859,7 @@ func (sv *SpellPanel) Init() <span class="cov0" title="0">{
         })
 }
 
-func (sv *SpellPanel) Config(cv *Code, atv *TextEditor) <span class="cov0" title="0">{ // TODO(config): better name?
+func (sv *SpellView) Config(cv *Code, atv *TextEditor) <span class="cov0" title="0">{ // TODO(config): better name?
         sv.Code = cv
         sv.Text = atv
         sv.CurLn = 0
@@ -9868,37 +9868,37 @@ func (sv *SpellPanel) Config(cv *Code, atv *TextEditor) <span class="cov0" title
 }</span>
 
 // SpellBar returns the spell toolbar
-func (sv *SpellPanel) SpellBar() *core.Toolbar <span class="cov0" title="0">{
+func (sv *SpellView) SpellBar() *core.Toolbar <span class="cov0" title="0">{
         return sv.ChildByName("spellbar", 0).(*core.Toolbar)
 }</span>
 
 // UnknownBar returns the toolbar that displays the unknown word
-func (sv *SpellPanel) UnknownBar() *core.Toolbar <span class="cov0" title="0">{
+func (sv *SpellView) UnknownBar() *core.Toolbar <span class="cov0" title="0">{
         return sv.ChildByName("unknownbar", 0).(*core.Toolbar)
 }</span>
 
 // ChangeBar returns the suggest toolbar
-func (sv *SpellPanel) ChangeBar() *core.Toolbar <span class="cov0" title="0">{
+func (sv *SpellView) ChangeBar() *core.Toolbar <span class="cov0" title="0">{
         return sv.ChildByName("changebar", 0).(*core.Toolbar)
 }</span>
 
 // UnknownText returns the unknown word textfield from toolbar
-func (sv *SpellPanel) UnknownText() *core.TextField <span class="cov0" title="0">{
+func (sv *SpellView) UnknownText() *core.TextField <span class="cov0" title="0">{
         return sv.UnknownBar().ChildByName("unknown-str", 1).(*core.TextField)
 }</span>
 
 // ChangeText returns the unknown word textfield from toolbar
-func (sv *SpellPanel) ChangeText() *core.TextField <span class="cov0" title="0">{
+func (sv *SpellView) ChangeText() *core.TextField <span class="cov0" title="0">{
         return sv.ChangeBar().ChildByName("change-str", 1).(*core.TextField)
 }</span>
 
 // SuggestView returns the view for the list of suggestions
-func (sv *SpellPanel) SuggestView() *core.List <span class="cov0" title="0">{
+func (sv *SpellView) SuggestView() *core.List <span class="cov0" title="0">{
         return sv.ChildByName("suggest", 1).(*core.List)
 }</span>
 
 // CheckNext will find the next misspelled/unknown word and get suggestions for replacing it
-func (sv *SpellPanel) CheckNext() <span class="cov0" title="0">{
+func (sv *SpellView) CheckNext() <span class="cov0" title="0">{
         tv := sv.Text
         if tv == nil || tv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -9968,18 +9968,18 @@ func (sv *SpellPanel) CheckNext() <span class="cov0" title="0">{
 }
 
 // UnkStartPos returns the start position of the current unknown word
-func (sv *SpellPanel) UnkStartPos() lexer.Pos <span class="cov0" title="0">{
+func (sv *SpellView) UnkStartPos() lexer.Pos <span class="cov0" title="0">{
         pos := lexer.Pos{Ln: sv.CurLn, Ch: sv.UnkLex.St}
         return pos
 }</span>
 
 // UnkEndPos returns the end position of the current unknown word
-func (sv *SpellPanel) UnkEndPos() lexer.Pos <span class="cov0" title="0">{
+func (sv *SpellView) UnkEndPos() lexer.Pos <span class="cov0" title="0">{
         pos := lexer.Pos{Ln: sv.CurLn, Ch: sv.UnkLex.Ed}
         return pos
 }</span>
 
-func (sv *SpellPanel) Change() <span class="cov0" title="0">{
+func (sv *SpellView) Change() <span class="cov0" title="0">{
         tv := sv.Text
         if tv == nil || tv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -9997,13 +9997,13 @@ func (sv *SpellPanel) Change() <span class="cov0" title="0">{
 }
 
 // AcceptSuggestion replaces the misspelled word with the word in the ChangeText field
-func (sv *SpellPanel) AcceptSuggestion(s string) <span class="cov0" title="0">{
+func (sv *SpellView) AcceptSuggestion(s string) <span class="cov0" title="0">{
         ct := sv.ChangeText()
         ct.SetText(s)
         sv.Change()
 }</span>
 
-func (sv *SpellPanel) Destroy() <span class="cov0" title="0">{
+func (sv *SpellView) Destroy() <span class="cov0" title="0">{
         tv := sv.Text
         if tv == nil || tv.Buffer == nil || tv.This == nil </span><span class="cov0" title="0">{
                 return
@@ -11285,54 +11285,54 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.FileSett
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.ProjectSettings", IDName: "project-settings", Doc: "ProjectSettings are the settings for saving for a project. This IS the project file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Open", Doc: "Open open from file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Save", Doc: "Save save to file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Fields: []types.Field{{Name: "Files", Doc: "file picker settings"}, {Name: "Editor", Doc: "editor settings"}, {Name: "SplitName", Doc: "current named-split config in use for configuring the splitters"}, {Name: "MainLang", Doc: "the language associated with the most frequently encountered file\nextension in the file tree -- can be manually set here as well"}, {Name: "VersionControl", Doc: "the type of version control system used in this project (git, svn, etc).\nfilters commands available"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code\nconfiguration information in a .code file (optional)"}, {Name: "ProjectRoot", Doc: "root directory for the project. all projects must be organized within\na top-level root directory, with all the files therein constituting\nthe scope of the project. By default it is the path for ProjectFilename"}, {Name: "GoMod", Doc: "if true, use Go modules, otherwise use GOPATH -- this sets your effective GO111MODULE environment variable accordingly, dynamically -- updated by toolbar checkbox, dynamically"}, {Name: "BuildCmds", Doc: "command(s) to run for main Build button"}, {Name: "BuildDir", Doc: "build directory for main Build button -- set this to the directory where you want to build the main target for this project -- avail as {BuildDir} in commands"}, {Name: "BuildTarg", Doc: "build target for main Build button, if relevant for your  BuildCmds"}, {Name: "RunExec", Doc: "executable to run for this project via main Run button -- called by standard Run Project command"}, {Name: "RunCmds", Doc: "command(s) to run for main Run button (typically Run Project)"}, {Name: "Debug", Doc: "custom debugger parameters for this project"}, {Name: "Find", Doc: "saved find params"}, {Name: "Symbols", Doc: "saved structure params"}, {Name: "Dirs", Doc: "directory properties"}, {Name: "Register", Doc: "last register used"}, {Name: "Splits", Doc: "current splitter splits"}}})
 
-// SpellPanelType is the [types.Type] for [SpellPanel]
-var SpellPanelType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SpellPanel", IDName: "spell-panel", Doc: "SpellPanel is a widget that displays results of a spell check.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "Text", Doc: "texteditor that we're spell-checking"}, {Name: "Errs", Doc: "current spelling errors"}, {Name: "CurLn", Doc: "current line in text we're on"}, {Name: "CurIndex", Doc: "current index in Errs we're on"}, {Name: "UnkLex", Doc: "current unknown lex token"}, {Name: "UnkWord", Doc: "current unknown word"}, {Name: "Suggest", Doc: "a list of suggestions from spell checker"}, {Name: "LastAction", Doc: "last user action (ignore, change, learn)"}}, Instance: &amp;SpellPanel{}})
+// SpellViewType is the [types.Type] for [SpellView]
+var SpellViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SpellView", IDName: "spell-view", Doc: "SpellView is a widget that displays results of spell check", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "Text", Doc: "texteditor that we're spell-checking"}, {Name: "Errs", Doc: "current spelling errors"}, {Name: "CurLn", Doc: "current line in text we're on"}, {Name: "CurIndex", Doc: "current index in Errs we're on"}, {Name: "UnkLex", Doc: "current unknown lex token"}, {Name: "UnkWord", Doc: "current unknown word"}, {Name: "Suggest", Doc: "a list of suggestions from spell checker"}, {Name: "LastAction", Doc: "last user action (ignore, change, learn)"}}, Instance: &amp;SpellView{}})
 
-// NewSpellPanel returns a new [SpellPanel] with the given optional parent:
-// SpellPanel is a widget that displays results of a spell check.
-func NewSpellPanel(parent ...tree.Node) *SpellPanel <span class="cov0" title="0">{ return tree.New[*SpellPanel](parent...) }</span>
+// NewSpellView returns a new [SpellView] with the given optional parent:
+// SpellView is a widget that displays results of spell check
+func NewSpellView(parent ...tree.Node) *SpellView <span class="cov0" title="0">{ return tree.New[*SpellView](parent...) }</span>
 
-// NodeType returns the [*types.Type] of [SpellPanel]
-func (t *SpellPanel) NodeType() *types.Type <span class="cov0" title="0">{ return SpellPanelType }</span>
+// NodeType returns the [*types.Type] of [SpellView]
+func (t *SpellView) NodeType() *types.Type <span class="cov0" title="0">{ return SpellViewType }</span>
 
-// New returns a new [*SpellPanel] value
-func (t *SpellPanel) New() tree.Node <span class="cov0" title="0">{ return &amp;SpellPanel{} }</span>
+// New returns a new [*SpellView] value
+func (t *SpellView) New() tree.Node <span class="cov0" title="0">{ return &amp;SpellView{} }</span>
 
-// SetCode sets the [SpellPanel.Code]:
+// SetCode sets the [SpellView.Code]:
 // parent code project
-func (t *SpellPanel) SetCode(v *Code) *SpellPanel <span class="cov0" title="0">{ t.Code = v; return t }</span>
+func (t *SpellView) SetCode(v *Code) *SpellView <span class="cov0" title="0">{ t.Code = v; return t }</span>
 
-// SetText sets the [SpellPanel.Text]:
+// SetText sets the [SpellView.Text]:
 // texteditor that we're spell-checking
-func (t *SpellPanel) SetText(v *TextEditor) *SpellPanel <span class="cov0" title="0">{ t.Text = v; return t }</span>
+func (t *SpellView) SetText(v *TextEditor) *SpellView <span class="cov0" title="0">{ t.Text = v; return t }</span>
 
-// SetErrs sets the [SpellPanel.Errs]:
+// SetErrs sets the [SpellView.Errs]:
 // current spelling errors
-func (t *SpellPanel) SetErrs(v lexer.Line) *SpellPanel <span class="cov0" title="0">{ t.Errs = v; return t }</span>
+func (t *SpellView) SetErrs(v lexer.Line) *SpellView <span class="cov0" title="0">{ t.Errs = v; return t }</span>
 
-// SetCurLn sets the [SpellPanel.CurLn]:
+// SetCurLn sets the [SpellView.CurLn]:
 // current line in text we're on
-func (t *SpellPanel) SetCurLn(v int) *SpellPanel <span class="cov0" title="0">{ t.CurLn = v; return t }</span>
+func (t *SpellView) SetCurLn(v int) *SpellView <span class="cov0" title="0">{ t.CurLn = v; return t }</span>
 
-// SetCurIndex sets the [SpellPanel.CurIndex]:
+// SetCurIndex sets the [SpellView.CurIndex]:
 // current index in Errs we're on
-func (t *SpellPanel) SetCurIndex(v int) *SpellPanel <span class="cov0" title="0">{ t.CurIndex = v; return t }</span>
+func (t *SpellView) SetCurIndex(v int) *SpellView <span class="cov0" title="0">{ t.CurIndex = v; return t }</span>
 
-// SetUnkLex sets the [SpellPanel.UnkLex]:
+// SetUnkLex sets the [SpellView.UnkLex]:
 // current unknown lex token
-func (t *SpellPanel) SetUnkLex(v lexer.Lex) *SpellPanel <span class="cov0" title="0">{ t.UnkLex = v; return t }</span>
+func (t *SpellView) SetUnkLex(v lexer.Lex) *SpellView <span class="cov0" title="0">{ t.UnkLex = v; return t }</span>
 
-// SetUnkWord sets the [SpellPanel.UnkWord]:
+// SetUnkWord sets the [SpellView.UnkWord]:
 // current unknown word
-func (t *SpellPanel) SetUnkWord(v string) *SpellPanel <span class="cov0" title="0">{ t.UnkWord = v; return t }</span>
+func (t *SpellView) SetUnkWord(v string) *SpellView <span class="cov0" title="0">{ t.UnkWord = v; return t }</span>
 
-// SetSuggest sets the [SpellPanel.Suggest]:
+// SetSuggest sets the [SpellView.Suggest]:
 // a list of suggestions from spell checker
-func (t *SpellPanel) SetSuggest(v ...string) *SpellPanel <span class="cov0" title="0">{ t.Suggest = v; return t }</span>
+func (t *SpellView) SetSuggest(v ...string) *SpellView <span class="cov0" title="0">{ t.Suggest = v; return t }</span>
 
-// SetLastAction sets the [SpellPanel.LastAction]:
+// SetLastAction sets the [SpellView.LastAction]:
 // last user action (ignore, change, learn)
-func (t *SpellPanel) SetLastAction(v *core.Button) *SpellPanel <span class="cov0" title="0">{ t.LastAction = v; return t }</span>
+func (t *SpellView) SetLastAction(v *core.Button) *SpellView <span class="cov0" title="0">{ t.LastAction = v; return t }</span>
 
 // SymbolsViewType is the [types.Type] for [SymbolsView]
 var SymbolsViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SymbolsView", IDName: "symbols-view", Doc: "SymbolsView is a widget that displays results of a file or package parse", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "SymParams", Doc: "params for structure display"}, {Name: "Syms", Doc: "all the symbols for the file or package in a tree"}, {Name: "Match", Doc: "only show symbols that match this string"}}, Instance: &amp;SymbolsView{}})
@@ -11684,7 +11684,7 @@ func (cv *Code) Spell() <span class="cov0" title="0">{ //types:add
                 return
         }</span>
 
-        <span class="cov0" title="0">sv := tv.RecycleTabWidget("Spell", true, SpellPanelType).(*SpellPanel)
+        <span class="cov0" title="0">sv := tv.RecycleTabWidget("Spell", true, SpellViewType).(*SpellView)
         sv.Config(cv, txv)
         sv.Update()
         cv.FocusOnPanel(TabsIndex)</span>
