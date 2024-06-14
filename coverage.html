@@ -25119,12 +25119,13 @@ func (vv *Vector) Init() <span class="cov0" title="0">{
                                 w.SetType(core.FunctionalTabs)
                         }</span>)
                 })
+        })
 
-                <span class="cov0" title="0">core.AddChildAt(w, "statusbar", func(w *core.Frame) </span><span class="cov0" title="0">{
-                        w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Grow.Set(1, 0)
-                        }</span>)
-                })
+        <span class="cov0" title="0">core.AddChildAt(vv, "status-bar", func(w *core.Frame) </span><span class="cov0" title="0">{
+                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Grow.Set(1, 0)
+                }</span>)
+                <span class="cov0" title="0">core.AddChildAt(w, "status-text", func(w *core.Text) </span>{<span class="cov0" title="0">}</span>)
         })
 
         // tv.TreeSig.Connect(vv.This, func(recv, send tree.Node, sig int64, data any) {
@@ -25166,8 +25167,7 @@ func (vv *Vector) Init() <span class="cov0" title="0">{
         //         //                 stv.SetStruct(tvn.SrcNode)
         // })
 
-        <span class="cov0" title="0">vv.ConfigStatusBar()
-        vv.ConfigModalToolbar()
+        <span class="cov0" title="0">vv.ConfigModalToolbar()
         vv.ConfigTools()
         vv.ConfigTabs()
 
@@ -25443,9 +25443,9 @@ func (vv *Vector) Tabs() *core.Tabs <span class="cov0" title="0">{
         return vv.Splits().ChildByName("tabs", 2).(*core.Tabs)
 }</span>
 
-// StatusBar returns the statusbar widget
+// StatusBar returns the status bar widget
 func (vv *Vector) StatusBar() *core.Frame <span class="cov0" title="0">{
-        return vv.ChildByName("statusbar", 4).(*core.Frame)
+        return vv.ChildByName("status-bar", 4).(*core.Frame)
 }</span>
 
 // StatusText returns the status bar text widget
@@ -25531,15 +25531,6 @@ func (vv *Vector) ConfigModalToolbar() <span class="cov0" title="0">{
         vv.ConfigSelectToolbar()
         vv.ConfigNodeToolbar()
         vv.ConfigTextToolbar()</span>
-}
-
-// ConfigStatusBar configures statusbar with text
-func (vv *Vector) ConfigStatusBar() <span class="cov0" title="0">{
-        sb := vv.StatusBar()
-        if sb == nil || sb.HasChildren() </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">core.NewText(sb).SetName("sb-text")</span>
 }
 
 // SetStatus updates the status bar text with the given message, along with other status info
