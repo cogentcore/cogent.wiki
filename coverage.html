@@ -89,7 +89,7 @@
 				
 				<option value="file16">cogentcore.org/cogent/code/console.go (0.0%)</option>
 				
-				<option value="file17">cogentcore.org/cogent/code/debugview.go (0.0%)</option>
+				<option value="file17">cogentcore.org/cogent/code/debugpanel.go (0.0%)</option>
 				
 				<option value="file18">cogentcore.org/cogent/code/editor.go (0.0%)</option>
 				
@@ -3589,7 +3589,7 @@ type Code struct {
         Settings ProjectSettings `set:"-"`
 
         // current debug view
-        CurDbg *DebugView `set:"-"`
+        CurDbg *DebugPanel `set:"-"`
 
         // first key in sequence if needs2 key pressed
         KeySeq1 key.Chord `set:"-"`
@@ -5498,8 +5498,8 @@ func NewDebugger(sup fileinfo.Known, path, rootPath string, outbuf *texteditor.B
         <span class="cov0" title="0">return dbg, err</span>
 }
 
-// DebugView is the debugger
-type DebugView struct {
+// DebugPanel is the debugger panel.
+type DebugPanel struct {
         core.Frame
 
         // supported file type to determine debugger
@@ -5531,13 +5531,13 @@ type DebugView struct {
 }
 
 // Config sets parameters that must be set for a new view
-func (dv *DebugView) Config(cv *Code, sup fileinfo.Known, exePath string) <span class="cov0" title="0">{
+func (dv *DebugPanel) Config(cv *Code, sup fileinfo.Known, exePath string) <span class="cov0" title="0">{
         dv.Code = cv
         dv.Sup = sup
         dv.ExePath = exePath
 }</span>
 
-func (dv *DebugView) Init() <span class="cov0" title="0">{
+func (dv *DebugPanel) Init() <span class="cov0" title="0">{
         dv.Frame.Init()
         dv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
@@ -5552,7 +5552,7 @@ func (dv *DebugView) Init() <span class="cov0" title="0">{
         }</span>)
 }
 
-func (dv *DebugView) InitTabs() <span class="cov0" title="0">{
+func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         w := dv.Tabs()
         if w.NumTabs() &gt; 0 </span><span class="cov0" title="0">{
                 return
@@ -5671,13 +5671,13 @@ func (dv *DebugView) InitTabs() <span class="cov0" title="0">{
 }
 
 // DbgIsActive means debugger is started.
-func (dv *DebugView) DbgIsActive() bool <span class="cov0" title="0">{
+func (dv *DebugPanel) DbgIsActive() bool <span class="cov0" title="0">{
         return dv.Dbg != nil &amp;&amp; dv.Dbg.IsActive()
 }</span>
 
 // DbgIsAvail means the debugger is started AND process is not currently running --
 // it is available for command input.
-func (dv *DebugView) DbgIsAvail() bool <span class="cov0" title="0">{
+func (dv *DebugPanel) DbgIsAvail() bool <span class="cov0" title="0">{
         if !dv.DbgIsActive() </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -5689,7 +5689,7 @@ func (dv *DebugView) DbgIsAvail() bool <span class="cov0" title="0">{
 
 // DbgCanStep means the debugger is started AND process is not currently running,
 // AND it is not already waiting for a next step
-func (dv *DebugView) DbgCanStep() bool <span class="cov0" title="0">{
+func (dv *DebugPanel) DbgCanStep() bool <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -5699,7 +5699,7 @@ func (dv *DebugView) DbgCanStep() bool <span class="cov0" title="0">{
         <span class="cov0" title="0">return true</span>
 }
 
-func (dv *DebugView) Destroy() <span class="cov0" title="0">{
+func (dv *DebugPanel) Destroy() <span class="cov0" title="0">{
         dv.Detach()
         dv.DeleteAllBreaks()
         dv.DeleteCurPCInBuf()
@@ -5708,7 +5708,7 @@ func (dv *DebugView) Destroy() <span class="cov0" title="0">{
 }</span>
 
 // Detach from debugger
-func (dv *DebugView) Detach() <span class="cov0" title="0">{
+func (dv *DebugPanel) Detach() <span class="cov0" title="0">{
         killProc := true
         if dv.State.Mode == cdebug.Attach </span><span class="cov0" title="0">{
                 killProc = false
@@ -5723,7 +5723,7 @@ func (dv *DebugView) Detach() <span class="cov0" title="0">{
 }
 
 // Start starts the debuger
-func (dv *DebugView) Start() <span class="cov0" title="0">{
+func (dv *DebugPanel) Start() <span class="cov0" title="0">{
         if dv.Code == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5769,7 +5769,7 @@ func (dv *DebugView) Start() <span class="cov0" title="0">{
 }
 
 // UpdateView updates current view of state
-func (dv *DebugView) UpdateView() <span class="cov0" title="0">{
+func (dv *DebugPanel) UpdateView() <span class="cov0" title="0">{
         ds, err := dv.Dbg.GetState()
         if err != nil </span><span class="cov0" title="0">{
                 return
@@ -5779,7 +5779,7 @@ func (dv *DebugView) UpdateView() <span class="cov0" title="0">{
 
 // Continue continues running from current point -- this MUST be called
 // in a separate goroutine!
-func (dv *DebugView) Continue() <span class="cov0" title="0">{
+func (dv *DebugPanel) Continue() <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5808,7 +5808,7 @@ func (dv *DebugView) Continue() <span class="cov0" title="0">{
 }
 
 // StepOver continues to the next source line, not entering function calls.
-func (dv *DebugView) StepOver() <span class="cov0" title="0">{
+func (dv *DebugPanel) StepOver() <span class="cov0" title="0">{
         if !dv.DbgCanStep() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5821,7 +5821,7 @@ func (dv *DebugView) StepOver() <span class="cov0" title="0">{
 }
 
 // StepInto continues to the next source line, entering function calls.
-func (dv *DebugView) StepInto() <span class="cov0" title="0">{
+func (dv *DebugPanel) StepInto() <span class="cov0" title="0">{
         if !dv.DbgCanStep() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5834,7 +5834,7 @@ func (dv *DebugView) StepInto() <span class="cov0" title="0">{
 }
 
 // StepOut continues to the return point of the current function
-func (dv *DebugView) StepOut() <span class="cov0" title="0">{
+func (dv *DebugPanel) StepOut() <span class="cov0" title="0">{
         if !dv.DbgCanStep() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5847,7 +5847,7 @@ func (dv *DebugView) StepOut() <span class="cov0" title="0">{
 }
 
 // StepSingle steps a single cpu instruction.
-func (dv *DebugView) SingleStep() <span class="cov0" title="0">{
+func (dv *DebugPanel) SingleStep() <span class="cov0" title="0">{
         if !dv.DbgCanStep() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5860,7 +5860,7 @@ func (dv *DebugView) SingleStep() <span class="cov0" title="0">{
 }
 
 // Stop stops a running process
-func (dv *DebugView) Stop() <span class="cov0" title="0">{
+func (dv *DebugPanel) Stop() <span class="cov0" title="0">{
         // if !dv.DbgIsActive() || dv.DbgIsAvail() {
         //         return
         // }
@@ -5872,7 +5872,7 @@ func (dv *DebugView) Stop() <span class="cov0" title="0">{
 }
 
 // SetBreaks sets the current breakpoints from State, call this prior to running
-func (dv *DebugView) SetBreaks() <span class="cov0" title="0">{
+func (dv *DebugPanel) SetBreaks() <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5885,7 +5885,7 @@ func (dv *DebugView) SetBreaks() <span class="cov0" title="0">{
 // AddBreak adds a breakpoint at given file path and line number.
 // note: all breakpoints are just set in our master list and
 // uploaded to the system right before starting running.
-func (dv *DebugView) AddBreak(fpath string, line int) <span class="cov0" title="0">{
+func (dv *DebugPanel) AddBreak(fpath string, line int) <span class="cov0" title="0">{
         dv.State.AddBreak(fpath, line)
         dv.BackupBreaks()
         dv.ShowTab(DebugTabBreaks)
@@ -5895,7 +5895,7 @@ func (dv *DebugView) AddBreak(fpath string, line int) <span class="cov0" title="
 // DeleteBreak deletes given breakpoint.  If debugger is not yet
 // activated then it just deletes from master list.
 // Note that breakpoints can be turned on and off directly using On flag.
-func (dv *DebugView) DeleteBreak(fpath string, line int) <span class="cov0" title="0">{
+func (dv *DebugPanel) DeleteBreak(fpath string, line int) <span class="cov0" title="0">{
         if dv.This == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5906,7 +5906,7 @@ func (dv *DebugView) DeleteBreak(fpath string, line int) <span class="cov0" titl
 }
 
 // DeleteBreakImpl deletes given breakpoint with no other updates
-func (dv *DebugView) DeleteBreakImpl(fpath string, line int) <span class="cov0" title="0">{
+func (dv *DebugPanel) DeleteBreakImpl(fpath string, line int) <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 dv.State.DeleteBreakByFile(fpath, line) // already doing this!
                 return
@@ -5919,7 +5919,7 @@ func (dv *DebugView) DeleteBreakImpl(fpath string, line int) <span class="cov0" 
 }
 
 // DeleteBreakIndex deletes break at given index in list of breaks
-func (dv *DebugView) DeleteBreakIndex(bidx int) <span class="cov0" title="0">{
+func (dv *DebugPanel) DeleteBreakIndex(bidx int) <span class="cov0" title="0">{
         if bidx &lt; 0 || bidx &gt;= len(dv.BBreaks) </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5935,7 +5935,7 @@ func (dv *DebugView) DeleteBreakIndex(bidx int) <span class="cov0" title="0">{
 }
 
 // SyncBreaks synchronizes backup breaks with current breaks, after Breaks Changed
-func (dv *DebugView) SyncBreaks() <span class="cov0" title="0">{
+func (dv *DebugPanel) SyncBreaks() <span class="cov0" title="0">{
         if len(dv.State.Breaks) == len(dv.BBreaks) </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5951,7 +5951,7 @@ func (dv *DebugView) SyncBreaks() <span class="cov0" title="0">{
 
 // DeleteBreakInBuf delete breakpoint in its TextBuf
 // line is 1-based line number
-func (dv *DebugView) DeleteBreakInBuf(fpath string, line int) <span class="cov0" title="0">{
+func (dv *DebugPanel) DeleteBreakInBuf(fpath string, line int) <span class="cov0" title="0">{
         if dv.Code == nil || dv.Code.This == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5963,7 +5963,7 @@ func (dv *DebugView) DeleteBreakInBuf(fpath string, line int) <span class="cov0"
 }
 
 // DeleteAllBreaks deletes all breakpoints
-func (dv *DebugView) DeleteAllBreaks() <span class="cov0" title="0">{
+func (dv *DebugPanel) DeleteAllBreaks() <span class="cov0" title="0">{
         if dv.Code == nil || dv.Code.This == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5974,7 +5974,7 @@ func (dv *DebugView) DeleteAllBreaks() <span class="cov0" title="0">{
 
 // UpdateBreakInBuf updates break status in its TextBuf
 // line is 1-based line number
-func (dv *DebugView) UpdateBreakInBuf(fpath string, line int, stat DebugBreakStatus) <span class="cov0" title="0">{
+func (dv *DebugPanel) UpdateBreakInBuf(fpath string, line int, stat DebugBreakStatus) <span class="cov0" title="0">{
         if dv.Code == nil || dv.Code.This == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5986,7 +5986,7 @@ func (dv *DebugView) UpdateBreakInBuf(fpath string, line int, stat DebugBreakSta
 }
 
 // UpdateAllBreaks updates all breakpoints
-func (dv *DebugView) UpdateAllBreaks() <span class="cov0" title="0">{
+func (dv *DebugPanel) UpdateAllBreaks() <span class="cov0" title="0">{
         if dv.Code == nil || dv.Code.This == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6004,7 +6004,7 @@ func (dv *DebugView) UpdateAllBreaks() <span class="cov0" title="0">{
 }
 
 // BackupBreaks makes a backup copy of current breaks
-func (dv *DebugView) BackupBreaks() <span class="cov0" title="0">{
+func (dv *DebugPanel) BackupBreaks() <span class="cov0" title="0">{
         dv.BBreaks = make([]*cdebug.Break, len(dv.State.Breaks))
         for i, b := range dv.State.Breaks </span><span class="cov0" title="0">{
                 dv.BBreaks[i] = b
@@ -6013,7 +6013,7 @@ func (dv *DebugView) BackupBreaks() <span class="cov0" title="0">{
 
 // InitState updates the State and View from given debug state
 // Call this when debugger returns from any action update
-func (dv *DebugView) InitState(ds *cdebug.State) <span class="cov0" title="0">{
+func (dv *DebugPanel) InitState(ds *cdebug.State) <span class="cov0" title="0">{
         dv.State.State = *ds
         if ds.Running </span><span class="cov0" title="0">{
                 return
@@ -6032,7 +6032,7 @@ func (dv *DebugView) InitState(ds *cdebug.State) <span class="cov0" title="0">{
 }
 
 // UpdateFromState updates the view from current debugger state
-func (dv *DebugView) UpdateFromState() <span class="cov0" title="0">{
+func (dv *DebugPanel) UpdateFromState() <span class="cov0" title="0">{
         if dv == nil || dv.This == nil || dv.Dbg == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6054,7 +6054,7 @@ func (dv *DebugView) UpdateFromState() <span class="cov0" title="0">{
 }
 
 // SetFrame sets the given frame depth level as active
-func (dv *DebugView) SetFrame(depth int) <span class="cov0" title="0">{
+func (dv *DebugPanel) SetFrame(depth int) <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6067,7 +6067,7 @@ func (dv *DebugView) SetFrame(depth int) <span class="cov0" title="0">{
 
 // SetThread sets the given thread as active -- this must be TaskID if HasTasks
 // and ThreadID if not.
-func (dv *DebugView) SetThread(threadID int) <span class="cov0" title="0">{
+func (dv *DebugPanel) SetThread(threadID int) <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6077,7 +6077,7 @@ func (dv *DebugView) SetThread(threadID int) <span class="cov0" title="0">{
 
 // SetThreadIndex sets the given thread by index in threads list as active
 // this must be TaskID if HasTasks and ThreadID if not.
-func (dv *DebugView) SetThreadIndex(thridx int) <span class="cov0" title="0">{
+func (dv *DebugPanel) SetThreadIndex(thridx int) <span class="cov0" title="0">{
         if !dv.DbgIsAvail() || thridx &lt; 0 </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6101,7 +6101,7 @@ func (dv *DebugView) SetThreadIndex(thridx int) <span class="cov0" title="0">{
 
 // FindFrames finds the frames where given file and line are active
 // Selects the one that is closest and shows the others in Find Tab
-func (dv *DebugView) FindFrames(fpath string, line int) <span class="cov0" title="0">{
+func (dv *DebugPanel) FindFrames(fpath string, line int) <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6115,7 +6115,7 @@ func (dv *DebugView) FindFrames(fpath string, line int) <span class="cov0" title
 }
 
 // ListGlobalVars lists global vars matching given optional filter in Global Vars tab
-func (dv *DebugView) ListGlobalVars(filter string) <span class="cov0" title="0">{
+func (dv *DebugPanel) ListGlobalVars(filter string) <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6128,7 +6128,7 @@ func (dv *DebugView) ListGlobalVars(filter string) <span class="cov0" title="0">
 }
 
 // ShowFile shows the file name in code
-func (dv *DebugView) ShowFile(fpath string, line int) <span class="cov0" title="0">{
+func (dv *DebugPanel) ShowFile(fpath string, line int) <span class="cov0" title="0">{
         if fpath == "" || fpath == "?" </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6141,7 +6141,7 @@ func (dv *DebugView) ShowFile(fpath string, line int) <span class="cov0" title="
 
 // SetCurPCInBuf sets the current PC location in given file
 // line is 1-based line number
-func (dv *DebugView) SetCurPCInBuf(fpath string, line int) <span class="cov0" title="0">{
+func (dv *DebugPanel) SetCurPCInBuf(fpath string, line int) <span class="cov0" title="0">{
         tb := dv.Code.TextBufForFile(fpath, false)
         if tb != nil </span><span class="cov0" title="0">{
                 if !tb.HasLineColor(line - 1) </span><span class="cov0" title="0">{
@@ -6155,7 +6155,7 @@ func (dv *DebugView) SetCurPCInBuf(fpath string, line int) <span class="cov0" ti
 
 // DeleteCurPCInBuf deletes the current PC location in given file
 // line is 1-based line number
-func (dv *DebugView) DeleteCurPCInBuf() <span class="cov0" title="0">{
+func (dv *DebugPanel) DeleteCurPCInBuf() <span class="cov0" title="0">{
         fpath := dv.CurFileLoc.FPath
         line := dv.CurFileLoc.Line
         if fpath != "" &amp;&amp; line &gt; 0 </span><span class="cov0" title="0">{
@@ -6170,7 +6170,7 @@ func (dv *DebugView) DeleteCurPCInBuf() <span class="cov0" title="0">{
 }
 
 // ShowBreakFile shows the file for given break index
-func (dv *DebugView) ShowBreakFile(bidx int) <span class="cov0" title="0">{
+func (dv *DebugPanel) ShowBreakFile(bidx int) <span class="cov0" title="0">{
         if bidx &lt; 0 || bidx &gt;= len(dv.State.Breaks) </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6179,7 +6179,7 @@ func (dv *DebugView) ShowBreakFile(bidx int) <span class="cov0" title="0">{
 }
 
 // ShowVar shows info on a given variable within the current frame scope in a text view dialog
-func (dv *DebugView) ShowVar(name string) error <span class="cov0" title="0">{
+func (dv *DebugPanel) ShowVar(name string) error <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -6198,7 +6198,7 @@ func (dv *DebugView) ShowVar(name string) error <span class="cov0" title="0">{
 
 // VarValue returns the value of given variable, first looking in local stack vars
 // and then in global vars
-func (dv *DebugView) VarValue(varNm string) string <span class="cov0" title="0">{
+func (dv *DebugPanel) VarValue(varNm string) string <span class="cov0" title="0">{
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return ""
         }</span>
@@ -6228,7 +6228,7 @@ var DebugStatusColors = map[cdebug.Status]color.RGBA{
         cdebug.Finished:   colors.Scheme.SurfaceContainerHighest,
 }
 
-func (dv *DebugView) SetStatus(stat cdebug.Status) <span class="cov0" title="0">{
+func (dv *DebugPanel) SetStatus(stat cdebug.Status) <span class="cov0" title="0">{
         if dv == nil || dv.This == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6245,34 +6245,34 @@ func (dv *DebugView) SetStatus(stat cdebug.Status) <span class="cov0" title="0">
 }
 
 // Toolbar returns the debug toolbar
-func (dv *DebugView) Toolbar() *core.Frame <span class="cov0" title="0">{
+func (dv *DebugPanel) Toolbar() *core.Frame <span class="cov0" title="0">{
         return dv.ChildByName("toolbar", 0).(*core.Frame)
 }</span>
 
 // Tabs returns the tabs
-func (dv *DebugView) Tabs() *core.Tabs <span class="cov0" title="0">{
+func (dv *DebugPanel) Tabs() *core.Tabs <span class="cov0" title="0">{
         return dv.ChildByName("tabs", 1).(*core.Tabs)
 }</span>
 
 // ShowTab shows given tab
-func (dv *DebugView) ShowTab(tab string) <span class="cov0" title="0">{
+func (dv *DebugPanel) ShowTab(tab string) <span class="cov0" title="0">{
         dv.Tabs().SelectTabByName(tab)
 }</span>
 
 // UpdateTab updates given tab
-func (dv *DebugView) UpdateTab(tab string) <span class="cov0" title="0">{
+func (dv *DebugPanel) UpdateTab(tab string) <span class="cov0" title="0">{
         tf := dv.Tabs().TabByName(tab)
         tf.Update()
 }</span>
 
 // ConsoleText returns the console TextEditor
-func (dv *DebugView) ConsoleText() *texteditor.Editor <span class="cov0" title="0">{
+func (dv *DebugPanel) ConsoleText() *texteditor.Editor <span class="cov0" title="0">{
         tv := dv.Tabs()
         cv := tv.TabByName(DebugTabConsole).Child(0).(*texteditor.Editor)
         return cv
 }</span>
 
-func (dv *DebugView) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
+func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
         core.AddAt(p, "status", func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Building").Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         color := DebugStatusColors[dv.State.Status]
@@ -6385,8 +6385,8 @@ type VarView struct {
         // frame info
         FrameInfo string `set:"-"`
 
-        // parent DebugView
-        DbgView *DebugView `json:"-" xml:"-"`
+        // parent DebugPanel
+        DbgView *DebugPanel `json:"-" xml:"-"`
 }
 
 // SetVar sets the source variable and ensures configuration
@@ -6462,7 +6462,7 @@ func (vv *VarView) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
 }
 
 // VarViewDialog opens an interactive editor of the given variable.
-func VarViewDialog(vr *cdebug.Variable, frinfo string, dbgVw *DebugView) *VarView <span class="cov0" title="0">{
+func VarViewDialog(vr *cdebug.Variable, frinfo string, dbgVw *DebugPanel) *VarView <span class="cov0" title="0">{
         if core.RecycleDialog(vr) </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -10672,7 +10672,7 @@ func (ed *TextEditor) WidgetTooltip(pos image.Point) (string, image.Point) <span
 }
 
 // CurDebug returns the current debugger, true if it is present
-func (ed *TextEditor) CurDebug() (*DebugView, bool) <span class="cov0" title="0">{
+func (ed *TextEditor) CurDebug() (*DebugPanel, bool) <span class="cov0" title="0">{
         if ed.Buffer == nil </span><span class="cov0" title="0">{
                 return nil, false
         }</span>
@@ -11197,33 +11197,33 @@ func (t *Code) SetStatusMessage(v string) *Code <span class="cov0" title="0">{ t
 // list of open nodes, most recent first
 func (t *Code) SetOpenNodes(v OpenNodes) *Code <span class="cov0" title="0">{ t.OpenNodes = v; return t }</span>
 
-// DebugViewType is the [types.Type] for [DebugView]
-var DebugViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.DebugView", IDName: "debug-view", Doc: "DebugView is the debugger", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Sup", Doc: "supported file type to determine debugger"}, {Name: "ExePath", Doc: "path to executable / dir to debug"}, {Name: "DbgTime", Doc: "time when dbg was last restarted"}, {Name: "Dbg", Doc: "the debugger"}, {Name: "State", Doc: "all relevant debug state info"}, {Name: "CurFileLoc", Doc: "current ShowFile location -- cleared before next one or run"}, {Name: "BBreaks", Doc: "backup breakpoints list -- to track deletes"}, {Name: "OutputBuffer", Doc: "output from the debugger"}, {Name: "Code", Doc: "parent code project"}}, Instance: &amp;DebugView{}})
+// DebugPanelType is the [types.Type] for [DebugPanel]
+var DebugPanelType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.DebugPanel", IDName: "debug-panel", Doc: "DebugPanel is the debugger panel.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Sup", Doc: "supported file type to determine debugger"}, {Name: "ExePath", Doc: "path to executable / dir to debug"}, {Name: "DbgTime", Doc: "time when dbg was last restarted"}, {Name: "Dbg", Doc: "the debugger"}, {Name: "State", Doc: "all relevant debug state info"}, {Name: "CurFileLoc", Doc: "current ShowFile location -- cleared before next one or run"}, {Name: "BBreaks", Doc: "backup breakpoints list -- to track deletes"}, {Name: "OutputBuffer", Doc: "output from the debugger"}, {Name: "Code", Doc: "parent code project"}}, Instance: &amp;DebugPanel{}})
 
-// NewDebugView returns a new [DebugView] with the given optional parent:
-// DebugView is the debugger
-func NewDebugView(parent ...tree.Node) *DebugView <span class="cov0" title="0">{ return tree.New[*DebugView](parent...) }</span>
+// NewDebugPanel returns a new [DebugPanel] with the given optional parent:
+// DebugPanel is the debugger panel.
+func NewDebugPanel(parent ...tree.Node) *DebugPanel <span class="cov0" title="0">{ return tree.New[*DebugPanel](parent...) }</span>
 
-// NodeType returns the [*types.Type] of [DebugView]
-func (t *DebugView) NodeType() *types.Type <span class="cov0" title="0">{ return DebugViewType }</span>
+// NodeType returns the [*types.Type] of [DebugPanel]
+func (t *DebugPanel) NodeType() *types.Type <span class="cov0" title="0">{ return DebugPanelType }</span>
 
-// New returns a new [*DebugView] value
-func (t *DebugView) New() tree.Node <span class="cov0" title="0">{ return &amp;DebugView{} }</span>
+// New returns a new [*DebugPanel] value
+func (t *DebugPanel) New() tree.Node <span class="cov0" title="0">{ return &amp;DebugPanel{} }</span>
 
-// SetSup sets the [DebugView.Sup]:
+// SetSup sets the [DebugPanel.Sup]:
 // supported file type to determine debugger
-func (t *DebugView) SetSup(v fileinfo.Known) *DebugView <span class="cov0" title="0">{ t.Sup = v; return t }</span>
+func (t *DebugPanel) SetSup(v fileinfo.Known) *DebugPanel <span class="cov0" title="0">{ t.Sup = v; return t }</span>
 
-// SetExePath sets the [DebugView.ExePath]:
+// SetExePath sets the [DebugPanel.ExePath]:
 // path to executable / dir to debug
-func (t *DebugView) SetExePath(v string) *DebugView <span class="cov0" title="0">{ t.ExePath = v; return t }</span>
+func (t *DebugPanel) SetExePath(v string) *DebugPanel <span class="cov0" title="0">{ t.ExePath = v; return t }</span>
 
-// SetDbgTime sets the [DebugView.DbgTime]:
+// SetDbgTime sets the [DebugPanel.DbgTime]:
 // time when dbg was last restarted
-func (t *DebugView) SetDbgTime(v time.Time) *DebugView <span class="cov0" title="0">{ t.DbgTime = v; return t }</span>
+func (t *DebugPanel) SetDbgTime(v time.Time) *DebugPanel <span class="cov0" title="0">{ t.DbgTime = v; return t }</span>
 
 // VarViewType is the [types.Type] for [VarView]
-var VarViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.VarView", IDName: "var-view", Doc: "VarView shows a debug variable in an inspector-like framework,\nwith sub-variables in a tree.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Var", Doc: "variable being edited"}, {Name: "SelectVar"}, {Name: "FrameInfo", Doc: "frame info"}, {Name: "DbgView", Doc: "parent DebugView"}}, Instance: &amp;VarView{}})
+var VarViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.VarView", IDName: "var-view", Doc: "VarView shows a debug variable in an inspector-like framework,\nwith sub-variables in a tree.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Var", Doc: "variable being edited"}, {Name: "SelectVar"}, {Name: "FrameInfo", Doc: "frame info"}, {Name: "DbgView", Doc: "parent DebugPanel"}}, Instance: &amp;VarView{}})
 
 // NewVarView returns a new [VarView] with the given optional parent:
 // VarView shows a debug variable in an inspector-like framework,
@@ -11237,8 +11237,8 @@ func (t *VarView) NodeType() *types.Type <span class="cov0" title="0">{ return V
 func (t *VarView) New() tree.Node <span class="cov0" title="0">{ return &amp;VarView{} }</span>
 
 // SetDbgView sets the [VarView.DbgView]:
-// parent DebugView
-func (t *VarView) SetDbgView(v *DebugView) *VarView <span class="cov0" title="0">{ t.DbgView = v; return t }</span>
+// parent DebugPanel
+func (t *VarView) SetDbgView(v *DebugPanel) *VarView <span class="cov0" title="0">{ t.DbgView = v; return t }</span>
 
 // FileNodeType is the [types.Type] for [FileNode]
 var FileNodeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.FileNode", IDName: "file-node", Doc: "FileNode is Code version of FileNode for FileTree", Methods: []types.Method{{Name: "ExecCmdFile", Doc: "ExecCmdFile pops up a menu to select a command appropriate for the given node,\nand shows output in MainTab with name of command", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "EditFiles", Doc: "EditFiles calls EditFile on selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SetRunExecs", Doc: "SetRunExecs sets executable as the RunExec executable that will be run with Run / Debug buttons", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Node"}}, Instance: &amp;FileNode{}})
@@ -11717,7 +11717,7 @@ func (cv *Code) Debug() <span class="cov0" title="0">{ //types:add
         <span class="cov0" title="0">cv.Settings.Debug.Mode = cdebug.Exec
         exePath := string(cv.Settings.RunExec)
         exe := filepath.Base(exePath)
-        dv := tv.RecycleTabWidget("Debug "+exe, true, DebugViewType).(*DebugView)
+        dv := tv.RecycleTabWidget("Debug "+exe, true, DebugPanelType).(*DebugPanel)
         dv.Config(cv, fileinfo.Go, exePath)
         cv.FocusOnPanel(TabsIndex)
         dv.Update()
@@ -11739,7 +11739,7 @@ func (cv *Code) DebugTest() <span class="cov0" title="0">{ //types:add
         <span class="cov0" title="0">cv.Settings.Debug.Mode = cdebug.Test
         tstPath := string(txv.Buffer.Filename)
         dir := filepath.Base(filepath.Dir(tstPath))
-        dv := tv.RecycleTabWidget("Debug "+dir, true, DebugViewType).(*DebugView)
+        dv := tv.RecycleTabWidget("Debug "+dir, true, DebugPanelType).(*DebugPanel)
         dv.Config(cv, fileinfo.Go, tstPath)
         dv.Update()
         cv.FocusOnPanel(TabsIndex)
@@ -11758,7 +11758,7 @@ func (cv *Code) DebugAttach(pid uint64) <span class="cov0" title="0">{ //types:a
         cv.Settings.Debug.PID = pid
         exePath := string(cv.Settings.RunExec)
         exe := filepath.Base(exePath)
-        dv := tv.RecycleTabWidget("Debug "+exe, true, DebugViewType).(*DebugView)
+        dv := tv.RecycleTabWidget("Debug "+exe, true, DebugPanelType).(*DebugPanel)
         dv.Config(cv, fileinfo.Go, exePath)
         dv.Update()
         cv.FocusOnPanel(TabsIndex)
@@ -11766,7 +11766,7 @@ func (cv *Code) DebugAttach(pid uint64) <span class="cov0" title="0">{ //types:a
 }
 
 // CurDebug returns the current debug view
-func (cv *Code) CurDebug() *DebugView <span class="cov0" title="0">{
+func (cv *Code) CurDebug() *DebugPanel <span class="cov0" title="0">{
         return cv.CurDbg
 }</span>
 
