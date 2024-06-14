@@ -81,7 +81,7 @@
 				
 				<option value="file12">cogentcore.org/cogent/code/cmd/pie/pie.go (0.0%)</option>
 				
-				<option value="file13">cogentcore.org/cogent/code/codeview.go (0.3%)</option>
+				<option value="file13">cogentcore.org/cogent/code/code.go (0.3%)</option>
 				
 				<option value="file14">cogentcore.org/cogent/code/commandbufs.go (0.0%)</option>
 				
@@ -727,7 +727,7 @@ import (
         "cogentcore.org/core/tree"
 )
 
-func (cv *CodeView) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types:add
+func (cv *Code) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types:add
         core.AddInit(p, "app-chooser", func(w *core.Chooser) </span><span class="cov0" title="0">{
                 cv.AddChooserFiles(w)
                 cv.AddChooserSymbols(w)
@@ -901,7 +901,7 @@ func (cv *CodeView) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //t
         })
 }
 
-func (cv *CodeView) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
+func (cv *Code) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
         core.NewButton(m).SetText("File").SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
                 core.NewFuncButton(m, cv.NewProject).SetIcon(icons.NewWindow).SetKey(keymap.New)
                 core.NewFuncButton(m, cv.NewFile).SetText("New File").SetIcon(icons.NewWindow)
@@ -1003,7 +1003,7 @@ func (cv *CodeView) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
 }
 
 // AddChooserFiles adds the files to the app chooser.
-func (cv *CodeView) AddChooserFiles(ac *core.Chooser) <span class="cov0" title="0">{
+func (cv *Code) AddChooserFiles(ac *core.Chooser) <span class="cov0" title="0">{
         ac.AddItemsFunc(func() </span><span class="cov0" title="0">{
                 if cv.Files == nil </span><span class="cov0" title="0">{
                         return
@@ -1053,7 +1053,7 @@ func (cv *CodeView) AddChooserFiles(ac *core.Chooser) <span class="cov0" title="
 }
 
 // AddChooserSymbols adds the symbols to the app chooser.
-func (cv *CodeView) AddChooserSymbols(ac *core.Chooser) <span class="cov0" title="0">{
+func (cv *Code) AddChooserSymbols(ac *core.Chooser) <span class="cov0" title="0">{
         ac.AddItemsFunc(func() </span><span class="cov0" title="0">{
                 tv := cv.ActiveTextEditor()
                 if tv == nil || tv.Buffer == nil || !tv.Buffer.Hi.UsingParse() </span><span class="cov0" title="0">{
@@ -3492,6 +3492,7 @@ func main() {<span class="cov0" title="0">
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
+// Package code provides the main Cogent Code GUI.
 package code
 
 //go:generate core generate
@@ -3530,10 +3531,10 @@ func init() <span class="cov8" title="1">{
         icons.AddFS(errors.Log1(fs.Sub(Icons, "icons")))
 }</span>
 
-// CodeView is the core editor and tab viewer framework for the Code system.  The
+// Code is the core editor and tab viewer widget for the Code system. The
 // default view has a tree browser of files on the left, editor panels in the
 // middle, and a tabbed viewer on the right.
-type CodeView struct {
+type Code struct {
         core.Frame
 
         // root directory for the project -- all projects must be organized within a top-level root directory, with all the files therein constituting the scope of the project -- by default it is the path for ProjectFilename
@@ -3593,7 +3594,7 @@ type CodeView struct {
         // first key in sequence if needs2 key pressed
         KeySeq1 key.Chord `set:"-"`
 
-        // mutex for protecting overall updates to CodeView
+        // mutex for protecting overall updates to Code
         UpdateMu sync.Mutex `set:"-"`
 }
 
@@ -3603,7 +3604,7 @@ func init() {<span class="cov8" title="1">
         // paint.TextLinkHandler = TextLinkHandler
 }</span>
 
-func (cv *CodeView) Init() <span class="cov0" title="0">{
+func (cv *Code) Init() <span class="cov0" title="0">{
         cv.Frame.Init()
         cv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
@@ -3611,7 +3612,7 @@ func (cv *CodeView) Init() <span class="cov0" title="0">{
         }</span>)
 
         <span class="cov0" title="0">cv.AddCloseDialog()
-        cv.OnFirst(events.KeyChord, cv.codeViewKeys)
+        cv.OnFirst(events.KeyChord, cv.codeKeys)
         cv.On(events.OSOpenFiles, func(e events.Event) </span><span class="cov0" title="0">{
                 ofe := e.(*events.OSFiles)
                 for _, fn := range ofe.Files </span><span class="cov0" title="0">{
@@ -3681,7 +3682,7 @@ func (cv *CodeView) Init() <span class="cov0" title="0">{
         // })
 }
 
-func (cv *CodeView) makeTextEditor(p *core.Plan, i int) <span class="cov0" title="0">{
+func (cv *Code) makeTextEditor(p *core.Plan, i int) <span class="cov0" title="0">{
         txnm := fmt.Sprintf("%d", i)
         core.AddAt(p, "textframe-"+txnm, func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -3718,10 +3719,10 @@ func (cv *CodeView) makeTextEditor(p *core.Plan, i int) <span class="cov0" title
 }
 
 // ParentCode returns the Code parent of given node
-func ParentCode(tn tree.Node) (*CodeView, bool) <span class="cov0" title="0">{
-        var res *CodeView
+func ParentCode(tn tree.Node) (*Code, bool) <span class="cov0" title="0">{
+        var res *Code
         tn.AsTree().WalkUp(func(n tree.Node) bool </span><span class="cov0" title="0">{
-                if c, ok := n.(*CodeView); ok </span><span class="cov0" title="0">{
+                if c, ok := n.(*Code); ok </span><span class="cov0" title="0">{
                         res = c
                         return false
                 }</span>
@@ -3745,27 +3746,27 @@ const (
 )
 
 // Splits returns the main Splits
-func (cv *CodeView) Splits() *core.Splits <span class="cov0" title="0">{
+func (cv *Code) Splits() *core.Splits <span class="cov0" title="0">{
         return cv.ChildByName("splits", 2).(*core.Splits)
 }</span>
 
 // TextEditorButtonByIndex returns the top texteditor menu button by index (0 or 1)
-func (cv *CodeView) TextEditorButtonByIndex(idx int) *core.Button <span class="cov0" title="0">{
+func (cv *Code) TextEditorButtonByIndex(idx int) *core.Button <span class="cov0" title="0">{
         return cv.Splits().Child(TextEditor1Index + idx).AsTree().Child(0).(*core.Button)
 }</span>
 
 // TextEditorByIndex returns the TextEditor by index (0 or 1), nil if not found
-func (cv *CodeView) TextEditorByIndex(idx int) *TextEditor <span class="cov0" title="0">{
+func (cv *Code) TextEditorByIndex(idx int) *TextEditor <span class="cov0" title="0">{
         return cv.Splits().Child(TextEditor1Index + idx).AsTree().Child(1).(*TextEditor)
 }</span>
 
 // Tabs returns the main TabView
-func (cv *CodeView) Tabs() *core.Tabs <span class="cov0" title="0">{
+func (cv *Code) Tabs() *core.Tabs <span class="cov0" title="0">{
         return cv.Splits().Child(TabsIndex).(*core.Tabs)
 }</span>
 
 // StatusBar returns the statusbar widget
-func (cv *CodeView) StatusBar() *core.Frame <span class="cov0" title="0">{
+func (cv *Code) StatusBar() *core.Frame <span class="cov0" title="0">{
         if cv.This == nil || !cv.HasChildren() </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -3773,13 +3774,13 @@ func (cv *CodeView) StatusBar() *core.Frame <span class="cov0" title="0">{
 }
 
 // StatusText returns the status bar text widget
-func (cv *CodeView) StatusText() *core.Text <span class="cov0" title="0">{
+func (cv *Code) StatusText() *core.Text <span class="cov0" title="0">{
         return cv.StatusBar().Child(0).(*core.Text)
 }</span>
 
 // SelectedFileNode returns currently selected file tree node as a *filetree.Node
 // could be nil.
-func (cv *CodeView) SelectedFileNode() *filetree.Node <span class="cov0" title="0">{
+func (cv *Code) SelectedFileNode() *filetree.Node <span class="cov0" title="0">{
         n := len(cv.Files.SelectedNodes)
         if n == 0 </span><span class="cov0" title="0">{
                 return nil
@@ -3789,12 +3790,12 @@ func (cv *CodeView) SelectedFileNode() *filetree.Node <span class="cov0" title="
 
 // VersionControl returns the version control system in effect, using the file tree detected
 // version or whatever is set in project settings
-func (cv *CodeView) VersionControl() filetree.VersionControlName <span class="cov0" title="0">{
+func (cv *Code) VersionControl() filetree.VersionControlName <span class="cov0" title="0">{
         vc := cv.Settings.VersionControl
         return vc
 }</span>
 
-func (cv *CodeView) FocusOnTabs() bool <span class="cov0" title="0">{
+func (cv *Code) FocusOnTabs() bool <span class="cov0" title="0">{
         return cv.FocusOnPanel(TabsIndex)
 }</span>
 
@@ -3802,19 +3803,19 @@ func (cv *CodeView) FocusOnTabs() bool <span class="cov0" title="0">{
 //  Main project API
 
 // UpdateFiles updates the list of files saved in project
-func (cv *CodeView) UpdateFiles() <span class="cov0" title="0">{ //types:add
+func (cv *Code) UpdateFiles() <span class="cov0" title="0">{ //types:add
         if cv.Files != nil &amp;&amp; cv.ProjectRoot != "" </span><span class="cov0" title="0">{
                 cv.Files.OpenPath(string(cv.ProjectRoot))
                 cv.Files.Open()
         }</span>
 }
 
-func (cv *CodeView) IsEmpty() bool <span class="cov0" title="0">{
+func (cv *Code) IsEmpty() bool <span class="cov0" title="0">{
         return cv.ProjectRoot == ""
 }</span>
 
 // OpenRecent opens a recently used file
-func (cv *CodeView) OpenRecent(filename core.Filename) <span class="cov0" title="0">{ //types:add
+func (cv *Code) OpenRecent(filename core.Filename) <span class="cov0" title="0">{ //types:add
         ext := strings.ToLower(filepath.Ext(string(filename)))
         if ext == ".code" </span><span class="cov0" title="0">{
                 cv.OpenProject(filename)
@@ -3824,7 +3825,7 @@ func (cv *CodeView) OpenRecent(filename core.Filename) <span class="cov0" title=
 }
 
 // EditRecentPaths opens a dialog editor for editing the recent project paths list
-func (cv *CodeView) EditRecentPaths() <span class="cov0" title="0">{
+func (cv *Code) EditRecentPaths() <span class="cov0" title="0">{
         d := core.NewBody().AddTitle("Recent project paths").
                 AddText("You can delete paths you no longer use")
         core.NewList(d).SetSlice(&amp;RecentPaths)
@@ -3833,7 +3834,7 @@ func (cv *CodeView) EditRecentPaths() <span class="cov0" title="0">{
 
 // OpenFile opens file in an open project if it has the same path as the file
 // or in a new window.
-func (cv *CodeView) OpenFile(fnm string) <span class="cov0" title="0">{ //types:add
+func (cv *Code) OpenFile(fnm string) <span class="cov0" title="0">{ //types:add
         abfn, _ := filepath.Abs(fnm)
         if strings.HasPrefix(abfn, string(cv.ProjectRoot)) </span><span class="cov0" title="0">{
                 cv.ViewFile(core.Filename(abfn))
@@ -3852,15 +3853,15 @@ func (cv *CodeView) OpenFile(fnm string) <span class="cov0" title="0">{ //types:
 }
 
 // SetWindowNameTitle sets the window name and title based on current project name
-func (cv *CodeView) SetWindowNameTitle() <span class="cov0" title="0">{
+func (cv *Code) SetWindowNameTitle() <span class="cov0" title="0">{
         title := "Cogent Code • " + cv.Name
         cv.Scene.Body.SetTitle(title)
 }</span>
 
 // OpenPath creates a new project by opening given path, which can either be a
 // specific file or a folder containing multiple files of interest -- opens in
-// current CodeView object if it is empty, or otherwise opens a new window.
-func (cv *CodeView) OpenPath(path core.Filename) *CodeView <span class="cov0" title="0">{ //types:add
+// current Code object if it is empty, or otherwise opens a new window.
+func (cv *Code) OpenPath(path core.Filename) *Code <span class="cov0" title="0">{ //types:add
         if gproj, has := CheckForProjectAtPath(string(path)); has </span><span class="cov0" title="0">{
                 return cv.OpenProject(core.Filename(gproj))
         }</span>
@@ -3893,7 +3894,7 @@ func (cv *CodeView) OpenPath(path core.Filename) *CodeView <span class="cov0" ti
 
 // OpenProject opens .code project file and its settings from given filename, in a standard
 // toml-formatted file
-func (cv *CodeView) OpenProject(filename core.Filename) *CodeView <span class="cov0" title="0">{ //types:add
+func (cv *Code) OpenProject(filename core.Filename) *Code <span class="cov0" title="0">{ //types:add
         if !cv.IsEmpty() </span><span class="cov0" title="0">{
                 return OpenCodeProject(string(filename))
         }</span>
@@ -3923,10 +3924,10 @@ func (cv *CodeView) OpenProject(filename core.Filename) *CodeView <span class="c
 }
 
 // NewProject creates a new project at given path, making a new folder in that
-// path -- all CodeView projects are essentially defined by a path to a folder
+// path -- all Code projects are essentially defined by a path to a folder
 // containing files.  If the folder already exists, then use OpenPath.
 // Can also specify main language and version control type
-func (cv *CodeView) NewProject(path core.Filename, folder string, mainLang fileinfo.Known, VersionControl filetree.VersionControlName) *CodeView <span class="cov0" title="0">{ //types:add
+func (cv *Code) NewProject(path core.Filename, folder string, mainLang fileinfo.Known, VersionControl filetree.VersionControlName) *Code <span class="cov0" title="0">{ //types:add
         np := filepath.Join(string(path), folder)
         err := os.MkdirAll(np, 0775)
         if err != nil </span><span class="cov0" title="0">{
@@ -3942,7 +3943,7 @@ func (cv *CodeView) NewProject(path core.Filename, folder string, mainLang filei
 }
 
 // NewFile creates a new file in the project
-func (cv *CodeView) NewFile(filename string, addToVcs bool) <span class="cov0" title="0">{ //types:add
+func (cv *Code) NewFile(filename string, addToVcs bool) <span class="cov0" title="0">{ //types:add
         np := filepath.Join(string(cv.ProjectRoot), filename)
         _, err := os.Create(np)
         if err != nil </span><span class="cov0" title="0">{
@@ -3960,7 +3961,7 @@ func (cv *CodeView) NewFile(filename string, addToVcs bool) <span class="cov0" t
 
 // SaveProject saves project file containing custom project settings, in a
 // standard toml-formatted file
-func (cv *CodeView) SaveProject() <span class="cov0" title="0">{ //types:add
+func (cv *Code) SaveProject() <span class="cov0" title="0">{ //types:add
         if cv.Settings.ProjectFilename == "" </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -3971,7 +3972,7 @@ func (cv *CodeView) SaveProject() <span class="cov0" title="0">{ //types:add
 // SaveProjectIfExists saves project file containing custom project settings, in a
 // standard toml-formatted file, only if it already exists -- returns true if saved
 // saveAllFiles indicates if user should be prompted for saving all files
-func (cv *CodeView) SaveProjectIfExists(saveAllFiles bool) bool <span class="cov0" title="0">{
+func (cv *Code) SaveProjectIfExists(saveAllFiles bool) bool <span class="cov0" title="0">{
         spell.SaveIfLearn()
         if cv.Settings.ProjectFilename == "" </span><span class="cov0" title="0">{
                 return false
@@ -3990,7 +3991,7 @@ func (cv *CodeView) SaveProjectIfExists(saveAllFiles bool) bool <span class="cov
 // toml-formatted file
 // saveAllFiles indicates if user should be prompted for saving all files
 // returns true if the user was prompted, false otherwise
-func (cv *CodeView) SaveProjectAs(filename core.Filename) bool <span class="cov0" title="0">{ //types:add
+func (cv *Code) SaveProjectAs(filename core.Filename) bool <span class="cov0" title="0">{ //types:add
         spell.SaveIfLearn()
         RecentPaths.AddPath(string(filename), core.SystemSettings.SavedPathsMax)
         SavePaths()
@@ -4007,7 +4008,7 @@ func (cv *CodeView) SaveProjectAs(filename core.Filename) bool <span class="cov0
 // returns true if there were unsaved files, false otherwise.
 // cancelOpt presents an option to cancel current command, in which case function is not called.
 // if function is passed, then it is called in all cases except if the user selects cancel.
-func (cv *CodeView) SaveAllCheck(cancelOpt bool, fun func()) bool <span class="cov0" title="0">{
+func (cv *Code) SaveAllCheck(cancelOpt bool, fun func()) bool <span class="cov0" title="0">{
         nch := cv.NChangedFiles()
         if nch == 0 </span><span class="cov0" title="0">{
                 if fun != nil </span><span class="cov0" title="0">{
@@ -4087,14 +4088,14 @@ func CheckForProjectAtPath(path string) (string, bool) <span class="cov0" title=
 //   Close / Quit Req
 
 // NChangedFiles returns number of opened files with unsaved changes
-func (cv *CodeView) NChangedFiles() int <span class="cov0" title="0">{
+func (cv *Code) NChangedFiles() int <span class="cov0" title="0">{
         return cv.OpenNodes.NChanged()
 }</span>
 
 // AddCloseDialog adds the close dialog that automatically saves the project
 // and prompts the user to save open files when they try to close the scene
 // containing this code view.
-func (cv *CodeView) AddCloseDialog() <span class="cov0" title="0">{
+func (cv *Code) AddCloseDialog() <span class="cov0" title="0">{
         cv.WidgetBase.AddCloseDialog(func(d *core.Body) bool </span><span class="cov0" title="0">{
                 cv.SaveProjectIfExists(false) // don't prompt here, as we will do it now..
                 nch := cv.NChangedFiles()
@@ -4119,16 +4120,16 @@ func (cv *CodeView) AddCloseDialog() <span class="cov0" title="0">{
 //////////////////////////////////////////////////////////////////////////////////////
 //   Project window
 
-// NewCodeProjectPath creates a new CodeView window with a new CodeView project for given
+// NewCodeProjectPath creates a new Code window with a new Code project for given
 // path, returning the window and the path
-func NewCodeProjectPath(path string) *CodeView <span class="cov0" title="0">{
+func NewCodeProjectPath(path string) *Code <span class="cov0" title="0">{
         root, projnm, _, _ := ProjectPathParse(path)
         return NewCodeWindow(path, projnm, root, true)
 }</span>
 
-// OpenCodeProject creates a new CodeView window opened to given CodeView project,
+// OpenCodeProject creates a new Code window opened to given Code project,
 // returning the window and the path
-func OpenCodeProject(projfile string) *CodeView <span class="cov0" title="0">{
+func OpenCodeProject(projfile string) *Code <span class="cov0" title="0">{
         pp := &amp;ProjectSettings{}
         if err := pp.Open(core.Filename(projfile)); err != nil </span><span class="cov0" title="0">{
                 slog.Debug("Project Settings had a loading error", "error", err)
@@ -4138,16 +4139,16 @@ func OpenCodeProject(projfile string) *CodeView <span class="cov0" title="0">{
         return NewCodeWindow(projfile, projnm, root, false)</span>
 }
 
-func CodeInScene(sc *core.Scene) *CodeView <span class="cov0" title="0">{
-        gv := sc.Body.ChildByType(CodeViewType, tree.NoEmbeds)
+func CodeInScene(sc *core.Scene) *Code <span class="cov0" title="0">{
+        gv := sc.Body.ChildByType(CodeType, tree.NoEmbeds)
         if gv != nil </span><span class="cov0" title="0">{
-                return gv.(*CodeView)
+                return gv.(*Code)
         }</span>
         <span class="cov0" title="0">return nil</span>
 }
 
 // NewCodeWindow is common code for Open CodeWindow from Project or Path
-func NewCodeWindow(path, projnm, root string, doPath bool) *CodeView <span class="cov0" title="0">{
+func NewCodeWindow(path, projnm, root string, doPath bool) *Code <span class="cov0" title="0">{
         winm := "Cogent Code • " + projnm
         if win, found := core.AllRenderWindows.FindName(winm); found </span><span class="cov0" title="0">{
                 sc := win.MainScene()
@@ -4158,7 +4159,7 @@ func NewCodeWindow(path, projnm, root string, doPath bool) *CodeView <span class
                 }</span>
         }
         <span class="cov0" title="0">b := core.NewBody(winm).SetTitle(winm)
-        cv := NewCodeView(b)
+        cv := NewCode(b)
         b.AddAppBar(cv.MakeToolbar)
         b.RunWindow()
 
@@ -4194,7 +4195,7 @@ import (
 // RecycleCmdBuf creates the buffer for command output, or returns
 // existing. If clear is true, then any existing buffer is cleared.
 // Returns true if new buffer created.
-func (cv *CodeView) RecycleCmdBuf(cmdNm string, clear bool) (*texteditor.Buffer, bool) <span class="cov0" title="0">{
+func (cv *Code) RecycleCmdBuf(cmdNm string, clear bool) (*texteditor.Buffer, bool) <span class="cov0" title="0">{
         if cv.CmdBufs == nil </span><span class="cov0" title="0">{
                 cv.CmdBufs = make(map[string]*texteditor.Buffer, 20)
         }</span>
@@ -4218,7 +4219,7 @@ func (cv *CodeView) RecycleCmdBuf(cmdNm string, clear bool) (*texteditor.Buffer,
 // buffer object to save output from the command. returns true if a new buffer
 // was created, false if one already existed. if sel, select tab.  if clearBuf, then any
 // existing buffer is cleared.  Also returns index of tab.
-func (cv *CodeView) RecycleCmdTab(cmdNm string, sel bool, clearBuf bool) (*texteditor.Buffer, *texteditor.Editor, bool) <span class="cov0" title="0">{
+func (cv *Code) RecycleCmdTab(cmdNm string, sel bool, clearBuf bool) (*texteditor.Buffer, *texteditor.Editor, bool) <span class="cov0" title="0">{
         buf, nw := cv.RecycleCmdBuf(cmdNm, clearBuf)
         ctv := cv.RecycleTabTextEditor(cmdNm, sel, buf)
         if ctv == nil </span><span class="cov0" title="0">{
@@ -4233,14 +4234,14 @@ func (cv *CodeView) RecycleCmdTab(cmdNm string, sel bool, clearBuf bool) (*texte
 }
 
 // TabDeleted is called when a main tab is deleted -- we cancel any running commmands
-func (cv *CodeView) TabDeleted(tabnm string) <span class="cov0" title="0">{
+func (cv *Code) TabDeleted(tabnm string) <span class="cov0" title="0">{
         cv.RunningCmds.KillByName(tabnm)
 }</span>
 
 // ExecCmdName executes command of given name -- this is the final common
 // pathway for all command invokation except on a node.  if sel, select tab.
 // if clearBuf, clear the buffer prior to command
-func (cv *CodeView) ExecCmdName(cmdNm CmdName, sel bool, clearBuf bool) <span class="cov0" title="0">{
+func (cv *Code) ExecCmdName(cmdNm CmdName, sel bool, clearBuf bool) <span class="cov0" title="0">{
         cmd, _, ok := AvailableCommands.CmdByName(cmdNm, true)
         if !ok </span><span class="cov0" title="0">{
                 return
@@ -4251,7 +4252,7 @@ func (cv *CodeView) ExecCmdName(cmdNm CmdName, sel bool, clearBuf bool) <span cl
 }
 
 // ExecCmdNameFileNode executes command of given name on given node
-func (cv *CodeView) ExecCmdNameFileNode(fn *filetree.Node, cmdNm CmdName, sel bool, clearBuf bool) <span class="cov0" title="0">{
+func (cv *Code) ExecCmdNameFileNode(fn *filetree.Node, cmdNm CmdName, sel bool, clearBuf bool) <span class="cov0" title="0">{
         cmd, _, ok := AvailableCommands.CmdByName(cmdNm, true)
         if !ok || fn == nil || fn.This == nil </span><span class="cov0" title="0">{
                 return
@@ -4262,7 +4263,7 @@ func (cv *CodeView) ExecCmdNameFileNode(fn *filetree.Node, cmdNm CmdName, sel bo
 }
 
 // ExecCmdNameFilename executes command of given name on given file name
-func (cv *CodeView) ExecCmdNameFilename(fn string, cmdNm CmdName, sel bool, clearBuf bool) <span class="cov0" title="0">{
+func (cv *Code) ExecCmdNameFilename(fn string, cmdNm CmdName, sel bool, clearBuf bool) <span class="cov0" title="0">{
         cmd, _, ok := AvailableCommands.CmdByName(cmdNm, true)
         if !ok </span><span class="cov0" title="0">{
                 return
@@ -4273,7 +4274,7 @@ func (cv *CodeView) ExecCmdNameFilename(fn string, cmdNm CmdName, sel bool, clea
 }
 
 // ExecCmds gets list of available commands for current active file
-func ExecCmds(cv *CodeView) [][]string <span class="cov0" title="0">{
+func ExecCmds(cv *Code) [][]string <span class="cov0" title="0">{
         tv := cv.ActiveTextEditor()
         if tv == nil </span><span class="cov0" title="0">{
                 return nil
@@ -4290,7 +4291,7 @@ func ExecCmds(cv *CodeView) [][]string <span class="cov0" title="0">{
 }
 
 // ExecCmdNameActive calls given command on current active texteditor
-func (cv *CodeView) ExecCmdNameActive(cmdNm string) <span class="cov0" title="0">{ //types:add
+func (cv *Code) ExecCmdNameActive(cmdNm string) <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv == nil </span><span class="cov0" title="0">{
                 return
@@ -4302,14 +4303,14 @@ func (cv *CodeView) ExecCmdNameActive(cmdNm string) <span class="cov0" title="0"
 
 // CommandFromMenu pops up a menu of commands for given language, with given last command
 // selected by default, and runs selected command.
-func (cv *CodeView) CommandFromMenu(fn *filetree.Node) <span class="cov0" title="0">{
+func (cv *Code) CommandFromMenu(fn *filetree.Node) <span class="cov0" title="0">{
         tv := cv.ActiveTextEditor()
         core.NewMenu(CommandMenu(fn), tv, tv.ContextMenuPos(nil)).Run()
 }</span>
 
 // ExecCmd pops up a menu to select a command appropriate for the current
 // active text view, and shows output in Tab with name of command
-func (cv *CodeView) ExecCmd() <span class="cov0" title="0">{ //types:add
+func (cv *Code) ExecCmd() <span class="cov0" title="0">{ //types:add
         fn := cv.ActiveFileNode()
         if fn == nil </span><span class="cov0" title="0">{
                 fmt.Printf("no Active File for ExecCmd\n")
@@ -4320,12 +4321,12 @@ func (cv *CodeView) ExecCmd() <span class="cov0" title="0">{ //types:add
 
 // ExecCmdFileNode pops up a menu to select a command appropriate for the given node,
 // and shows output in Tab with name of command
-func (cv *CodeView) ExecCmdFileNode(fn *filetree.Node) <span class="cov0" title="0">{
+func (cv *Code) ExecCmdFileNode(fn *filetree.Node) <span class="cov0" title="0">{
         cv.CommandFromMenu(fn)
 }</span>
 
-// SetArgVarVals sets the ArgVar values for commands, from CodeView values
-func (cv *CodeView) SetArgVarVals() <span class="cov0" title="0">{
+// SetArgVarVals sets the ArgVar values for commands, from Code values
+func (cv *Code) SetArgVarVals() <span class="cov0" title="0">{
         tv := cv.ActiveTextEditor()
         tve := texteditor.AsEditor(tv)
         if tv == nil || tv.Buffer == nil </span><span class="cov0" title="0">{
@@ -4336,21 +4337,21 @@ func (cv *CodeView) SetArgVarVals() <span class="cov0" title="0">{
 }
 
 // ExecCmds executes a sequence of commands, sel = select tab, clearBuf = clear buffer
-func (cv *CodeView) ExecCmds(cmdNms CmdNames, sel bool, clearBuf bool) <span class="cov0" title="0">{
+func (cv *Code) ExecCmds(cmdNms CmdNames, sel bool, clearBuf bool) <span class="cov0" title="0">{
         for _, cmdNm := range cmdNms </span><span class="cov0" title="0">{
                 cv.ExecCmdName(cmdNm, sel, clearBuf)
         }</span>
 }
 
 // ExecCmdsFileNode executes a sequence of commands on file node, sel = select tab, clearBuf = clear buffer
-func (cv *CodeView) ExecCmdsFileNode(fn *filetree.Node, cmdNms CmdNames, sel bool, clearBuf bool) <span class="cov0" title="0">{
+func (cv *Code) ExecCmdsFileNode(fn *filetree.Node, cmdNms CmdNames, sel bool, clearBuf bool) <span class="cov0" title="0">{
         for _, cmdNm := range cmdNms </span><span class="cov0" title="0">{
                 cv.ExecCmdNameFileNode(fn, cmdNm, sel, clearBuf)
         }</span>
 }
 
 // RunBuild runs the BuildCmds set for this project
-func (cv *CodeView) RunBuild() <span class="cov0" title="0">{ //types:add
+func (cv *Code) RunBuild() <span class="cov0" title="0">{ //types:add
         if len(cv.Settings.BuildCmds) == 0 </span><span class="cov0" title="0">{
                 core.MessageDialog(cv, "You need to set the BuildCmds in the Project Settings", "No BuildCmds Set")
                 return
@@ -4361,7 +4362,7 @@ func (cv *CodeView) RunBuild() <span class="cov0" title="0">{ //types:add
 }
 
 // Run runs the RunCmds set for this project
-func (cv *CodeView) Run() <span class="cov0" title="0">{ //types:add
+func (cv *Code) Run() <span class="cov0" title="0">{ //types:add
         if len(cv.Settings.RunCmds) == 0 </span><span class="cov0" title="0">{
                 core.MessageDialog(cv, "You need to set the RunCmds in the Project Settings", "No RunCmds Set")
                 return
@@ -4375,7 +4376,7 @@ func (cv *CodeView) Run() <span class="cov0" title="0">{ //types:add
 
 // Commit commits the current changes using relevant VCS tool.
 // Checks for VCS setting and for unsaved files.
-func (cv *CodeView) Commit() <span class="cov0" title="0">{ //types:add
+func (cv *Code) Commit() <span class="cov0" title="0">{ //types:add
         vc := cv.VersionControl()
         if vc == "" </span><span class="cov0" title="0">{
                 core.MessageDialog(cv, "No version control system detected in file system, or defined in project prefs -- define in project prefs if viewing a sub-directory within a larger repository", "No Version Control System Found")
@@ -4387,7 +4388,7 @@ func (cv *CodeView) Commit() <span class="cov0" title="0">{ //types:add
 }
 
 // CommitNoChecks does the commit without any further checks for VCS, and unsaved files
-func (cv *CodeView) CommitNoChecks() <span class="cov0" title="0">{
+func (cv *Code) CommitNoChecks() <span class="cov0" title="0">{
         vc := cv.VersionControl()
         cmds := AvailableCommands.FilterCmdNames(cv.ActiveLang, vc)
         cmdnm := ""
@@ -4794,7 +4795,7 @@ func RepoCurBranches(repo vcs.Repo) (string, []string, error) <span class="cov0"
 
 // PromptUser prompts for values that need prompting for, and then runs
 // RunAfterPrompts if not otherwise cancelled by user
-func (cm *Command) PromptUser(cv *CodeView, buf *texteditor.Buffer, pvals map[string]struct{}) <span class="cov0" title="0">{
+func (cm *Command) PromptUser(cv *Code, buf *texteditor.Buffer, pvals map[string]struct{}) <span class="cov0" title="0">{
         sz := len(pvals)
         cnt := 0
         tv := cv.ActiveTextEditor()
@@ -4862,7 +4863,7 @@ func (cm *Command) PromptUser(cv *CodeView, buf *texteditor.Buffer, pvals map[st
 // which can be displayed -- if !wait, then Buf is updated online as output
 // occurs.  Status is updated with status of command exec.  User is prompted
 // for any values that might be needed for command.
-func (cm *Command) Run(cv *CodeView, buf *texteditor.Buffer) <span class="cov0" title="0">{
+func (cm *Command) Run(cv *Code, buf *texteditor.Buffer) <span class="cov0" title="0">{
         // if cm.Hilight != fileinfo.Unknown {
         //         buf.Info.Known = cm.Hilight
         //         buf.Info.Mime = fileinfo.MimeString(fileinfo.Bash)
@@ -4891,7 +4892,7 @@ func (cm *Command) Run(cv *CodeView, buf *texteditor.Buffer) <span class="cov0" 
 }
 
 // RunAfterPrompts runs after any prompts have been set, if needed
-func (cm *Command) RunAfterPrompts(cv *CodeView, buf *texteditor.Buffer) <span class="cov0" title="0">{
+func (cm *Command) RunAfterPrompts(cv *Code, buf *texteditor.Buffer) <span class="cov0" title="0">{
         // ge.RunningCmds.KillByName(cm.Label()) // make sure nothing still running for us..
         CmdNoUserPrompt = false
         cdir := "{ProjectPath}"
@@ -4931,7 +4932,7 @@ func (cm *Command) RunAfterPrompts(cv *CodeView, buf *texteditor.Buffer) <span c
 // RunBufWait runs a command with output to the buffer, using CombinedOutput
 // so it waits for completion -- returns overall command success, and logs one
 // line of the command output to code statusbar
-func (cm *Command) RunBufWait(cv *CodeView, buf *texteditor.Buffer, cma *CmdAndArgs) bool <span class="cov0" title="0">{
+func (cm *Command) RunBufWait(cv *Code, buf *texteditor.Buffer, cma *CmdAndArgs) bool <span class="cov0" title="0">{
         cmd, cmdstr := cma.PrepCmd(&amp;cv.ArgVals)
         cv.RunningCmds.AddCmd(cm.Label(), cmdstr, cma, cmd)
         out, err := cmd.CombinedOutput()
@@ -4941,7 +4942,7 @@ func (cm *Command) RunBufWait(cv *CodeView, buf *texteditor.Buffer, cma *CmdAndA
 
 // RunBuf runs a command with output to the buffer, incrementally updating the
 // buffer with new results line-by-line as they come in
-func (cm *Command) RunBuf(cv *CodeView, buf *texteditor.Buffer, cma *CmdAndArgs) bool <span class="cov0" title="0">{
+func (cm *Command) RunBuf(cv *Code, buf *texteditor.Buffer, cma *CmdAndArgs) bool <span class="cov0" title="0">{
         cmd, cmdstr := cma.PrepCmd(&amp;cv.ArgVals)
         cv.RunningCmds.AddCmd(cm.Label(), cmdstr, cma, cmd)
         stdout, err := cmd.StdoutPipe()
@@ -4961,7 +4962,7 @@ func (cm *Command) RunBuf(cv *CodeView, buf *texteditor.Buffer, cma *CmdAndArgs)
 // RunNoBuf runs a command without any output to the buffer -- can call using
 // go as a goroutine for no-wait case -- returns overall command success, and
 // logs one line of the command output to code statusbar
-func (cm *Command) RunNoBuf(cv *CodeView, cma *CmdAndArgs) bool <span class="cov0" title="0">{
+func (cm *Command) RunNoBuf(cv *Code, cma *CmdAndArgs) bool <span class="cov0" title="0">{
         cmd, cmdstr := cma.PrepCmd(&amp;cv.ArgVals)
         cv.RunningCmds.AddCmd(cm.Label(), cmdstr, cma, cmd)
         out, err := cmd.CombinedOutput()
@@ -4969,7 +4970,7 @@ func (cm *Command) RunNoBuf(cv *CodeView, cma *CmdAndArgs) bool <span class="cov
 }</span>
 
 // AppendCmdOut appends command output to buffer, applying markup for links
-func (cm *Command) AppendCmdOut(cv *CodeView, buf *texteditor.Buffer, out []byte) <span class="cov0" title="0">{
+func (cm *Command) AppendCmdOut(cv *Code, buf *texteditor.Buffer, out []byte) <span class="cov0" title="0">{
         if buf == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -4996,7 +4997,7 @@ var CmdOutStatusLen = 80
 // RunStatus reports the status of the command run (given in cmdstr) to
 // ge.StatusBar -- returns true if there are no errors, and false if there
 // were errors
-func (cm *Command) RunStatus(cv *CodeView, buf *texteditor.Buffer, cmdstr string, err error, out []byte) bool <span class="cov0" title="0">{
+func (cm *Command) RunStatus(cv *Code, buf *texteditor.Buffer, cmdstr string, err error, out []byte) bool <span class="cov0" title="0">{
         cv.RunningCmds.DeleteByName(cm.Label())
         var rval bool
         outstr := ""
@@ -5526,11 +5527,11 @@ type DebugView struct {
         OutputBuffer *texteditor.Buffer `set:"-" json:"-" xml:"-"`
 
         // parent code project
-        Code *CodeView `set:"-" json:"-" xml:"-"`
+        Code *Code `set:"-" json:"-" xml:"-"`
 }
 
 // Config sets parameters that must be set for a new view
-func (dv *DebugView) Config(cv *CodeView, sup fileinfo.Known, exePath string) <span class="cov0" title="0">{
+func (dv *DebugView) Config(cv *Code, sup fileinfo.Known, exePath string) <span class="cov0" title="0">{
         dv.Code = cv
         dv.Sup = sup
         dv.ExePath = exePath
@@ -6513,20 +6514,20 @@ import (
 )
 
 // CursorToHistPrev moves back to the previous history item.
-func (cv *CodeView) CursorToHistPrev() bool <span class="cov0" title="0">{ //types:add
+func (cv *Code) CursorToHistPrev() bool <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         return tv.CursorToHistPrev()
 }</span>
 
 // CursorToHistNext moves forward to the next history item.
-func (cv *CodeView) CursorToHistNext() bool <span class="cov0" title="0">{ //types:add
+func (cv *Code) CursorToHistNext() bool <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         return tv.CursorToHistNext()
 }</span>
 
 // LookupFun is the completion system Lookup function that makes a custom
 // texteditor dialog that has option to edit resulting file.
-func (cv *CodeView) LookupFun(data any, text string, posLine, posChar int) (ld complete.Lookup) <span class="cov0" title="0">{
+func (cv *Code) LookupFun(data any, text string, posLine, posChar int) (ld complete.Lookup) <span class="cov0" title="0">{
         sfs := data.(*parse.FileStates)
         if sfs == nil </span><span class="cov0" title="0">{
                 log.Printf("LookupFun: data is nil not FileStates or is nil - can't lookup\n")
@@ -6601,7 +6602,7 @@ func (cv *CodeView) LookupFun(data any, text string, posLine, posChar int) (ld c
 }
 
 // ReplaceInActive does query-replace in active file only
-func (cv *CodeView) ReplaceInActive() <span class="cov0" title="0">{ //types:add
+func (cv *Code) ReplaceInActive() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         tv.QReplacePrompt()
 }</span>
@@ -6610,7 +6611,7 @@ func (cv *CodeView) ReplaceInActive() <span class="cov0" title="0">{ //types:add
 //    Rects, Registers
 
 // CutRect cuts rectangle in active text view
-func (cv *CodeView) CutRect() <span class="cov0" title="0">{ //types:add
+func (cv *Code) CutRect() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -6619,7 +6620,7 @@ func (cv *CodeView) CutRect() <span class="cov0" title="0">{ //types:add
 }
 
 // CopyRect copies rectangle in active text view
-func (cv *CodeView) CopyRect() <span class="cov0" title="0">{ //types:add
+func (cv *Code) CopyRect() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -6628,7 +6629,7 @@ func (cv *CodeView) CopyRect() <span class="cov0" title="0">{ //types:add
 }
 
 // PasteRect cuts rectangle in active text view
-func (cv *CodeView) PasteRect() <span class="cov0" title="0">{ //types:add
+func (cv *Code) PasteRect() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -6638,7 +6639,7 @@ func (cv *CodeView) PasteRect() <span class="cov0" title="0">{ //types:add
 
 // RegisterCopy saves current selection in active text view
 // to register of given name returns true if saved.
-func (cv *CodeView) RegisterCopy(regNm RegisterName) <span class="cov0" title="0">{ //types:add
+func (cv *Code) RegisterCopy(regNm RegisterName) <span class="cov0" title="0">{ //types:add
         ic := strings.Index(string(regNm), ":")
         if ic &gt; 0 &amp;&amp; ic &lt; 4 </span><span class="cov0" title="0">{
                 regNm = regNm[:ic]
@@ -6662,7 +6663,7 @@ func (cv *CodeView) RegisterCopy(regNm RegisterName) <span class="cov0" title="0
 
 // RegisterPaste prompts user for available registers,
 // and pastes selected one into active text view
-func (cv *CodeView) RegisterPaste(ctx core.Widget) <span class="cov0" title="0">{ //types:add
+func (cv *Code) RegisterPaste(ctx core.Widget) <span class="cov0" title="0">{ //types:add
         RegistersMenu(ctx, string(cv.Settings.Register), func(regNm string) </span><span class="cov0" title="0">{
                 str, ok := AvailableRegisters[regNm]
                 if !ok </span><span class="cov0" title="0">{
@@ -6680,7 +6681,7 @@ func (cv *CodeView) RegisterPaste(ctx core.Widget) <span class="cov0" title="0">
 // CommentOut comments-out selected lines in active text view
 // and uncomments if already commented
 // If multiple lines are selected and any line is uncommented all will be commented
-func (cv *CodeView) CommentOut() bool <span class="cov0" title="0">{ //types:add
+func (cv *Code) CommentOut() bool <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return false
@@ -6700,7 +6701,7 @@ func (cv *CodeView) CommentOut() bool <span class="cov0" title="0">{ //types:add
 }
 
 // Indent indents selected lines in active view
-func (cv *CodeView) Indent() bool <span class="cov0" title="0">{ //types:add
+func (cv *Code) Indent() bool <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return false
@@ -6715,7 +6716,7 @@ func (cv *CodeView) Indent() bool <span class="cov0" title="0">{ //types:add
 }
 
 // ReCase replaces currently selected text in current active view with given case
-func (cv *CodeView) ReCase(c strcase.Cases) string <span class="cov0" title="0">{ //types:add
+func (cv *Code) ReCase(c strcase.Cases) string <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return ""
@@ -6726,7 +6727,7 @@ func (cv *CodeView) ReCase(c strcase.Cases) string <span class="cov0" title="0">
 // JoinParaLines merges sequences of lines with hard returns forming paragraphs,
 // separated by blank lines, into a single line per paragraph,
 // for given selected region (full text if no selection)
-func (cv *CodeView) JoinParaLines() <span class="cov0" title="0">{ //types:add
+func (cv *Code) JoinParaLines() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -6740,7 +6741,7 @@ func (cv *CodeView) JoinParaLines() <span class="cov0" title="0">{ //types:add
 
 // TabsToSpaces converts tabs to spaces
 // for given selected region (full text if no selection)
-func (cv *CodeView) TabsToSpaces() <span class="cov0" title="0">{ //types:add
+func (cv *Code) TabsToSpaces() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -6754,7 +6755,7 @@ func (cv *CodeView) TabsToSpaces() <span class="cov0" title="0">{ //types:add
 
 // SpacesToTabs converts spaces to tabs
 // for given selected region (full text if no selection)
-func (cv *CodeView) SpacesToTabs() <span class="cov0" title="0">{ //types:add
+func (cv *Code) SpacesToTabs() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -6769,7 +6770,7 @@ func (cv *CodeView) SpacesToTabs() <span class="cov0" title="0">{ //types:add
 // DiffFiles shows the differences between two given files
 // in side-by-side DiffEditor and in the console as a context diff.
 // It opens the files as file nodes and uses existing contents if open already.
-func (cv *CodeView) DiffFiles(fnmA, fnmB core.Filename) <span class="cov0" title="0">{ //types:add
+func (cv *Code) DiffFiles(fnmA, fnmB core.Filename) <span class="cov0" title="0">{ //types:add
         fna := cv.FileNodeForFile(string(fnmA), true)
         if fna == nil </span><span class="cov0" title="0">{
                 return
@@ -6786,7 +6787,7 @@ func (cv *CodeView) DiffFiles(fnmA, fnmB core.Filename) <span class="cov0" title
 // DiffFileNode shows the differences between given file node as the A file,
 // and another given file as the B file,
 // in side-by-side DiffEditor and in the console as a context diff.
-func (cv *CodeView) DiffFileNode(fna *filetree.Node, fnmB core.Filename) <span class="cov0" title="0">{ //types:add
+func (cv *Code) DiffFileNode(fna *filetree.Node, fnmB core.Filename) <span class="cov0" title="0">{ //types:add
         fnb := cv.FileNodeForFile(string(fnmB), true)
         if fnb == nil </span><span class="cov0" title="0">{
                 return
@@ -6811,7 +6812,7 @@ func (cv *CodeView) DiffFileNode(fna *filetree.Node, fnmB core.Filename) <span c
 
 // CountWords counts number of words (and lines) in active file
 // returns a string report thereof.
-func (cv *CodeView) CountWords() string <span class="cov0" title="0">{ //types:add
+func (cv *Code) CountWords() string <span class="cov0" title="0">{ //types:add
         av := cv.ActiveTextEditor()
         if av.Buffer == nil || av.Buffer.NLines &lt;= 0 </span><span class="cov0" title="0">{
                 return "empty"
@@ -6826,7 +6827,7 @@ func (cv *CodeView) CountWords() string <span class="cov0" title="0">{ //types:a
 
 // CountWordsRegion counts number of words (and lines) in selected region in file
 // if no selection, returns numbers for entire file.
-func (cv *CodeView) CountWordsRegion() string <span class="cov0" title="0">{ //types:add
+func (cv *Code) CountWordsRegion() string <span class="cov0" title="0">{ //types:add
         av := cv.ActiveTextEditor()
         if av.Buffer == nil || av.Buffer.NLines &lt;= 0 </span><span class="cov0" title="0">{
                 return "empty"
@@ -6844,15 +6845,15 @@ func (cv *CodeView) CountWordsRegion() string <span class="cov0" title="0">{ //t
 //////////////////////////////////////////////////////////////////////////////////////
 //   Links
 
-// TextLinkHandler is the CodeView handler for text links -- preferred one b/c
-// directly connects to correct CodeView project
+// TextLinkHandler is the Code handler for text links -- preferred one b/c
+// directly connects to correct Code project
 func TextLinkHandler(tl paint.TextLink) bool <span class="cov0" title="0">{
         // todo:
         // tve := texteditor.AsEditor(tl.Widget)
         // ftv, _ := tl.Widget.Embed(core.KiT_TextEditor).(*texteditor.Editor)
-        // gek := tl.Widget.ParentByType(KiT_CodeView, true)
+        // gek := tl.Widget.ParentByType(KiT_Code, true)
         // if gek != nil {
-        //         ge := gek.Embed(KiT_CodeView).(*CodeView)
+        //         ge := gek.Embed(KiT_Code).(*Code)
         //         ur := tl.URL
         //         // todo: use net/url package for more systematic parsing
         //         switch {
@@ -6869,16 +6870,16 @@ func TextLinkHandler(tl paint.TextLink) bool <span class="cov0" title="0">{
         return true
 }</span>
 
-// // URLHandler is the CodeView handler for urls --
+// // URLHandler is the Code handler for urls --
 // func URLHandler(url string) bool {
 //         return true
 // }
 
 // OpenFileURL opens given file:/// url
-func (cv *CodeView) OpenFileURL(ur string, ftv *texteditor.Editor) bool <span class="cov0" title="0">{
+func (cv *Code) OpenFileURL(ur string, ftv *texteditor.Editor) bool <span class="cov0" title="0">{
         up, err := url.Parse(ur)
         if err != nil </span><span class="cov0" title="0">{
-                log.Printf("CodeView OpenFileURL parse err: %v\n", err)
+                log.Printf("Code OpenFileURL parse err: %v\n", err)
                 return false
         }</span>
         <span class="cov0" title="0">fpath := up.Path[1:] // has double //
@@ -7078,12 +7079,12 @@ import (
         "cogentcore.org/core/keymap"
 )
 
-func (cv *CodeView) codeViewKeys(e events.Event) <span class="cov0" title="0">{
+func (cv *Code) codeKeys(e events.Event) <span class="cov0" title="0">{
         SetGoMod(cv.Settings.GoMod)
         kc := e.KeyChord()
         kf := keymap.Of(kc)
         if core.DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
-                slog.Info("CodeView KeyInput", "widget", cv, "keyFunction", kf, "keyChord", kc)
+                slog.Info("Code KeyInput", "widget", cv, "keyFunction", kf, "keyChord", kc)
         }</span>
         <span class="cov0" title="0">if cv.KeySeq1 != "" </span><span class="cov0" title="0">{
                 kc2 := string(cv.KeySeq1) + " " + string(kc)
@@ -7223,7 +7224,7 @@ import (
 )
 
 // SaveActiveView saves the contents of the currently active texteditor
-func (cv *CodeView) SaveActiveView() <span class="cov0" title="0">{ //types:add
+func (cv *Code) SaveActiveView() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer != nil </span><span class="cov0" title="0">{
                 cv.LastSaveTStamp = time.Now()
@@ -7243,18 +7244,18 @@ func (cv *CodeView) SaveActiveView() <span class="cov0" title="0">{ //types:add
 
 // ConfigActiveFilename configures the first arg of given FuncButton to
 // use the ActiveFilename
-func (cv *CodeView) ConfigActiveFilename(fb *core.FuncButton) *core.FuncButton <span class="cov0" title="0">{
+func (cv *Code) ConfigActiveFilename(fb *core.FuncButton) *core.FuncButton <span class="cov0" title="0">{
         fb.Args[0].SetValue(cv.ActiveFilename)
         return fb
 }</span>
 
-func (cv *CodeView) CallSaveActiveViewAs(ctx core.Widget) <span class="cov0" title="0">{
+func (cv *Code) CallSaveActiveViewAs(ctx core.Widget) <span class="cov0" title="0">{
         cv.ConfigActiveFilename(core.NewSoloFuncButton(ctx, cv.SaveActiveViewAs)).CallFunc()
 }</span>
 
 // SaveActiveViewAs save with specified filename the contents of the
 // currently active texteditor
-func (cv *CodeView) SaveActiveViewAs(filename core.Filename) <span class="cov0" title="0">{ //types:add
+func (cv *Code) SaveActiveViewAs(filename core.Filename) <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer != nil </span><span class="cov0" title="0">{
                 cv.LastSaveTStamp = time.Now()
@@ -7280,7 +7281,7 @@ func (cv *CodeView) SaveActiveViewAs(filename core.Filename) <span class="cov0" 
 }
 
 // RevertActiveView revert active view to saved version
-func (cv *CodeView) RevertActiveView() <span class="cov0" title="0">{ //types:add
+func (cv *Code) RevertActiveView() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv.Buffer != nil </span><span class="cov0" title="0">{
                 cv.ConfigTextBuffer(tv.Buffer)
@@ -7292,7 +7293,7 @@ func (cv *CodeView) RevertActiveView() <span class="cov0" title="0">{ //types:ad
 }
 
 // CloseActiveView closes the buffer associated with active view
-func (cv *CodeView) CloseActiveView() <span class="cov0" title="0">{ //types:add
+func (cv *Code) CloseActiveView() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         ond, _, got := cv.OpenNodeForTextEditor(tv)
         if got </span><span class="cov0" title="0">{
@@ -7310,7 +7311,7 @@ func (cv *CodeView) CloseActiveView() <span class="cov0" title="0">{ //types:add
 // RunPostCmdsActiveView runs any registered post commands on the active view
 // -- returns true if commands were run and file was reverted after that --
 // uses MainLang to disambiguate if multiple languages associated with extension.
-func (cv *CodeView) RunPostCmdsActiveView() bool <span class="cov0" title="0">{
+func (cv *Code) RunPostCmdsActiveView() bool <span class="cov0" title="0">{
         tv := cv.ActiveTextEditor()
         ond, _, got := cv.OpenNodeForTextEditor(tv)
         if got </span><span class="cov0" title="0">{
@@ -7322,7 +7323,7 @@ func (cv *CodeView) RunPostCmdsActiveView() bool <span class="cov0" title="0">{
 // RunPostCmdsFileNode runs any registered post commands on the given file node
 // -- returns true if commands were run and file was reverted after that --
 // uses MainLang to disambiguate if multiple languages associated with extension.
-func (cv *CodeView) RunPostCmdsFileNode(fn *filetree.Node) bool <span class="cov0" title="0">{
+func (cv *Code) RunPostCmdsFileNode(fn *filetree.Node) bool <span class="cov0" title="0">{
         lang := fn.Info.Known
         if lopt, has := AvailableLangs[lang]; has </span><span class="cov0" title="0">{
                 if len(lopt.PostSaveCmds) &gt; 0 </span><span class="cov0" title="0">{
@@ -7337,7 +7338,7 @@ func (cv *CodeView) RunPostCmdsFileNode(fn *filetree.Node) bool <span class="cov
 // AutoSaveCheck checks for an autosave file and prompts user about opening it
 // -- returns true if autosave file does exist for a file that currently
 // unchanged (means just opened)
-func (cv *CodeView) AutoSaveCheck(tv *TextEditor, vidx int, fn *filetree.Node) bool <span class="cov0" title="0">{
+func (cv *Code) AutoSaveCheck(tv *TextEditor, vidx int, fn *filetree.Node) bool <span class="cov0" title="0">{
         if strings.HasPrefix(fn.Name, "#") &amp;&amp; strings.HasSuffix(fn.Name, "#") </span><span class="cov0" title="0">{
                 fn.Buffer.Autosave = false
                 return false // we are the autosave file
@@ -7365,7 +7366,7 @@ func (cv *CodeView) AutoSaveCheck(tv *TextEditor, vidx int, fn *filetree.Node) b
 }
 
 // OpenFileNode opens file for file node -- returns new bool and error
-func (cv *CodeView) OpenFileNode(fn *filetree.Node) (bool, error) <span class="cov0" title="0">{
+func (cv *Code) OpenFileNode(fn *filetree.Node) (bool, error) <span class="cov0" title="0">{
         if fn.IsDir() </span><span class="cov0" title="0">{
                 return false, fmt.Errorf("cannot open directory: %v", fn.FPath)
         }</span>
@@ -7382,7 +7383,7 @@ func (cv *CodeView) OpenFileNode(fn *filetree.Node) (bool, error) <span class="c
 
 // ViewFileNode sets the given text view to view file in given node (opens
 // buffer if not already opened).  This is the main method for viewing a file.
-func (cv *CodeView) ViewFileNode(tv *TextEditor, vidx int, fn *filetree.Node) <span class="cov0" title="0">{
+func (cv *Code) ViewFileNode(tv *TextEditor, vidx int, fn *filetree.Node) <span class="cov0" title="0">{
         if fn.IsDir() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -7403,7 +7404,7 @@ func (cv *CodeView) ViewFileNode(tv *TextEditor, vidx int, fn *filetree.Node) <s
 // NextViewFileNode sets the next text view to view file in given node (opens
 // buffer if not already opened) -- if already being viewed, that is
 // activated, returns text view and index
-func (cv *CodeView) NextViewFileNode(fn *filetree.Node) (*TextEditor, int) <span class="cov0" title="0">{
+func (cv *Code) NextViewFileNode(fn *filetree.Node) (*TextEditor, int) <span class="cov0" title="0">{
         tv, idx, ok := cv.TextEditorForFileNode(fn)
         if ok </span><span class="cov0" title="0">{
                 cv.SetActiveTextEditorIndex(idx)
@@ -7418,19 +7419,19 @@ func (cv *CodeView) NextViewFileNode(fn *filetree.Node) (*TextEditor, int) <span
 // FileNodeForFile returns file node for given file path
 // add: if not found in existing tree and external files, then if add is true,
 // it is added to the ExtFiles list.
-func (cv *CodeView) FileNodeForFile(fpath string, add bool) *filetree.Node <span class="cov0" title="0">{
+func (cv *Code) FileNodeForFile(fpath string, add bool) *filetree.Node <span class="cov0" title="0">{
         fn, ok := cv.Files.FindFile(fpath)
         if !ok </span><span class="cov0" title="0">{
                 if !add </span><span class="cov0" title="0">{
                         return nil
                 }</span>
                 <span class="cov0" title="0">if strings.HasSuffix(fpath, "/") </span><span class="cov0" title="0">{
-                        log.Printf("CodeView: attempt to add dir to external files: %v\n", fpath)
+                        log.Printf("Code: attempt to add dir to external files: %v\n", fpath)
                         return nil
                 }</span>
                 <span class="cov0" title="0">efn, err := cv.Files.AddExtFile(fpath)
                 if err != nil </span><span class="cov0" title="0">{
-                        log.Printf("CodeView: cannot add external file: %v\n", err)
+                        log.Printf("Code: cannot add external file: %v\n", err)
                         return nil
                 }</span>
                 <span class="cov0" title="0">return efn</span>
@@ -7444,7 +7445,7 @@ func (cv *CodeView) FileNodeForFile(fpath string, add bool) *filetree.Node <span
 // TextBufForFile returns TextBuf for given file path.
 // add: if not found in existing tree and external files, then if add is true,
 // it is added to the ExtFiles list.
-func (cv *CodeView) TextBufForFile(fpath string, add bool) *texteditor.Buffer <span class="cov0" title="0">{
+func (cv *Code) TextBufForFile(fpath string, add bool) *texteditor.Buffer <span class="cov0" title="0">{
         fn := cv.FileNodeForFile(fpath, add)
         if fn == nil </span><span class="cov0" title="0">{
                 return nil
@@ -7460,7 +7461,7 @@ func (cv *CodeView) TextBufForFile(fpath string, add bool) *texteditor.Buffer <s
 // much of name as possible to disambiguate -- will use the first matching --
 // if already being viewed, that is activated -- returns texteditor and its
 // index, false if not found
-func (cv *CodeView) NextViewFile(fnm core.Filename) (*TextEditor, int, bool) <span class="cov0" title="0">{ //types:add
+func (cv *Code) NextViewFile(fnm core.Filename) (*TextEditor, int, bool) <span class="cov0" title="0">{ //types:add
         fn := cv.FileNodeForFile(string(fnm), true)
         if fn == nil </span><span class="cov0" title="0">{
                 return nil, -1, false
@@ -7470,13 +7471,13 @@ func (cv *CodeView) NextViewFile(fnm core.Filename) (*TextEditor, int, bool) <sp
 }
 
 // CallViewFile calls ViewFile with ActiveFilename set as arg
-func (cv *CodeView) CallViewFile(ctx core.Widget) <span class="cov0" title="0">{
+func (cv *Code) CallViewFile(ctx core.Widget) <span class="cov0" title="0">{
         cv.ConfigActiveFilename(core.NewSoloFuncButton(ctx, cv.ViewFile)).CallFunc()
 }</span>
 
 // ViewFile views file in an existing TextEditor if it is already viewing that
 // file, otherwise opens ViewFileNode in active buffer
-func (cv *CodeView) ViewFile(fnm core.Filename) (*TextEditor, int, bool) <span class="cov0" title="0">{ //types:add
+func (cv *Code) ViewFile(fnm core.Filename) (*TextEditor, int, bool) <span class="cov0" title="0">{ //types:add
         fn := cv.FileNodeForFile(string(fnm), true)
         if fn == nil </span><span class="cov0" title="0">{
                 return nil, -1, false
@@ -7493,7 +7494,7 @@ func (cv *CodeView) ViewFile(fnm core.Filename) (*TextEditor, int, bool) <span c
 }
 
 // ViewFileInIndex views file in given text view index
-func (cv *CodeView) ViewFileInIndex(fnm core.Filename, idx int) (*TextEditor, int, bool) <span class="cov0" title="0">{
+func (cv *Code) ViewFileInIndex(fnm core.Filename, idx int) (*TextEditor, int, bool) <span class="cov0" title="0">{
         fn := cv.FileNodeForFile(string(fnm), true)
         if fn == nil </span><span class="cov0" title="0">{
                 return nil, -1, false
@@ -7505,7 +7506,7 @@ func (cv *CodeView) ViewFileInIndex(fnm core.Filename, idx int) (*TextEditor, in
 
 // LinkViewFileNode opens the file node in the 2nd texteditor, which is next to
 // the tabs where links are clicked, if it is not collapsed -- else 1st
-func (cv *CodeView) LinkViewFileNode(fn *filetree.Node) (*TextEditor, int) <span class="cov0" title="0">{
+func (cv *Code) LinkViewFileNode(fn *filetree.Node) (*TextEditor, int) <span class="cov0" title="0">{
         if cv.PanelIsOpen(TextEditor2Index) </span><span class="cov0" title="0">{
                 cv.SetActiveTextEditorIndex(1)
         }</span> else<span class="cov0" title="0"> {
@@ -7519,7 +7520,7 @@ func (cv *CodeView) LinkViewFileNode(fn *filetree.Node) (*TextEditor, int) <span
 
 // LinkViewFile opens the file in the 2nd texteditor, which is next to
 // the tabs where links are clicked, if it is not collapsed -- else 1st
-func (cv *CodeView) LinkViewFile(fnm core.Filename) (*TextEditor, int, bool) <span class="cov0" title="0">{
+func (cv *Code) LinkViewFile(fnm core.Filename) (*TextEditor, int, bool) <span class="cov0" title="0">{
         fn := cv.FileNodeForFile(string(fnm), true)
         if fn == nil </span><span class="cov0" title="0">{
                 return nil, -1, false
@@ -7539,7 +7540,7 @@ func (cv *CodeView) LinkViewFile(fnm core.Filename) (*TextEditor, int, bool) <sp
 
 // ShowFile shows given file name at given line, returning TextEditor showing it
 // or error if not found.
-func (cv *CodeView) ShowFile(fname string, ln int) (*TextEditor, error) <span class="cov0" title="0">{
+func (cv *Code) ShowFile(fname string, ln int) (*TextEditor, error) <span class="cov0" title="0">{
         tv, _, ok := cv.LinkViewFile(core.Filename(fname))
         if ok </span><span class="cov0" title="0">{
                 tv.SetCursorTarget(lexer.Pos{Ln: ln - 1})
@@ -7548,9 +7549,9 @@ func (cv *CodeView) ShowFile(fname string, ln int) (*TextEditor, error) <span cl
         <span class="cov0" title="0">return nil, fmt.Errorf("ShowFile: file named: %v not found\n", fname)</span>
 }
 
-// CodeViewOpenNodes gets list of open nodes for submenu-func
-func CodeViewOpenNodes(it any, sc *core.Scene) []string <span class="cov0" title="0">{
-        cv, ok := it.(tree.Node).(*CodeView)
+// CodeOpenNodes gets list of open nodes for submenu-func
+func CodeOpenNodes(it any, sc *core.Scene) []string <span class="cov0" title="0">{
+        cv, ok := it.(tree.Node).(*Code)
         if !ok </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -7558,7 +7559,7 @@ func CodeViewOpenNodes(it any, sc *core.Scene) []string <span class="cov0" title
 }
 
 // ViewOpenNodeName views given open node (by name) in active view
-func (cv *CodeView) ViewOpenNodeName(name string) <span class="cov0" title="0">{
+func (cv *Code) ViewOpenNodeName(name string) <span class="cov0" title="0">{
         nb := cv.OpenNodes.ByStringName(name)
         if nb == nil </span><span class="cov0" title="0">{
                 return
@@ -7569,7 +7570,7 @@ func (cv *CodeView) ViewOpenNodeName(name string) <span class="cov0" title="0">{
 
 // SelectOpenNode pops up a menu to select an open node (aka buffer) to view
 // in current active texteditor
-func (cv *CodeView) SelectOpenNode() <span class="cov0" title="0">{
+func (cv *Code) SelectOpenNode() <span class="cov0" title="0">{
         if len(cv.OpenNodes) == 0 </span><span class="cov0" title="0">{
                 cv.SetStatus("No open nodes to choose from")
                 return
@@ -7589,7 +7590,7 @@ func (cv *CodeView) SelectOpenNode() <span class="cov0" title="0">{
 
 // CloneActiveView sets the next text view to view the same file currently being vieweds
 // in the active view. returns text view and index
-func (cv *CodeView) CloneActiveView() (*TextEditor, int) <span class="cov0" title="0">{ //types:add
+func (cv *Code) CloneActiveView() (*TextEditor, int) <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv == nil </span><span class="cov0" title="0">{
                 return nil, -1
@@ -7604,7 +7605,7 @@ func (cv *CodeView) CloneActiveView() (*TextEditor, int) <span class="cov0" titl
 }
 
 // SaveAllOpenNodes saves all of the open filenodes to their current file names
-func (cv *CodeView) SaveAllOpenNodes() <span class="cov0" title="0">{
+func (cv *Code) SaveAllOpenNodes() <span class="cov0" title="0">{
         for _, ond := range cv.OpenNodes </span><span class="cov0" title="0">{
                 if ond.Buffer == nil </span><span class="cov0" title="0">{
                         continue</span>
@@ -7618,14 +7619,14 @@ func (cv *CodeView) SaveAllOpenNodes() <span class="cov0" title="0">{
 
 // SaveAll saves all of the open filenodes to their current file names
 // and saves the project state if it has been saved before (i.e., the .code file exists)
-func (cv *CodeView) SaveAll() <span class="cov0" title="0">{ //types:add
+func (cv *Code) SaveAll() <span class="cov0" title="0">{ //types:add
         cv.SaveAllOpenNodes()
         cv.SaveProjectIfExists(false)
 }</span>
 
 // CloseOpenNodes closes any nodes with open views (including those in directories under nodes).
 // called prior to rename.
-func (cv *CodeView) CloseOpenNodes(nodes []*FileNode) <span class="cov0" title="0">{
+func (cv *Code) CloseOpenNodes(nodes []*FileNode) <span class="cov0" title="0">{
         nn := len(cv.OpenNodes)
         for ni := nn - 1; ni &gt;= 0; ni-- </span><span class="cov0" title="0">{
                 ond := cv.OpenNodes[ni]
@@ -7649,7 +7650,7 @@ func (cv *CodeView) CloseOpenNodes(nodes []*FileNode) <span class="cov0" title="
 }
 
 // FileNodeRunExe runs the given executable file node
-func (cv *CodeView) FileNodeRunExe(fn *filetree.Node) <span class="cov0" title="0">{
+func (cv *Code) FileNodeRunExe(fn *filetree.Node) <span class="cov0" title="0">{
         cv.SetArgVarVals()
         cv.ArgVals["{PromptString1}"] = string(fn.FPath)
         CmdNoUserPrompt = true // don't re-prompt!
@@ -7662,7 +7663,7 @@ func (cv *CodeView) FileNodeRunExe(fn *filetree.Node) <span class="cov0" title="
 }
 
 // FileNodeOpened is called whenever file node is double-clicked in file tree
-func (cv *CodeView) FileNodeOpened(fn *filetree.Node) <span class="cov0" title="0">{
+func (cv *Code) FileNodeOpened(fn *filetree.Node) <span class="cov0" title="0">{
         // todo: could add all these options in LangOpts
         switch fn.Info.Cat </span>{
         case fileinfo.Folder:<span class="cov0" title="0"></span>
@@ -8062,7 +8063,7 @@ type FindView struct {
         core.Frame
 
         // parent code project
-        Code *CodeView `json:"-" xml:"-"`
+        Code *Code `json:"-" xml:"-"`
 
         // time of last find
         Time time.Time
@@ -8953,7 +8954,7 @@ import (
 
 // PanelIsOpen returns true if the given panel has not been collapsed and is avail
 // and visible for displaying something
-func (cv *CodeView) PanelIsOpen(panel int) bool <span class="cov0" title="0">{
+func (cv *Code) PanelIsOpen(panel int) bool <span class="cov0" title="0">{
         sv := cv.Splits()
         if panel &lt; 0 || panel &gt;= len(sv.Children) </span><span class="cov0" title="0">{
                 return false
@@ -8965,7 +8966,7 @@ func (cv *CodeView) PanelIsOpen(panel int) bool <span class="cov0" title="0">{
 }
 
 // CurPanel returns the splitter panel that currently has keyboard focus
-func (cv *CodeView) CurPanel() int <span class="cov0" title="0">{
+func (cv *Code) CurPanel() int <span class="cov0" title="0">{
         sv := cv.Splits()
         for i, ski := range sv.Children </span><span class="cov0" title="0">{
                 _, sk := core.AsWidget(ski)
@@ -8977,7 +8978,7 @@ func (cv *CodeView) CurPanel() int <span class="cov0" title="0">{
 }
 
 // FocusOnPanel moves keyboard focus to given panel -- returns false if nothing at that tab
-func (cv *CodeView) FocusOnPanel(panel int) bool <span class="cov0" title="0">{
+func (cv *Code) FocusOnPanel(panel int) bool <span class="cov0" title="0">{
         sv := cv.Splits()
         switch panel </span>{
         case TextEditor1Index:<span class="cov0" title="0">
@@ -9001,7 +9002,7 @@ func (cv *CodeView) FocusOnPanel(panel int) bool <span class="cov0" title="0">{
 }
 
 // FocusNextPanel moves the keyboard focus to the next panel to the right
-func (cv *CodeView) FocusNextPanel() <span class="cov0" title="0">{ //types:add
+func (cv *Code) FocusNextPanel() <span class="cov0" title="0">{ //types:add
         sv := cv.Splits()
         cp := cv.CurPanel()
         cp++
@@ -9019,7 +9020,7 @@ func (cv *CodeView) FocusNextPanel() <span class="cov0" title="0">{ //types:add
 }
 
 // FocusPrevPanel moves the keyboard focus to the previous panel to the left
-func (cv *CodeView) FocusPrevPanel() <span class="cov0" title="0">{ //types:add
+func (cv *Code) FocusPrevPanel() <span class="cov0" title="0">{ //types:add
         sv := cv.Splits()
         cp := cv.CurPanel()
         cp--
@@ -9037,13 +9038,13 @@ func (cv *CodeView) FocusPrevPanel() <span class="cov0" title="0">{ //types:add
 }
 
 // TabByName returns a tab with given name, nil if not found.
-func (cv *CodeView) TabByName(name string) core.Widget <span class="cov0" title="0">{
+func (cv *Code) TabByName(name string) core.Widget <span class="cov0" title="0">{
         tv := cv.Tabs()
         return tv.TabByName(name)
 }</span>
 
 // SelectTabByName Selects given main tab, and returns all of its contents as well.
-func (cv *CodeView) SelectTabByName(name string) core.Widget <span class="cov0" title="0">{
+func (cv *Code) SelectTabByName(name string) core.Widget <span class="cov0" title="0">{
         tv := cv.Tabs()
         if tv == nil </span><span class="cov0" title="0">{
                 return nil
@@ -9055,7 +9056,7 @@ func (cv *CodeView) SelectTabByName(name string) core.Widget <span class="cov0" 
 // name, first by looking for an existing one, and if not found, making a new
 // one with a TextEditor in it.  if sel, then select it.
 // returns widget
-func (cv *CodeView) RecycleTabTextEditor(name string, sel bool, buf *texteditor.Buffer) *texteditor.Editor <span class="cov0" title="0">{
+func (cv *Code) RecycleTabTextEditor(name string, sel bool, buf *texteditor.Buffer) *texteditor.Editor <span class="cov0" title="0">{
         tv := cv.Tabs()
         if tv == nil </span><span class="cov0" title="0">{
                 return nil
@@ -9553,10 +9554,10 @@ func OpenPaths() <span class="cov8" title="1">{
 }</span>
 
 ////////////////////////////////////////////////
-// CodeView
+// Code
 
 // Defaults sets new project defaults based on overall settings
-func (cv *CodeView) Defaults() <span class="cov0" title="0">{
+func (cv *Code) Defaults() <span class="cov0" title="0">{
         cv.Settings.Files = Settings.Files
         cv.Settings.Editor = core.SystemSettings.Editor
         cv.Settings.Splits = []float32{.1, .325, .325, .25}
@@ -9565,7 +9566,7 @@ func (cv *CodeView) Defaults() <span class="cov0" title="0">{
 
 // GrabSettings grabs the current project preference settings from various
 // places, e.g., prior to saving or editing.
-func (cv *CodeView) GrabSettings() <span class="cov0" title="0">{
+func (cv *Code) GrabSettings() <span class="cov0" title="0">{
         sv := cv.Splits()
         cv.Settings.Splits = sv.Splits
         cv.Settings.Dirs = cv.Files.Dirs
@@ -9573,7 +9574,7 @@ func (cv *CodeView) GrabSettings() <span class="cov0" title="0">{
 
 // ApplySettings applies current project preference settings into places where
 // they are used -- only for those done prior to loading
-func (cv *CodeView) ApplySettings() <span class="cov0" title="0">{
+func (cv *Code) ApplySettings() <span class="cov0" title="0">{
         cv.ProjectFilename = cv.Settings.ProjectFilename
         cv.ProjectRoot = cv.Settings.ProjectRoot
         if cv.Files != nil </span><span class="cov0" title="0">{
@@ -9598,14 +9599,14 @@ func (cv *CodeView) ApplySettings() <span class="cov0" title="0">{
 }
 
 // ApplySettingsAction applies current settings to the project, and updates the project
-func (cv *CodeView) ApplySettingsAction() <span class="cov0" title="0">{
+func (cv *Code) ApplySettingsAction() <span class="cov0" title="0">{
         cv.ApplySettings()
         cv.SplitsSetView(cv.Settings.SplitName)
         cv.SetStatus("Applied prefs")
 }</span>
 
 // EditProjectSettings allows editing of project settings (settings specific to this project)
-func (cv *CodeView) EditProjectSettings() <span class="cov0" title="0">{ //types:add
+func (cv *Code) EditProjectSettings() <span class="cov0" title="0">{ //types:add
         sv := ProjectSettingsEditor(&amp;cv.Settings)
         if sv != nil </span><span class="cov0" title="0">{
                 sv.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -9614,14 +9615,14 @@ func (cv *CodeView) EditProjectSettings() <span class="cov0" title="0">{ //types
         }
 }
 
-func (cv *CodeView) CallSplitsSetView(ctx core.Widget) <span class="cov0" title="0">{
+func (cv *Code) CallSplitsSetView(ctx core.Widget) <span class="cov0" title="0">{
         fb := core.NewSoloFuncButton(ctx, cv.SplitsSetView)
         fb.Args[0].SetValue(cv.Settings.SplitName)
         fb.CallFunc()
 }</span>
 
 // SplitsSetView sets split view splitters to given named setting
-func (cv *CodeView) SplitsSetView(split SplitName) <span class="cov0" title="0">{ //types:add
+func (cv *Code) SplitsSetView(split SplitName) <span class="cov0" title="0">{ //types:add
         sv := cv.Splits()
         sp, _, ok := AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
@@ -9635,7 +9636,7 @@ func (cv *CodeView) SplitsSetView(split SplitName) <span class="cov0" title="0">
 
 // SplitsSave saves current splitter settings to named splitter settings under
 // existing name, and saves to prefs file
-func (cv *CodeView) SplitsSave(split SplitName) <span class="cov0" title="0">{ //types:add
+func (cv *Code) SplitsSave(split SplitName) <span class="cov0" title="0">{ //types:add
         sv := cv.Splits()
         sp, _, ok := AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
@@ -9646,19 +9647,19 @@ func (cv *CodeView) SplitsSave(split SplitName) <span class="cov0" title="0">{ /
 
 // SplitsSaveAs saves current splitter settings to new named splitter settings, and
 // saves to prefs file
-func (cv *CodeView) SplitsSaveAs(name, desc string) <span class="cov0" title="0">{ //types:add
+func (cv *Code) SplitsSaveAs(name, desc string) <span class="cov0" title="0">{ //types:add
         sv := cv.Splits()
         AvailableSplits.Add(name, desc, sv.Splits)
         AvailableSplits.SaveSettings()
 }</span>
 
 // SplitsEdit opens the SplitsView editor to customize saved splitter settings
-func (cv *CodeView) SplitsEdit() <span class="cov0" title="0">{ //types:add
+func (cv *Code) SplitsEdit() <span class="cov0" title="0">{ //types:add
         SplitsView(&amp;AvailableSplits)
 }</span>
 
 // LangDefaults applies default language settings based on MainLang
-func (cv *CodeView) LangDefaults() <span class="cov0" title="0">{
+func (cv *Code) LangDefaults() <span class="cov0" title="0">{
         cv.Settings.RunCmds = CmdNames{"Build: Run Project"}
         cv.Settings.BuildDir = cv.Settings.ProjectRoot
         cv.Settings.BuildTarg = cv.Settings.ProjectRoot
@@ -9683,7 +9684,7 @@ func (cv *CodeView) LangDefaults() <span class="cov0" title="0">{
 }
 
 // GuessMainLang guesses the main language in the project -- returns true if successful
-func (cv *CodeView) GuessMainLang() bool <span class="cov0" title="0">{
+func (cv *Code) GuessMainLang() bool <span class="cov0" title="0">{
         ecsc := cv.Files.FileExtCounts(fileinfo.Code)
         ecsd := cv.Files.FileExtCounts(fileinfo.Doc)
         ecs := append(ecsc, ecsd...)
@@ -9723,7 +9724,7 @@ type SpellView struct {
         core.Frame
 
         // parent code project
-        Code *CodeView `json:"-" xml:"-" copier:"-"`
+        Code *Code `json:"-" xml:"-" copier:"-"`
 
         // texteditor that we're spell-checking
         Text *TextEditor `json:"-" xml:"-" copier:"-"`
@@ -9858,7 +9859,7 @@ func (sv *SpellView) Init() <span class="cov0" title="0">{
         })
 }
 
-func (sv *SpellView) Config(cv *CodeView, atv *TextEditor) <span class="cov0" title="0">{ // TODO(config): better name?
+func (sv *SpellView) Config(cv *Code, atv *TextEditor) <span class="cov0" title="0">{ // TODO(config): better name?
         sv.Code = cv
         sv.Text = atv
         sv.CurLn = 0
@@ -10258,7 +10259,7 @@ type SymbolsView struct {
         core.Frame
 
         // parent code project
-        Code *CodeView `json:"-" xml:"-"`
+        Code *Code `json:"-" xml:"-"`
 
         // params for structure display
         SymParams SymbolsParams
@@ -10314,7 +10315,7 @@ func (sv *SymbolsView) Init() <span class="cov0" title="0">{
         })
 }
 
-func (sv *SymbolsView) Config(cv *CodeView, sp SymbolsParams) <span class="cov0" title="0">{ // TODO(config): better name?
+func (sv *SymbolsView) Config(cv *Code, sp SymbolsParams) <span class="cov0" title="0">{ // TODO(config): better name?
         sv.Code = cv
         sv.SymParams = sp
 }</span>
@@ -10398,14 +10399,14 @@ func (sv *SymbolsView) RefreshAction() <span class="cov0" title="0">{
         sv.SearchText().SetFocusEvent()
 }</span>
 
-func SelectSymbol(cv *CodeView, ssym syms.Symbol) <span class="cov0" title="0">{
+func SelectSymbol(cv *Code, ssym syms.Symbol) <span class="cov0" title="0">{
         tv := cv.ActiveTextEditor()
         if tv == nil || tv.Buffer == nil || string(tv.Buffer.Filename) != ssym.Filename </span><span class="cov0" title="0">{
                 var ok = false
                 tr := textbuf.NewRegion(ssym.SelectReg.St.Ln, ssym.SelectReg.St.Ch, ssym.SelectReg.Ed.Ln, ssym.SelectReg.Ed.Ch)
                 tv, ok = cv.OpenFileAtRegion(core.Filename(ssym.Filename), tr)
                 if !ok </span><span class="cov0" title="0">{
-                        log.Printf("CodeView SelectSymbol: OpenFileAtRegion returned false: %v\n", ssym.Filename)
+                        log.Printf("Code SelectSymbol: OpenFileAtRegion returned false: %v\n", ssym.Filename)
                 }</span>
                 <span class="cov0" title="0">return</span>
         }
@@ -10634,7 +10635,7 @@ import (
 type TextEditor struct {
         texteditor.Editor
 
-        Code *CodeView
+        Code *Code
 }
 
 func (ed *TextEditor) Init() <span class="cov0" title="0">{
@@ -10881,7 +10882,7 @@ import (
 )
 
 // ConfigTextBuffer configures the text buffer according to the settings.
-func (cv *CodeView) ConfigTextBuffer(tb *texteditor.Buffer) <span class="cov0" title="0">{
+func (cv *Code) ConfigTextBuffer(tb *texteditor.Buffer) <span class="cov0" title="0">{
         tb.SetHiStyle(core.AppearanceSettings.HiStyle)
         tb.Options.EditorSettings = cv.Settings.Editor
         tb.ConfigKnown()
@@ -10891,23 +10892,23 @@ func (cv *CodeView) ConfigTextBuffer(tb *texteditor.Buffer) <span class="cov0" t
 }
 
 // ActiveTextEditor returns the currently active TextEditor
-func (cv *CodeView) ActiveTextEditor() *TextEditor <span class="cov0" title="0">{
+func (cv *Code) ActiveTextEditor() *TextEditor <span class="cov0" title="0">{
         //        fmt.Printf("stdout: active text view idx: %v\n", ge.ActiveTextEditorIndex)
         return cv.TextEditorByIndex(cv.ActiveTextEditorIndex)
 }</span>
 
 // FocusActiveTextEditor sets focus to active text editor
-func (cv *CodeView) FocusActiveTextEditor() *TextEditor <span class="cov0" title="0">{
+func (cv *Code) FocusActiveTextEditor() *TextEditor <span class="cov0" title="0">{
         return cv.SetActiveTextEditorIndex(cv.ActiveTextEditorIndex)
 }</span>
 
 // ActiveFileNode returns the file node for the active file -- nil if none
-func (cv *CodeView) ActiveFileNode() *filetree.Node <span class="cov0" title="0">{
+func (cv *Code) ActiveFileNode() *filetree.Node <span class="cov0" title="0">{
         return cv.FileNodeForFile(string(cv.ActiveFilename), false)
 }</span>
 
 // TextEditorIndex finds index of given texteditor (0 or 1)
-func (cv *CodeView) TextEditorIndex(av *TextEditor) int <span class="cov0" title="0">{
+func (cv *Code) TextEditorIndex(av *TextEditor) int <span class="cov0" title="0">{
         for i := 0; i &lt; NTextEditors; i++ </span><span class="cov0" title="0">{
                 tv := cv.TextEditorByIndex(i)
                 if tv.This == av.This </span><span class="cov0" title="0">{
@@ -10919,7 +10920,7 @@ func (cv *CodeView) TextEditorIndex(av *TextEditor) int <span class="cov0" title
 
 // TextEditorForFileNode finds a TextEditor that is viewing given FileNode,
 // and its index, or false if none is
-func (cv *CodeView) TextEditorForFileNode(fn *filetree.Node) (*TextEditor, int, bool) <span class="cov0" title="0">{
+func (cv *Code) TextEditorForFileNode(fn *filetree.Node) (*TextEditor, int, bool) <span class="cov0" title="0">{
         if fn.Buffer == nil </span><span class="cov0" title="0">{
                 return nil, -1, false
         }</span>
@@ -10935,7 +10936,7 @@ func (cv *CodeView) TextEditorForFileNode(fn *filetree.Node) (*TextEditor, int, 
 
 // OpenNodeForTextEditor finds the FileNode that a given TextEditor is
 // viewing, returning its index within OpenNodes list, or false if not found
-func (cv *CodeView) OpenNodeForTextEditor(tv *TextEditor) (*filetree.Node, int, bool) <span class="cov0" title="0">{
+func (cv *Code) OpenNodeForTextEditor(tv *TextEditor) (*filetree.Node, int, bool) <span class="cov0" title="0">{
         if tv.Buffer == nil </span><span class="cov0" title="0">{
                 return nil, -1, false
         }</span>
@@ -10949,7 +10950,7 @@ func (cv *CodeView) OpenNodeForTextEditor(tv *TextEditor) (*filetree.Node, int, 
 
 // TextEditorForFile finds FileNode for file, and returns TextEditor and index
 // that is viewing that FileNode, or false if none is
-func (cv *CodeView) TextEditorForFile(fnm core.Filename) (*TextEditor, int, bool) <span class="cov0" title="0">{
+func (cv *Code) TextEditorForFile(fnm core.Filename) (*TextEditor, int, bool) <span class="cov0" title="0">{
         fn, ok := cv.Files.FindFile(string(fnm))
         if !ok </span><span class="cov0" title="0">{
                 return nil, -1, false
@@ -10958,7 +10959,7 @@ func (cv *CodeView) TextEditorForFile(fnm core.Filename) (*TextEditor, int, bool
 }
 
 // SetActiveFileInfo sets the active file info from textbuf
-func (cv *CodeView) SetActiveFileInfo(buf *texteditor.Buffer) <span class="cov0" title="0">{
+func (cv *Code) SetActiveFileInfo(buf *texteditor.Buffer) <span class="cov0" title="0">{
         cv.ActiveFilename = buf.Filename
         cv.ActiveLang = buf.Info.Known
         cv.ActiveVCSInfo = ""
@@ -10978,7 +10979,7 @@ func (cv *CodeView) SetActiveFileInfo(buf *texteditor.Buffer) <span class="cov0"
 }
 
 // SetActiveTextEditor sets the given texteditor as the active one, and returns its index
-func (cv *CodeView) SetActiveTextEditor(av *TextEditor) int <span class="cov0" title="0">{
+func (cv *Code) SetActiveTextEditor(av *TextEditor) int <span class="cov0" title="0">{
         idx := cv.TextEditorIndex(av)
         if idx &lt; 0 </span><span class="cov0" title="0">{
                 fmt.Println("te not found")
@@ -10995,9 +10996,9 @@ func (cv *CodeView) SetActiveTextEditor(av *TextEditor) int <span class="cov0" t
 // SetActiveTextEditorIndex sets the given view index as the currently active
 // TextEditor -- returns that texteditor.  This is the main method for
 // activating a text editor.
-func (cv *CodeView) SetActiveTextEditorIndex(idx int) *TextEditor <span class="cov0" title="0">{
+func (cv *Code) SetActiveTextEditorIndex(idx int) *TextEditor <span class="cov0" title="0">{
         if idx &lt; 0 || idx &gt;= NTextEditors </span><span class="cov0" title="0">{
-                log.Printf("CodeView SetActiveTextEditorIndex: text view index out of range: %v\n", idx)
+                log.Printf("Code SetActiveTextEditorIndex: text view index out of range: %v\n", idx)
                 return nil
         }</span>
         <span class="cov0" title="0">cv.ActiveTextEditorIndex = idx
@@ -11014,7 +11015,7 @@ func (cv *CodeView) SetActiveTextEditorIndex(idx int) *TextEditor <span class="c
 // NextTextEditor returns the next text view available for viewing a file and
 // its index -- if the active text view is empty, then it is used, otherwise
 // it is the next one (if visible)
-func (cv *CodeView) NextTextEditor() (*TextEditor, int) <span class="cov0" title="0">{
+func (cv *Code) NextTextEditor() (*TextEditor, int) <span class="cov0" title="0">{
         av := cv.TextEditorByIndex(cv.ActiveTextEditorIndex)
         if av.Buffer == nil </span><span class="cov0" title="0">{
                 return av, cv.ActiveTextEditorIndex
@@ -11028,7 +11029,7 @@ func (cv *CodeView) NextTextEditor() (*TextEditor, int) <span class="cov0" title
 
 // SwapTextEditors switches the buffers for the two open texteditors
 // only operates if both panels are open
-func (cv *CodeView) SwapTextEditors() bool <span class="cov0" title="0">{
+func (cv *Code) SwapTextEditors() bool <span class="cov0" title="0">{
         if !cv.PanelIsOpen(TextEditor1Index) || !cv.PanelIsOpen(TextEditor1Index+1) </span><span class="cov0" title="0">{
                 return false
         }</span>
@@ -11043,7 +11044,7 @@ func (cv *CodeView) SwapTextEditors() bool <span class="cov0" title="0">{
         return true</span>
 }
 
-func (cv *CodeView) OpenFileAtRegion(filename core.Filename, tr textbuf.Region) (tv *TextEditor, ok bool) <span class="cov0" title="0">{
+func (cv *Code) OpenFileAtRegion(filename core.Filename, tr textbuf.Region) (tv *TextEditor, ok bool) <span class="cov0" title="0">{
         tv, _, ok = cv.LinkViewFile(filename)
         if tv == nil </span><span class="cov0" title="0">{
                 return nil, false
@@ -11060,7 +11061,7 @@ func (cv *CodeView) OpenFileAtRegion(filename core.Filename, tr textbuf.Region) 
 // ParseOpenFindURL parses and opens given find:/// url from Find, return text
 // region encoded in url, and starting line of results in find buffer, and
 // number of results returned -- for parsing all the find results
-func (cv *CodeView) ParseOpenFindURL(ur string, ftv *texteditor.Editor) (tv *TextEditor, reg textbuf.Region, findBufStLn, findCount int, ok bool) <span class="cov0" title="0">{
+func (cv *Code) ParseOpenFindURL(ur string, ftv *texteditor.Editor) (tv *TextEditor, reg textbuf.Region, findBufStLn, findCount int, ok bool) <span class="cov0" title="0">{
         up, err := url.Parse(ur)
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("FindView OpenFindURL parse err: %v\n", err)
@@ -11087,7 +11088,7 @@ func (cv *CodeView) ParseOpenFindURL(ur string, ftv *texteditor.Editor) (tv *Tex
 }
 
 // OpenFindURL opens given find:/// url from Find -- delegates to FindView
-func (cv *CodeView) OpenFindURL(ur string, ftv *texteditor.Editor) bool <span class="cov0" title="0">{
+func (cv *Code) OpenFindURL(ur string, ftv *texteditor.Editor) bool <span class="cov0" title="0">{
         fvk := ftv.ParentByType(FindViewType, tree.NoEmbeds)
         if fvk == nil </span><span class="cov0" title="0">{
                 return false
@@ -11098,7 +11099,7 @@ func (cv *CodeView) OpenFindURL(ur string, ftv *texteditor.Editor) bool <span cl
 
 // UpdateTextButtons updates texteditor menu buttons is called by SetStatus.
 // Doesn't do anything unless a change is required, so safe to call frequently.
-func (cv *CodeView) UpdateTextButtons() <span class="cov0" title="0">{
+func (cv *Code) UpdateTextButtons() <span class="cov0" title="0">{
         ati := cv.ActiveTextEditorIndex
         for i := 0; i &lt; NTextEditors; i++ </span><span class="cov0" title="0">{
                 tv := cv.TextEditorByIndex(i)
@@ -11124,11 +11125,11 @@ func (cv *CodeView) UpdateTextButtons() <span class="cov0" title="0">{
 }
 
 // FileNodeSelected is called whenever tree browser has file node selected
-func (cv *CodeView) FileNodeSelected(fn *filetree.Node) {<span class="cov0" title="0">
+func (cv *Code) FileNodeSelected(fn *filetree.Node) {<span class="cov0" title="0">
         // not doing anything with this actually
 }</span>
 
-func (cv *CodeView) TextEditorButtonMenu(idx int, m *core.Scene) <span class="cov0" title="0">{
+func (cv *Code) TextEditorButtonMenu(idx int, m *core.Scene) <span class="cov0" title="0">{
         tv := cv.TextEditorByIndex(idx)
         opn := cv.OpenNodes.Strings()
         core.NewButton(m).SetText("Open File...").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -11161,40 +11162,40 @@ import (
         "cogentcore.org/core/types"
 )
 
-// CodeViewType is the [types.Type] for [CodeView]
-var CodeViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.CodeView", IDName: "code-view", Doc: "CodeView is the core editor and tab viewer framework for the Code system.  The\ndefault view has a tree browser of files on the left, editor panels in the\nmiddle, and a tabbed viewer on the right.", Methods: []types.Method{{Name: "MakeToolbar", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"p"}}, {Name: "UpdateFiles", Doc: "UpdateFiles updates the list of files saved in project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenRecent", Doc: "OpenRecent opens a recently used file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "OpenFile", Doc: "OpenFile opens file in an open project if it has the same path as the file\nor in a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}}, {Name: "OpenPath", Doc: "OpenPath creates a new project by opening given path, which can either be a\nspecific file or a folder containing multiple files of interest -- opens in\ncurrent CodeView object if it is empty, or otherwise opens a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path"}, Returns: []string{"CodeView"}}, {Name: "OpenProject", Doc: "OpenProject opens .code project file and its settings from given filename, in a standard\ntoml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"CodeView"}}, {Name: "NewProject", Doc: "NewProject creates a new project at given path, making a new folder in that\npath -- all CodeView projects are essentially defined by a path to a folder\ncontaining files.  If the folder already exists, then use OpenPath.\nCan also specify main language and version control type", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path", "folder", "mainLang", "VersionControl"}, Returns: []string{"CodeView"}}, {Name: "NewFile", Doc: "NewFile creates a new file in the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVcs"}}, {Name: "SaveProject", Doc: "SaveProject saves project file containing custom project settings, in a\nstandard toml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveProjectAs", Doc: "SaveProjectAs saves project custom settings to given filename, in a standard\ntoml-formatted file\nsaveAllFiles indicates if user should be prompted for saving all files\nreturns true if the user was prompted, false otherwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"bool"}}, {Name: "ExecCmdNameActive", Doc: "ExecCmdNameActive calls given command on current active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"cmdNm"}}, {Name: "ExecCmd", Doc: "ExecCmd pops up a menu to select a command appropriate for the current\nactive text view, and shows output in Tab with name of command", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RunBuild", Doc: "RunBuild runs the BuildCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Run", Doc: "Run runs the RunCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Commit", Doc: "Commit commits the current changes using relevant VCS tool.\nChecks for VCS setting and for unsaved files.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CursorToHistPrev", Doc: "CursorToHistPrev moves back to the previous history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "CursorToHistNext", Doc: "CursorToHistNext moves forward to the next history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReplaceInActive", Doc: "ReplaceInActive does query-replace in active file only", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutRect", Doc: "CutRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopyRect", Doc: "CopyRect copies rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteRect", Doc: "PasteRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RegisterCopy", Doc: "RegisterCopy saves current selection in active text view\nto register of given name returns true if saved.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"regNm"}}, {Name: "RegisterPaste", Doc: "RegisterPaste prompts user for available registers,\nand pastes selected one into active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"ctx"}}, {Name: "CommentOut", Doc: "CommentOut comments-out selected lines in active text view\nand uncomments if already commented\nIf multiple lines are selected and any line is uncommented all will be commented", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "Indent", Doc: "Indent indents selected lines in active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReCase", Doc: "ReCase replaces currently selected text in current active view with given case", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"c"}, Returns: []string{"string"}}, {Name: "JoinParaLines", Doc: "JoinParaLines merges sequences of lines with hard returns forming paragraphs,\nseparated by blank lines, into a single line per paragraph,\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "TabsToSpaces", Doc: "TabsToSpaces converts tabs to spaces\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SpacesToTabs", Doc: "SpacesToTabs converts spaces to tabs\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffFiles", Doc: "DiffFiles shows the differences between two given files\nin side-by-side DiffEditor and in the console as a context diff.\nIt opens the files as file nodes and uses existing contents if open already.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnmA", "fnmB"}}, {Name: "DiffFileNode", Doc: "DiffFileNode shows the differences between given file node as the A file,\nand another given file as the B file,\nin side-by-side DiffEditor and in the console as a context diff.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fna", "fnmB"}}, {Name: "CountWords", Doc: "CountWords counts number of words (and lines) in active file\nreturns a string report thereof.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "CountWordsRegion", Doc: "CountWordsRegion counts number of words (and lines) in selected region in file\nif no selection, returns numbers for entire file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "SaveActiveView", Doc: "SaveActiveView saves the contents of the currently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveActiveViewAs", Doc: "SaveActiveViewAs save with specified filename the contents of the\ncurrently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "RevertActiveView", Doc: "RevertActiveView revert active view to saved version", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseActiveView", Doc: "CloseActiveView closes the buffer associated with active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "NextViewFile", Doc: "NextViewFile sets the next text view to view given file name -- include as\nmuch of name as possible to disambiguate -- will use the first matching --\nif already being viewed, that is activated -- returns texteditor and its\nindex, false if not found", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "ViewFile", Doc: "ViewFile views file in an existing TextEditor if it is already viewing that\nfile, otherwise opens ViewFileNode in active buffer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "CloneActiveView", Doc: "CloneActiveView sets the next text view to view the same file currently being vieweds\nin the active view. returns text view and index", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"TextEditor", "int"}}, {Name: "SaveAll", Doc: "SaveAll saves all of the open filenodes to their current file names\nand saves the project state if it has been saved before (i.e., the .code file exists)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusNextPanel", Doc: "FocusNextPanel moves the keyboard focus to the next panel to the right", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusPrevPanel", Doc: "FocusPrevPanel moves the keyboard focus to the previous panel to the left", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "EditProjectSettings", Doc: "EditProjectSettings allows editing of project settings (settings specific to this project)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SplitsSetView", Doc: "SplitsSetView sets split view splitters to given named setting", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSave", Doc: "SplitsSave saves current splitter settings to named splitter settings under\nexisting name, and saves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSaveAs", Doc: "SplitsSaveAs saves current splitter settings to new named splitter settings, and\nsaves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name", "desc"}}, {Name: "SplitsEdit", Doc: "SplitsEdit opens the SplitsView editor to customize saved splitter settings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Find", Doc: "Find does Find / Replace in files, using given options and filters -- opens up a\nmain tab with the results and further controls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"find", "repl", "ignoreCase", "regExp", "loc", "langs"}}, {Name: "Spell", Doc: "Spell checks spelling in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Symbols", Doc: "Symbols displays the Symbols of a file or package", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Debug", Doc: "Debug starts the debugger on the RunExec executable.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugTest", Doc: "DebugTest runs the debugger using testing mode in current active texteditor path", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugAttach", Doc: "DebugAttach runs the debugger by attaching to an already-running process.\npid is the process id to attach to.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"pid"}}, {Name: "VCSUpdateAll", Doc: "VCSUpdateAll does an Update (e.g., Pull) on all VCS repositories within\nthe open tree nodes in FileTree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "VCSLog", Doc: "VCSLog shows the VCS log of commits in this project,\nin an interactive browser from which any revisions can be\ncompared and diffs browsed.\nIf since is non-empty, it should be a date-like expression\nthat the VCS will understand, such as 1/1/2020, yesterday,\nlast year, etc.  SVN only understands a number as a maximum\nnumber of items to return.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"since"}, Returns: []string{"Log", "error"}}, {Name: "OpenConsoleTab", Doc: "OpenConsoleTab opens a main tab displaying console output (stdout, stderr)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ChooseRunExec", Doc: "ChooseRunExec selects the executable to run for the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"exePath"}}, {Name: "HelpWiki", Doc: "HelpWiki opens wiki page for code on github", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "ProjectRoot", Doc: "root directory for the project -- all projects must be organized within a top-level root directory, with all the files therein constituting the scope of the project -- by default it is the path for ProjectFilename"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code configuration information in a .code file (optional)"}, {Name: "ActiveFilename", Doc: "filename of the currently active texteditor"}, {Name: "ActiveLang", Doc: "language for current active filename"}, {Name: "ActiveVCS", Doc: "VCS repo for current active filename"}, {Name: "ActiveVCSInfo", Doc: "VCS info for current active filename (typically branch or revision) -- for status"}, {Name: "Changed", Doc: "has the root changed?  we receive update signals from root for changes"}, {Name: "StatusMessage", Doc: "the last status update message"}, {Name: "LastSaveTStamp", Doc: "timestamp for when a file was last saved -- provides dirty state for various updates including rebuilding in debugger"}, {Name: "Files", Doc: "all the files in the project directory and subdirectories"}, {Name: "ActiveTextEditorIndex", Doc: "index of the currently active texteditor -- new files will be viewed in other views if available"}, {Name: "OpenNodes", Doc: "list of open nodes, most recent first"}, {Name: "CmdBufs", Doc: "the command buffers for commands run in this project"}, {Name: "CmdHistory", Doc: "history of commands executed in this session"}, {Name: "RunningCmds", Doc: "currently running commands in this project"}, {Name: "ArgVals", Doc: "current arg var vals"}, {Name: "Settings", Doc: "settings for this project -- this is what is saved in a .code project file"}, {Name: "CurDbg", Doc: "current debug view"}, {Name: "KeySeq1", Doc: "first key in sequence if needs2 key pressed"}, {Name: "UpdateMu", Doc: "mutex for protecting overall updates to CodeView"}}, Instance: &amp;CodeView{}})
+// CodeType is the [types.Type] for [Code]
+var CodeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.Code", IDName: "code", Doc: "Code is the core editor and tab viewer widget for the Code system. The\ndefault view has a tree browser of files on the left, editor panels in the\nmiddle, and a tabbed viewer on the right.", Methods: []types.Method{{Name: "MakeToolbar", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"p"}}, {Name: "UpdateFiles", Doc: "UpdateFiles updates the list of files saved in project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenRecent", Doc: "OpenRecent opens a recently used file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "OpenFile", Doc: "OpenFile opens file in an open project if it has the same path as the file\nor in a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}}, {Name: "OpenPath", Doc: "OpenPath creates a new project by opening given path, which can either be a\nspecific file or a folder containing multiple files of interest -- opens in\ncurrent Code object if it is empty, or otherwise opens a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path"}, Returns: []string{"Code"}}, {Name: "OpenProject", Doc: "OpenProject opens .code project file and its settings from given filename, in a standard\ntoml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"Code"}}, {Name: "NewProject", Doc: "NewProject creates a new project at given path, making a new folder in that\npath -- all Code projects are essentially defined by a path to a folder\ncontaining files.  If the folder already exists, then use OpenPath.\nCan also specify main language and version control type", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path", "folder", "mainLang", "VersionControl"}, Returns: []string{"Code"}}, {Name: "NewFile", Doc: "NewFile creates a new file in the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVcs"}}, {Name: "SaveProject", Doc: "SaveProject saves project file containing custom project settings, in a\nstandard toml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveProjectAs", Doc: "SaveProjectAs saves project custom settings to given filename, in a standard\ntoml-formatted file\nsaveAllFiles indicates if user should be prompted for saving all files\nreturns true if the user was prompted, false otherwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"bool"}}, {Name: "ExecCmdNameActive", Doc: "ExecCmdNameActive calls given command on current active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"cmdNm"}}, {Name: "ExecCmd", Doc: "ExecCmd pops up a menu to select a command appropriate for the current\nactive text view, and shows output in Tab with name of command", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RunBuild", Doc: "RunBuild runs the BuildCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Run", Doc: "Run runs the RunCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Commit", Doc: "Commit commits the current changes using relevant VCS tool.\nChecks for VCS setting and for unsaved files.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CursorToHistPrev", Doc: "CursorToHistPrev moves back to the previous history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "CursorToHistNext", Doc: "CursorToHistNext moves forward to the next history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReplaceInActive", Doc: "ReplaceInActive does query-replace in active file only", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutRect", Doc: "CutRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopyRect", Doc: "CopyRect copies rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteRect", Doc: "PasteRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RegisterCopy", Doc: "RegisterCopy saves current selection in active text view\nto register of given name returns true if saved.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"regNm"}}, {Name: "RegisterPaste", Doc: "RegisterPaste prompts user for available registers,\nand pastes selected one into active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"ctx"}}, {Name: "CommentOut", Doc: "CommentOut comments-out selected lines in active text view\nand uncomments if already commented\nIf multiple lines are selected and any line is uncommented all will be commented", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "Indent", Doc: "Indent indents selected lines in active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReCase", Doc: "ReCase replaces currently selected text in current active view with given case", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"c"}, Returns: []string{"string"}}, {Name: "JoinParaLines", Doc: "JoinParaLines merges sequences of lines with hard returns forming paragraphs,\nseparated by blank lines, into a single line per paragraph,\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "TabsToSpaces", Doc: "TabsToSpaces converts tabs to spaces\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SpacesToTabs", Doc: "SpacesToTabs converts spaces to tabs\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffFiles", Doc: "DiffFiles shows the differences between two given files\nin side-by-side DiffEditor and in the console as a context diff.\nIt opens the files as file nodes and uses existing contents if open already.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnmA", "fnmB"}}, {Name: "DiffFileNode", Doc: "DiffFileNode shows the differences between given file node as the A file,\nand another given file as the B file,\nin side-by-side DiffEditor and in the console as a context diff.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fna", "fnmB"}}, {Name: "CountWords", Doc: "CountWords counts number of words (and lines) in active file\nreturns a string report thereof.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "CountWordsRegion", Doc: "CountWordsRegion counts number of words (and lines) in selected region in file\nif no selection, returns numbers for entire file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "SaveActiveView", Doc: "SaveActiveView saves the contents of the currently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveActiveViewAs", Doc: "SaveActiveViewAs save with specified filename the contents of the\ncurrently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "RevertActiveView", Doc: "RevertActiveView revert active view to saved version", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseActiveView", Doc: "CloseActiveView closes the buffer associated with active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "NextViewFile", Doc: "NextViewFile sets the next text view to view given file name -- include as\nmuch of name as possible to disambiguate -- will use the first matching --\nif already being viewed, that is activated -- returns texteditor and its\nindex, false if not found", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "ViewFile", Doc: "ViewFile views file in an existing TextEditor if it is already viewing that\nfile, otherwise opens ViewFileNode in active buffer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "CloneActiveView", Doc: "CloneActiveView sets the next text view to view the same file currently being vieweds\nin the active view. returns text view and index", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"TextEditor", "int"}}, {Name: "SaveAll", Doc: "SaveAll saves all of the open filenodes to their current file names\nand saves the project state if it has been saved before (i.e., the .code file exists)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusNextPanel", Doc: "FocusNextPanel moves the keyboard focus to the next panel to the right", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusPrevPanel", Doc: "FocusPrevPanel moves the keyboard focus to the previous panel to the left", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "EditProjectSettings", Doc: "EditProjectSettings allows editing of project settings (settings specific to this project)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SplitsSetView", Doc: "SplitsSetView sets split view splitters to given named setting", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSave", Doc: "SplitsSave saves current splitter settings to named splitter settings under\nexisting name, and saves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSaveAs", Doc: "SplitsSaveAs saves current splitter settings to new named splitter settings, and\nsaves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name", "desc"}}, {Name: "SplitsEdit", Doc: "SplitsEdit opens the SplitsView editor to customize saved splitter settings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Find", Doc: "Find does Find / Replace in files, using given options and filters -- opens up a\nmain tab with the results and further controls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"find", "repl", "ignoreCase", "regExp", "loc", "langs"}}, {Name: "Spell", Doc: "Spell checks spelling in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Symbols", Doc: "Symbols displays the Symbols of a file or package", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Debug", Doc: "Debug starts the debugger on the RunExec executable.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugTest", Doc: "DebugTest runs the debugger using testing mode in current active texteditor path", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugAttach", Doc: "DebugAttach runs the debugger by attaching to an already-running process.\npid is the process id to attach to.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"pid"}}, {Name: "VCSUpdateAll", Doc: "VCSUpdateAll does an Update (e.g., Pull) on all VCS repositories within\nthe open tree nodes in FileTree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "VCSLog", Doc: "VCSLog shows the VCS log of commits in this project,\nin an interactive browser from which any revisions can be\ncompared and diffs browsed.\nIf since is non-empty, it should be a date-like expression\nthat the VCS will understand, such as 1/1/2020, yesterday,\nlast year, etc.  SVN only understands a number as a maximum\nnumber of items to return.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"since"}, Returns: []string{"Log", "error"}}, {Name: "OpenConsoleTab", Doc: "OpenConsoleTab opens a main tab displaying console output (stdout, stderr)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ChooseRunExec", Doc: "ChooseRunExec selects the executable to run for the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"exePath"}}, {Name: "HelpWiki", Doc: "HelpWiki opens wiki page for code on github", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "ProjectRoot", Doc: "root directory for the project -- all projects must be organized within a top-level root directory, with all the files therein constituting the scope of the project -- by default it is the path for ProjectFilename"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code configuration information in a .code file (optional)"}, {Name: "ActiveFilename", Doc: "filename of the currently active texteditor"}, {Name: "ActiveLang", Doc: "language for current active filename"}, {Name: "ActiveVCS", Doc: "VCS repo for current active filename"}, {Name: "ActiveVCSInfo", Doc: "VCS info for current active filename (typically branch or revision) -- for status"}, {Name: "Changed", Doc: "has the root changed?  we receive update signals from root for changes"}, {Name: "StatusMessage", Doc: "the last status update message"}, {Name: "LastSaveTStamp", Doc: "timestamp for when a file was last saved -- provides dirty state for various updates including rebuilding in debugger"}, {Name: "Files", Doc: "all the files in the project directory and subdirectories"}, {Name: "ActiveTextEditorIndex", Doc: "index of the currently active texteditor -- new files will be viewed in other views if available"}, {Name: "OpenNodes", Doc: "list of open nodes, most recent first"}, {Name: "CmdBufs", Doc: "the command buffers for commands run in this project"}, {Name: "CmdHistory", Doc: "history of commands executed in this session"}, {Name: "RunningCmds", Doc: "currently running commands in this project"}, {Name: "ArgVals", Doc: "current arg var vals"}, {Name: "Settings", Doc: "settings for this project -- this is what is saved in a .code project file"}, {Name: "CurDbg", Doc: "current debug view"}, {Name: "KeySeq1", Doc: "first key in sequence if needs2 key pressed"}, {Name: "UpdateMu", Doc: "mutex for protecting overall updates to Code"}}, Instance: &amp;Code{}})
 
-// NewCodeView returns a new [CodeView] with the given optional parent:
-// CodeView is the core editor and tab viewer framework for the Code system.  The
+// NewCode returns a new [Code] with the given optional parent:
+// Code is the core editor and tab viewer widget for the Code system. The
 // default view has a tree browser of files on the left, editor panels in the
 // middle, and a tabbed viewer on the right.
-func NewCodeView(parent ...tree.Node) *CodeView <span class="cov0" title="0">{ return tree.New[*CodeView](parent...) }</span>
+func NewCode(parent ...tree.Node) *Code <span class="cov0" title="0">{ return tree.New[*Code](parent...) }</span>
 
-// NodeType returns the [*types.Type] of [CodeView]
-func (t *CodeView) NodeType() *types.Type <span class="cov0" title="0">{ return CodeViewType }</span>
+// NodeType returns the [*types.Type] of [Code]
+func (t *Code) NodeType() *types.Type <span class="cov0" title="0">{ return CodeType }</span>
 
-// New returns a new [*CodeView] value
-func (t *CodeView) New() tree.Node <span class="cov0" title="0">{ return &amp;CodeView{} }</span>
+// New returns a new [*Code] value
+func (t *Code) New() tree.Node <span class="cov0" title="0">{ return &amp;Code{} }</span>
 
-// SetProjectRoot sets the [CodeView.ProjectRoot]:
+// SetProjectRoot sets the [Code.ProjectRoot]:
 // root directory for the project -- all projects must be organized within a top-level root directory, with all the files therein constituting the scope of the project -- by default it is the path for ProjectFilename
-func (t *CodeView) SetProjectRoot(v core.Filename) *CodeView <span class="cov0" title="0">{ t.ProjectRoot = v; return t }</span>
+func (t *Code) SetProjectRoot(v core.Filename) *Code <span class="cov0" title="0">{ t.ProjectRoot = v; return t }</span>
 
-// SetProjectFilename sets the [CodeView.ProjectFilename]:
+// SetProjectFilename sets the [Code.ProjectFilename]:
 // current project filename for saving / loading specific Code configuration information in a .code file (optional)
-func (t *CodeView) SetProjectFilename(v core.Filename) *CodeView <span class="cov0" title="0">{ t.ProjectFilename = v; return t }</span>
+func (t *Code) SetProjectFilename(v core.Filename) *Code <span class="cov0" title="0">{ t.ProjectFilename = v; return t }</span>
 
-// SetActiveLang sets the [CodeView.ActiveLang]:
+// SetActiveLang sets the [Code.ActiveLang]:
 // language for current active filename
-func (t *CodeView) SetActiveLang(v fileinfo.Known) *CodeView <span class="cov0" title="0">{ t.ActiveLang = v; return t }</span>
+func (t *Code) SetActiveLang(v fileinfo.Known) *Code <span class="cov0" title="0">{ t.ActiveLang = v; return t }</span>
 
-// SetStatusMessage sets the [CodeView.StatusMessage]:
+// SetStatusMessage sets the [Code.StatusMessage]:
 // the last status update message
-func (t *CodeView) SetStatusMessage(v string) *CodeView <span class="cov0" title="0">{ t.StatusMessage = v; return t }</span>
+func (t *Code) SetStatusMessage(v string) *Code <span class="cov0" title="0">{ t.StatusMessage = v; return t }</span>
 
-// SetOpenNodes sets the [CodeView.OpenNodes]:
+// SetOpenNodes sets the [Code.OpenNodes]:
 // list of open nodes, most recent first
-func (t *CodeView) SetOpenNodes(v OpenNodes) *CodeView <span class="cov0" title="0">{ t.OpenNodes = v; return t }</span>
+func (t *Code) SetOpenNodes(v OpenNodes) *Code <span class="cov0" title="0">{ t.OpenNodes = v; return t }</span>
 
 // DebugViewType is the [types.Type] for [DebugView]
 var DebugViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.DebugView", IDName: "debug-view", Doc: "DebugView is the debugger", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Sup", Doc: "supported file type to determine debugger"}, {Name: "ExePath", Doc: "path to executable / dir to debug"}, {Name: "DbgTime", Doc: "time when dbg was last restarted"}, {Name: "Dbg", Doc: "the debugger"}, {Name: "State", Doc: "all relevant debug state info"}, {Name: "CurFileLoc", Doc: "current ShowFile location -- cleared before next one or run"}, {Name: "BBreaks", Doc: "backup breakpoints list -- to track deletes"}, {Name: "OutputBuffer", Doc: "output from the debugger"}, {Name: "Code", Doc: "parent code project"}}, Instance: &amp;DebugView{}})
@@ -11268,7 +11269,7 @@ func (t *FindView) New() tree.Node <span class="cov0" title="0">{ return &amp;Fi
 
 // SetCode sets the [FindView.Code]:
 // parent code project
-func (t *FindView) SetCode(v *CodeView) *FindView <span class="cov0" title="0">{ t.Code = v; return t }</span>
+func (t *FindView) SetCode(v *Code) *FindView <span class="cov0" title="0">{ t.Code = v; return t }</span>
 
 // SetTime sets the [FindView.Time]:
 // time of last find
@@ -11299,7 +11300,7 @@ func (t *SpellView) New() tree.Node <span class="cov0" title="0">{ return &amp;S
 
 // SetCode sets the [SpellView.Code]:
 // parent code project
-func (t *SpellView) SetCode(v *CodeView) *SpellView <span class="cov0" title="0">{ t.Code = v; return t }</span>
+func (t *SpellView) SetCode(v *Code) *SpellView <span class="cov0" title="0">{ t.Code = v; return t }</span>
 
 // SetText sets the [SpellView.Text]:
 // texteditor that we're spell-checking
@@ -11348,7 +11349,7 @@ func (t *SymbolsView) New() tree.Node <span class="cov0" title="0">{ return &amp
 
 // SetCode sets the [SymbolsView.Code]:
 // parent code project
-func (t *SymbolsView) SetCode(v *CodeView) *SymbolsView <span class="cov0" title="0">{ t.Code = v; return t }</span>
+func (t *SymbolsView) SetCode(v *Code) *SymbolsView <span class="cov0" title="0">{ t.Code = v; return t }</span>
 
 // SetSymParams sets the [SymbolsView.SymParams]:
 // params for structure display
@@ -11408,7 +11409,7 @@ func (t *TextEditor) NodeType() *types.Type <span class="cov0" title="0">{ retur
 func (t *TextEditor) New() tree.Node <span class="cov0" title="0">{ return &amp;TextEditor{} }</span>
 
 // SetCode sets the [TextEditor.Code]
-func (t *TextEditor) SetCode(v *CodeView) *TextEditor <span class="cov0" title="0">{ t.Code = v; return t }</span>
+func (t *TextEditor) SetCode(v *Code) *TextEditor <span class="cov0" title="0">{ t.Code = v; return t }</span>
 
 // CmdButtonType is the [types.Type] for [CmdButton]
 var CmdButtonType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.CmdButton", IDName: "cmd-button", Doc: "CmdButton represents a [CmdName] value with a button that opens a [CmdView].", Embeds: []types.Field{{Name: "Button"}}, Instance: &amp;CmdButton{}})
@@ -11597,7 +11598,7 @@ import (
 )
 
 // ConfigFindButton configures the Find FuncButton with current params
-func (cv *CodeView) ConfigFindButton(fb *core.FuncButton) *core.FuncButton <span class="cov0" title="0">{
+func (cv *Code) ConfigFindButton(fb *core.FuncButton) *core.FuncButton <span class="cov0" title="0">{
         fb.Args[0].SetValue(cv.Settings.Find.Find)
         fb.Args[0].SetTag(`width:"80"`)
         fb.Args[1].SetValue(cv.Settings.Find.Replace)
@@ -11609,13 +11610,13 @@ func (cv *CodeView) ConfigFindButton(fb *core.FuncButton) *core.FuncButton <span
         return fb
 }</span>
 
-func (cv *CodeView) CallFind(ctx core.Widget) <span class="cov0" title="0">{
+func (cv *Code) CallFind(ctx core.Widget) <span class="cov0" title="0">{
         cv.ConfigFindButton(core.NewSoloFuncButton(ctx, cv.Find)).CallFunc()
 }</span>
 
 // Find does Find / Replace in files, using given options and filters -- opens up a
 // main tab with the results and further controls.
-func (cv *CodeView) Find(find string, repl string, ignoreCase bool, regExp bool, loc filetree.FindLoc, langs []fileinfo.Known) <span class="cov0" title="0">{ //types:add
+func (cv *Code) Find(find string, repl string, ignoreCase bool, regExp bool, loc filetree.FindLoc, langs []fileinfo.Known) <span class="cov0" title="0">{ //types:add
         if find == "" </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -11672,7 +11673,7 @@ func (cv *CodeView) Find(find string, repl string, ignoreCase bool, regExp bool,
 }
 
 // Spell checks spelling in active text view
-func (cv *CodeView) Spell() <span class="cov0" title="0">{ //types:add
+func (cv *Code) Spell() <span class="cov0" title="0">{ //types:add
         txv := cv.ActiveTextEditor()
         if txv == nil || txv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -11690,7 +11691,7 @@ func (cv *CodeView) Spell() <span class="cov0" title="0">{ //types:add
 }
 
 // Symbols displays the Symbols of a file or package
-func (cv *CodeView) Symbols() <span class="cov0" title="0">{ //types:add
+func (cv *Code) Symbols() <span class="cov0" title="0">{ //types:add
         txv := cv.ActiveTextEditor()
         if txv == nil || txv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -11707,7 +11708,7 @@ func (cv *CodeView) Symbols() <span class="cov0" title="0">{ //types:add
 }
 
 // Debug starts the debugger on the RunExec executable.
-func (cv *CodeView) Debug() <span class="cov0" title="0">{ //types:add
+func (cv *Code) Debug() <span class="cov0" title="0">{ //types:add
         tv := cv.Tabs()
         if tv == nil </span><span class="cov0" title="0">{
                 return
@@ -11725,7 +11726,7 @@ func (cv *CodeView) Debug() <span class="cov0" title="0">{ //types:add
 }
 
 // DebugTest runs the debugger using testing mode in current active texteditor path
-func (cv *CodeView) DebugTest() <span class="cov0" title="0">{ //types:add
+func (cv *Code) DebugTest() <span class="cov0" title="0">{ //types:add
         txv := cv.ActiveTextEditor()
         if txv == nil || txv.Buffer == nil </span><span class="cov0" title="0">{
                 return
@@ -11747,7 +11748,7 @@ func (cv *CodeView) DebugTest() <span class="cov0" title="0">{ //types:add
 
 // DebugAttach runs the debugger by attaching to an already-running process.
 // pid is the process id to attach to.
-func (cv *CodeView) DebugAttach(pid uint64) <span class="cov0" title="0">{ //types:add
+func (cv *Code) DebugAttach(pid uint64) <span class="cov0" title="0">{ //types:add
         tv := cv.Tabs()
         if tv == nil </span><span class="cov0" title="0">{
                 return
@@ -11765,18 +11766,18 @@ func (cv *CodeView) DebugAttach(pid uint64) <span class="cov0" title="0">{ //typ
 }
 
 // CurDebug returns the current debug view
-func (cv *CodeView) CurDebug() *DebugView <span class="cov0" title="0">{
+func (cv *Code) CurDebug() *DebugView <span class="cov0" title="0">{
         return cv.CurDbg
 }</span>
 
 // ClearDebug clears the current debugger setting -- no more debugger active.
-func (cv *CodeView) ClearDebug() <span class="cov0" title="0">{
+func (cv *Code) ClearDebug() <span class="cov0" title="0">{
         cv.CurDbg = nil
 }</span>
 
 // VCSUpdateAll does an Update (e.g., Pull) on all VCS repositories within
 // the open tree nodes in FileTree.
-func (cv *CodeView) VCSUpdateAll() <span class="cov0" title="0">{ //types:add
+func (cv *Code) VCSUpdateAll() <span class="cov0" title="0">{ //types:add
         cv.Files.UpdateAllVCS()
         cv.Files.UpdateAll()
 }</span>
@@ -11788,7 +11789,7 @@ func (cv *CodeView) VCSUpdateAll() <span class="cov0" title="0">{ //types:add
 // that the VCS will understand, such as 1/1/2020, yesterday,
 // last year, etc.  SVN only understands a number as a maximum
 // number of items to return.
-func (cv *CodeView) VCSLog(since string) (vcs.Log, error) <span class="cov0" title="0">{ //types:add
+func (cv *Code) VCSLog(since string) (vcs.Log, error) <span class="cov0" title="0">{ //types:add
         atv := cv.ActiveTextEditor()
         ond, _, got := cv.OpenNodeForTextEditor(atv)
         if !got </span><span class="cov0" title="0">{
@@ -11802,7 +11803,7 @@ func (cv *CodeView) VCSLog(since string) (vcs.Log, error) <span class="cov0" tit
 }
 
 // OpenConsoleTab opens a main tab displaying console output (stdout, stderr)
-func (cv *CodeView) OpenConsoleTab() <span class="cov0" title="0">{ //types:add
+func (cv *Code) OpenConsoleTab() <span class="cov0" title="0">{ //types:add
         ctv := cv.RecycleTabTextEditor("Console", true, nil)
         if ctv == nil </span><span class="cov0" title="0">{
                 return
@@ -11817,7 +11818,7 @@ func (cv *CodeView) OpenConsoleTab() <span class="cov0" title="0">{ //types:add
 }
 
 // ChooseRunExec selects the executable to run for the project
-func (cv *CodeView) ChooseRunExec(exePath core.Filename) <span class="cov0" title="0">{ //types:add
+func (cv *Code) ChooseRunExec(exePath core.Filename) <span class="cov0" title="0">{ //types:add
         if exePath != "" </span><span class="cov0" title="0">{
                 cv.Settings.RunExec = exePath
                 cv.Settings.BuildDir = core.Filename(filepath.Dir(string(exePath)))
@@ -11831,13 +11832,13 @@ func (cv *CodeView) ChooseRunExec(exePath core.Filename) <span class="cov0" titl
 //    StatusBar
 
 // SetStatus sets the current status update message for the StatusBar next time it renders
-func (cv *CodeView) SetStatus(msg string) <span class="cov0" title="0">{
+func (cv *Code) SetStatus(msg string) <span class="cov0" title="0">{
         cv.StatusMessage = msg
         cv.UpdateTextButtons()
 }</span>
 
 // UpdateStatusText updates the status bar text with current data.
-func (cv *CodeView) UpdateStatusText() <span class="cov0" title="0">{
+func (cv *Code) UpdateStatusText() <span class="cov0" title="0">{
         sb := cv.StatusBar()
         if sb == nil </span><span class="cov0" title="0">{
                 return
@@ -11874,7 +11875,7 @@ func (cv *CodeView) UpdateStatusText() <span class="cov0" title="0">{
 }
 
 // HelpWiki opens wiki page for code on github
-func (cv *CodeView) HelpWiki() <span class="cov0" title="0">{ //types:add
+func (cv *Code) HelpWiki() <span class="cov0" title="0">{ //types:add
         core.TheApp.OpenURL("https://cogentcore.org/code")
 }</span>
 </pre>
