@@ -251,7 +251,7 @@
 				
 				<option value="file97">cogentcore.org/cogent/vector/sprites.go (0.0%)</option>
 				
-				<option value="file98">cogentcore.org/cogent/vector/svgview.go (0.0%)</option>
+				<option value="file98">cogentcore.org/cogent/vector/svg.go (0.0%)</option>
 				
 				<option value="file99">cogentcore.org/cogent/vector/text.go (0.0%)</option>
 				
@@ -17137,7 +17137,7 @@ func (vv *VectorView) AlignCenter(aa AlignAnchors, dim math32.Dims, act string) 
 
 // GatherAlignPoints gets all the potential points of alignment for objects not
 // in selection group
-func (sv *SVGView) GatherAlignPoints() <span class="cov0" title="0">{
+func (sv *SVG) GatherAlignPoints() <span class="cov0" title="0">{
         es := sv.EditState()
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -17836,7 +17836,7 @@ func (es *EditState) SelectedList(descendingSort bool) []svg.Node <span class="c
 // SelectedListDepth returns list of selected items, sorted either
 // ascending or descending according to depth:
 // ascending = deepest first, descending = highest first
-func (es *EditState) SelectedListDepth(sv *SVGView, descendingSort bool) []svg.Node <span class="cov0" title="0">{
+func (es *EditState) SelectedListDepth(sv *SVG, descendingSort bool) []svg.Node <span class="cov0" title="0">{
         dm := sv.DepthMap()
         sls := make([]svg.Node, 0, len(es.Selected))
         for it := range es.Selected </span><span class="cov0" title="0">{
@@ -18651,7 +18651,7 @@ func (l *Layer) ToNode(n tree.Node) <span class="cov0" title="0">{
 // Layers is the list of all layers
 type Layers []*Layer
 
-func (ly *Layers) SyncLayers(sv *SVGView) <span class="cov0" title="0">{
+func (ly *Layers) SyncLayers(sv *SVG) <span class="cov0" title="0">{
         *ly = make(Layers, 0)
         for _, n := range sv.Root().Children </span><span class="cov0" title="0">{
                 if NodeIsLayer(n) </span><span class="cov0" title="0">{
@@ -18662,7 +18662,7 @@ func (ly *Layers) SyncLayers(sv *SVGView) <span class="cov0" title="0">{
         }
 }
 
-func (ly *Layers) LayersUpdated(sv *SVGView) <span class="cov0" title="0">{
+func (ly *Layers) LayersUpdated(sv *SVG) <span class="cov0" title="0">{
         si := 1 // starting index -- assuming namedview
         for i, l := range *ly </span><span class="cov0" title="0">{
                 kc := sv.Root().ChildByName(l.Name, si+i)
@@ -18865,7 +18865,7 @@ import (
 )
 
 // ManipStart is called at the start of a manipulation, saving the state prior to the action
-func (sv *SVGView) ManipStart(act, data string) <span class="cov0" title="0">{
+func (sv *SVG) ManipStart(act, data string) <span class="cov0" title="0">{
         es := sv.EditState()
         es.ActStart(act, data)
         help := ActionHelpMap[act]
@@ -18875,7 +18875,7 @@ func (sv *SVGView) ManipStart(act, data string) <span class="cov0" title="0">{
 }</span>
 
 // ManipDone happens when a manipulation has finished: resets action, does render
-func (sv *SVGView) ManipDone() <span class="cov0" title="0">{
+func (sv *SVG) ManipDone() <span class="cov0" title="0">{
         InactivateSprites(sv, SpAlignMatch)
         es := sv.EditState()
         switch </span>{
@@ -18903,7 +18903,7 @@ func (sv *SVGView) ManipDone() <span class="cov0" title="0">{
 // ManipUpdate is called from goroutine: 'go sv.ManipUpdate()' to update the
 // current display while manipulating.  It checks if already rendering and if so,
 // just returns immediately, so that updates are not stacked up and laggy.
-func (sv *SVGView) ManipUpdate() <span class="cov0" title="0">{
+func (sv *SVG) ManipUpdate() <span class="cov0" title="0">{
         if sv.SSVG().IsRendering </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -18911,7 +18911,7 @@ func (sv *SVGView) ManipUpdate() <span class="cov0" title="0">{
 }
 
 // VectorDots is the current grid spacing and offsets in dots
-func (sv *SVGView) VectorDots() (float32, math32.Vector2) <span class="cov0" title="0">{
+func (sv *SVG) VectorDots() (float32, math32.Vector2) <span class="cov0" title="0">{
         svoff := math32.Vector2FromPoint(sv.Geom.ContentBBox.Min)
         grid := sv.VectorEff
         if grid &lt;= 0 </span><span class="cov0" title="0">{
@@ -18957,7 +18957,7 @@ func SnapToIncr(val, off, incr float32) (float32, bool) <span class="cov0" title
         <span class="cov0" title="0">return val, false</span>
 }
 
-func (sv *SVGView) SnapPointToVector(rawpt math32.Vector2) math32.Vector2 <span class="cov0" title="0">{
+func (sv *SVG) SnapPointToVector(rawpt math32.Vector2) math32.Vector2 <span class="cov0" title="0">{
         if !Settings.SnapVector </span><span class="cov0" title="0">{
                 return rawpt
         }</span>
@@ -18970,7 +18970,7 @@ func (sv *SVGView) SnapPointToVector(rawpt math32.Vector2) math32.Vector2 <span 
 
 // SnapPoint does snapping on one raw point, given that point,
 // in window coordinates. returns the snapped point.
-func (sv *SVGView) SnapPoint(rawpt math32.Vector2) math32.Vector2 <span class="cov0" title="0">{
+func (sv *SVG) SnapPoint(rawpt math32.Vector2) math32.Vector2 <span class="cov0" title="0">{
         es := sv.EditState()
         snpt := sv.SnapPointToVector(rawpt)
         if !Settings.SnapGuide </span><span class="cov0" title="0">{
@@ -19029,7 +19029,7 @@ func (sv *SVGView) SnapPoint(rawpt math32.Vector2) math32.Vector2 <span class="c
 // SnapBBox does snapping on given raw bbox according to preferences,
 // aligning movement of bbox edges / centers relative to other bboxes..
 // returns snapped bbox.
-func (sv *SVGView) SnapBBox(rawbb math32.Box2) math32.Box2 <span class="cov0" title="0">{
+func (sv *SVG) SnapBBox(rawbb math32.Box2) math32.Box2 <span class="cov0" title="0">{
         if !Settings.SnapGuide </span><span class="cov0" title="0">{
                 return rawbb
         }</span>
@@ -19093,7 +19093,7 @@ func (sv *SVGView) SnapBBox(rawbb math32.Box2) math32.Box2 <span class="cov0" ti
 // constraint is along the diagonal, which can then trigger reshaping the
 // object to be along the diagonal as well.
 // also adds constraint to AlignMatches.
-func (sv *SVGView) ConstrainPoint(st, rawpt math32.Vector2) (math32.Vector2, bool) <span class="cov0" title="0">{
+func (sv *SVG) ConstrainPoint(st, rawpt math32.Vector2) (math32.Vector2, bool) <span class="cov0" title="0">{
         del := rawpt.Sub(st)
 
         var alpts []image.Rectangle
@@ -19151,7 +19151,7 @@ func (sv *SVGView) ConstrainPoint(st, rawpt math32.Vector2) (math32.Vector2, boo
 }
 
 // DragMove is when dragging a selection for moving
-func (sv *SVGView) DragMove(e events.Event) <span class="cov0" title="0">{
+func (sv *SVG) DragMove(e events.Event) <span class="cov0" title="0">{
         es := sv.EditState()
 
         InactivateSprites(sv, SpAlignMatch)
@@ -19217,7 +19217,7 @@ func ProportionalBBox(bb, orig math32.Box2) math32.Box2 <span class="cov0" title
 }
 
 // SpriteReshapeDrag processes a mouse reshape drag event on a selection sprite
-func (sv *SVGView) SpriteReshapeDrag(sp Sprites, e events.Event) <span class="cov0" title="0">{
+func (sv *SVG) SpriteReshapeDrag(sp Sprites, e events.Event) <span class="cov0" title="0">{
         es := sv.EditState()
 
         InactivateSprites(sv, SpAlignMatch)
@@ -19310,7 +19310,7 @@ func (sv *SVGView) SpriteReshapeDrag(sp Sprites, e events.Event) <span class="co
 }
 
 // SpriteRotateDrag processes a mouse rotate drag event on a selection sprite
-func (sv *SVGView) SpriteRotateDrag(sp Sprites, delta image.Point) <span class="cov0" title="0">{
+func (sv *SVG) SpriteRotateDrag(sp Sprites, delta image.Point) <span class="cov0" title="0">{
         fmt.Println("rotate", delta)
         es := sv.EditState()
         if !es.InAction() </span><span class="cov0" title="0">{
@@ -21156,7 +21156,7 @@ type PathNode struct {
 }
 
 // PathNodes returns the PathNode data for given path data, and a list of indexes where commands start
-func (sv *SVGView) PathNodes(path *svg.Path) ([]*PathNode, []int) <span class="cov0" title="0">{
+func (sv *SVG) PathNodes(path *svg.Path) ([]*PathNode, []int) <span class="cov0" title="0">{
         svoff := math32.Vector2FromPoint(sv.Geom.ContentBBox.Min)
         pxf := path.ParTransform(true) // include self
 
@@ -21181,7 +21181,7 @@ func (sv *SVGView) PathNodes(path *svg.Path) ([]*PathNode, []int) <span class="c
         <span class="cov0" title="0">return nc, cidxs</span>
 }
 
-func (sv *SVGView) UpdateNodeSprites() <span class="cov0" title="0">{
+func (sv *SVG) UpdateNodeSprites() <span class="cov0" title="0">{
         es := sv.EditState()
         prvn := es.NNodeSprites
 
@@ -21199,7 +21199,7 @@ func (sv *SVGView) UpdateNodeSprites() <span class="cov0" title="0">{
 
         for i, pn := range es.PathNodes </span><span class="cov0" title="0">{
                 //         sp := SpriteConnectEvent(win, SpNodePoint, SpUnk, i, image.ZP, sv.This, func(recv, send tree.Node, sig int64, d any) {
-                //                 ssvg := recv.Embed(KiT_SVGView).(*SVGView)
+                //                 ssvg := recv.Embed(KiT_SVG).(*SVG)
                 //                 ssvg.NodeSpriteEvent(idx, events.EventType(sig), d)
                 //         })
                 sp := Sprite(sv, SpNodePoint, SpUnk, i, image.Point{})
@@ -21216,7 +21216,7 @@ func (sv *SVGView) UpdateNodeSprites() <span class="cov0" title="0">{
         <span class="cov0" title="0">sv.VectorView.UpdateNodeToolbar()</span>
 }
 
-func (sv *SVGView) RemoveNodeSprites() <span class="cov0" title="0">{
+func (sv *SVG) RemoveNodeSprites() <span class="cov0" title="0">{
         es := sv.EditState()
         sprites := &amp;sv.Scene.Stage.Sprites
         for i := 0; i &lt; es.NNodeSprites; i++ </span><span class="cov0" title="0">{
@@ -21230,7 +21230,7 @@ func (sv *SVGView) RemoveNodeSprites() <span class="cov0" title="0">{
 }
 
 /*
-func (sv *SVGView) NodeSpriteEvent(idx int, et events.Type, d any) {
+func (sv *SVG) NodeSpriteEvent(idx int, et events.Type, d any) {
         // win := sv.VectorView.ParentWindow()
         // es := sv.EditState()
         // es.SelNoDrag = false
@@ -21257,7 +21257,7 @@ func (sv *SVGView) NodeSpriteEvent(idx int, et events.Type, d any) {
 // and all following points up to cmd = z or m are moved in the opposite
 // direction to compensate, so only the one point is moved in effect.
 // svoff is the window starting vector coordinate for view.
-func (sv *SVGView) PathNodeSetOnePoint(path *svg.Path, pts []*PathNode, pidx int, dv math32.Vector2, svoff math32.Vector2) <span class="cov0" title="0">{
+func (sv *SVG) PathNodeSetOnePoint(path *svg.Path, pts []*PathNode, pidx int, dv math32.Vector2, svoff math32.Vector2) <span class="cov0" title="0">{
         for i := pidx; i &lt; len(pts); i++ </span><span class="cov0" title="0">{
                 pn := pts[i]
                 wbmin := math32.Vector2FromPoint(path.BBox.Min)
@@ -21278,7 +21278,7 @@ func (sv *SVGView) PathNodeSetOnePoint(path *svg.Path, pts []*PathNode, pidx int
 // PathNodeSetPoint sets data point for path node to given new point value
 // which is in *absolute* (but local) coordinates -- translates into
 // relative coordinates as needed.
-func (sv *SVGView) PathNodeSetPoint(path *svg.Path, pn *PathNode, npt math32.Vector2) <span class="cov0" title="0">{
+func (sv *SVG) PathNodeSetPoint(path *svg.Path, pn *PathNode, npt math32.Vector2) <span class="cov0" title="0">{
         if pn.Index == 1 || !svg.PathCmdIsRel(pn.Cmd) </span><span class="cov0" title="0">{ // abs
                 switch pn.Cmd </span>{
                 case svg.PcH:<span class="cov0" title="0">
@@ -21304,7 +21304,7 @@ func (sv *SVGView) PathNodeSetPoint(path *svg.Path, pn *PathNode, npt math32.Vec
 
 /*
 // SpriteNodeDrag processes a mouse node drag event on a path node sprite
-func (sv *SVGView) SpriteNodeDrag(idx int, win *core.Window, me *mouse.DragEvent) {
+func (sv *SVG) SpriteNodeDrag(idx int, win *core.Window, me *mouse.DragEvent) {
         es := sv.EditState()
         if !es.InAction() {
                 sv.ManipStart("NodeAdj", es.ActivePath.Nm)
@@ -21406,7 +21406,7 @@ func (ps *PhysSize) SetToStandardSize() error <span class="cov0" title="0">{
 }
 
 // SetFromSVG sets from svg
-func (ps *PhysSize) SetFromSVG(sv *SVGView) <span class="cov0" title="0">{
+func (ps *PhysSize) SetFromSVG(sv *SVG) <span class="cov0" title="0">{
         ps.Size.X = sv.SSVG().PhysicalWidth.Value
         ps.Units = sv.SSVG().PhysicalWidth.Unit
         ps.Size.Y = sv.SSVG().PhysicalHeight.Value
@@ -21415,7 +21415,7 @@ func (ps *PhysSize) SetFromSVG(sv *SVGView) <span class="cov0" title="0">{
 }</span>
 
 // SetToSVG sets svg from us
-func (ps *PhysSize) SetToSVG(sv *SVGView) <span class="cov0" title="0">{
+func (ps *PhysSize) SetToSVG(sv *SVG) <span class="cov0" title="0">{
         sv.SSVG().PhysicalWidth.Set(ps.Size.X, ps.Units)
         sv.SSVG().PhysicalHeight.Set(ps.Size.Y, ps.Units)
         sv.Root().ViewBox.Size = ps.Size
@@ -22038,7 +22038,7 @@ func (gv *VectorView) UpdateSelectToolbar() <span class="cov0" title="0">{
 }</span>
 
 // UpdateSelect should be called whenever selection changes
-func (sv *SVGView) UpdateSelect() <span class="cov0" title="0">{
+func (sv *SVG) UpdateSelect() <span class="cov0" title="0">{
         es := sv.EditState()
         sv.VectorView.UpdateTabs()
         sv.VectorView.UpdateSelectToolbar()
@@ -22052,14 +22052,14 @@ func (sv *SVGView) UpdateSelect() <span class="cov0" title="0">{
         <span class="cov0" title="0">sv.NeedsRender()</span>
 }
 
-func (sv *SVGView) RemoveSelSprites() <span class="cov0" title="0">{
+func (sv *SVG) RemoveSelSprites() <span class="cov0" title="0">{
         InactivateSprites(sv, SpReshapeBBox)
         InactivateSprites(sv, SpSelBBox)
         es := sv.EditState()
         es.NSelectSprites = 0
 }</span>
 
-func (sv *SVGView) UpdateSelSprites() <span class="cov0" title="0">{
+func (sv *SVG) UpdateSelSprites() <span class="cov0" title="0">{
         es := sv.EditState()
         es.UpdateSelectBBox()
         if !es.HasSelected() </span><span class="cov0" title="0">{
@@ -22092,7 +22092,7 @@ func (sv *SVGView) UpdateSelSprites() <span class="cov0" title="0">{
         // win.UpdateSig()
 }
 
-func (sv *SVGView) SetSelSpritePos() <span class="cov0" title="0">{
+func (sv *SVG) SetSelSpritePos() <span class="cov0" title="0">{
         es := sv.EditState()
         nsel := es.NSelectSprites
 
@@ -22124,7 +22124,7 @@ func (sv *SVGView) SetSelSpritePos() <span class="cov0" title="0">{
 }
 
 // SetBBoxSpritePos sets positions of given type of sprites
-func (sv *SVGView) SetBBoxSpritePos(typ Sprites, idx int, bbox math32.Box2) <span class="cov0" title="0">{
+func (sv *SVG) SetBBoxSpritePos(typ Sprites, idx int, bbox math32.Box2) <span class="cov0" title="0">{
         bbox.Min.SetAdd(math32.Vector2FromPoint(sv.Geom.ContentBBox.Min))
         bbox.Max.SetAdd(math32.Vector2FromPoint(sv.Geom.ContentBBox.Min))
 
@@ -22155,7 +22155,7 @@ func (sv *SVGView) SetBBoxSpritePos(typ Sprites, idx int, bbox math32.Box2) <spa
 }
 
 /*
-func (sv *SVGView) SelSpriteEvent(sp Sprites, et events.EventType, d any) {
+func (sv *SVG) SelSpriteEvent(sp Sprites, et events.EventType, d any) {
         win := sv.VectorView.ParentWindow()
         es := sv.EditState()
         es.SelNoDrag = false
@@ -22185,7 +22185,7 @@ func (sv *SVGView) SelSpriteEvent(sp Sprites, et events.EventType, d any) {
 */
 
 // SetRubberBand updates the rubber band position.
-func (sv *SVGView) SetRubberBand(cur image.Point) <span class="cov0" title="0">{
+func (sv *SVG) SetRubberBand(cur image.Point) <span class="cov0" title="0">{
         es := sv.EditState()
 
         if !es.InAction() </span><span class="cov0" title="0">{
@@ -22490,7 +22490,7 @@ func (gv *VectorView) SelectSetHeight(ht float32) <span class="cov0" title="0">{
 
 // SelectWithinBBox returns a list of all nodes whose BBox is fully contained
 // within the given BBox. SVG version excludes layer groups.
-func (sv *SVGView) SelectWithinBBox(bbox image.Rectangle, leavesOnly bool) []svg.Node <span class="cov0" title="0">{
+func (sv *SVG) SelectWithinBBox(bbox image.Rectangle, leavesOnly bool) []svg.Node <span class="cov0" title="0">{
         var rval []svg.Node
         var curlay tree.Node
         svg.SVGWalkDownNoDefs(sv.Root(), func(n svg.Node, nb *svg.NodeBase) bool </span><span class="cov0" title="0">{
@@ -22537,7 +22537,7 @@ func (sv *SVGView) SelectWithinBBox(bbox image.Rectangle, leavesOnly bool) []svg
 // if leavesOnly, only terminal leaves (no children) are included
 // if excludeSel, any leaf nodes that are within the current edit selection are
 // excluded,
-func (sv *SVGView) SelectContainsPoint(pt image.Point, leavesOnly, excludeSel bool) svg.Node <span class="cov0" title="0">{
+func (sv *SVG) SelectContainsPoint(pt image.Point, leavesOnly, excludeSel bool) svg.Node <span class="cov0" title="0">{
         pt = pt.Sub(sv.Geom.ContentBBox.Min)
         es := sv.EditState()
         var curlay tree.Node
@@ -23232,8 +23232,8 @@ import (
         "cogentcore.org/core/types"
 )
 
-// SVGView is the element for viewing, interacting with the SVG
-type SVGView struct {
+// SVG is the element for viewing and interacting with the SVG.
+type SVG struct {
         core.SVG
 
         // the parent vectorview
@@ -23267,7 +23267,7 @@ type SVGView struct {
         bgVectorEff float32 `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
 }
 
-func (sv *SVGView) Init() <span class="cov0" title="0">{
+func (sv *SVG) Init() <span class="cov0" title="0">{
         sv.SVG.Init()
         sv.SetReadOnly(false)
         sv.Grid = Settings.Size.Grid
@@ -23276,7 +23276,7 @@ func (sv *SVGView) Init() <span class="cov0" title="0">{
         sv.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
                 kc := e.KeyChord()
                 if core.DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
-                        fmt.Printf("SVGView KeyInput: %v\n", sv.Path())
+                        fmt.Printf("SVG KeyInput: %v\n", sv.Path())
                 }</span>
                 <span class="cov0" title="0">kf := keymap.Of(kc)
                 switch kf </span>{
@@ -23412,17 +23412,17 @@ func (sv *SVGView) Init() <span class="cov0" title="0">{
 }
 
 // SSVG returns the underlying [svg.SVG].
-func (sv *SVGView) SSVG() *svg.SVG <span class="cov0" title="0">{
+func (sv *SVG) SSVG() *svg.SVG <span class="cov0" title="0">{
         return sv.SVG.SVG
 }</span>
 
 // Root returns the root [svg.SVGNode].
-func (sv *SVGView) Root() *svg.SVGNode <span class="cov0" title="0">{
+func (sv *SVG) Root() *svg.SVGNode <span class="cov0" title="0">{
         return sv.SVG.SVG.Root
 }</span>
 
 // EditState returns the EditState for this view
-func (sv *SVGView) EditState() *EditState <span class="cov0" title="0">{
+func (sv *SVG) EditState() *EditState <span class="cov0" title="0">{
         if sv.VectorView == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
@@ -23430,16 +23430,16 @@ func (sv *SVGView) EditState() *EditState <span class="cov0" title="0">{
 }
 
 // UpdateView updates the view, optionally with a full re-render
-func (sv *SVGView) UpdateView(full bool) <span class="cov0" title="0">{ // TODO(config)
+func (sv *SVG) UpdateView(full bool) <span class="cov0" title="0">{ // TODO(config)
         sv.UpdateSelSprites()
 }</span>
 
 /*
-func (sv *SVGView) MouseHover() {
+func (sv *SVG) MouseHover() {
         sv.ConnectEvent(oswin.MouseHoverEvent, core.RegPri, func(recv, send tree.Node, sig int64, d any) {
                 me := d.(*mouse.HoverEvent)
                 me.SetHandled()
-                ssvg := recv.Embed(KiT_SVGView).(*SVGView)
+                ssvg := recv.Embed(KiT_SVG).(*SVG)
                 obj := ssvg.FirstContainingPoint(me.Where, true)
                 if obj != nil {
                         pos := me.Where
@@ -23451,7 +23451,7 @@ func (sv *SVGView) MouseHover() {
 */
 
 // ContentsBBox returns the object-level box of the entire contents
-func (sv *SVGView) ContentsBBox() math32.Box2 <span class="cov0" title="0">{
+func (sv *SVG) ContentsBBox() math32.Box2 <span class="cov0" title="0">{
         bbox := math32.Box2{}
         bbox.SetEmpty()
         sv.WalkDown(func(n tree.Node) bool </span><span class="cov0" title="0">{
@@ -23490,7 +23490,7 @@ func (sv *SVGView) ContentsBBox() math32.Box2 <span class="cov0" title="0">{
 
 // TransformAllLeaves transforms all the leaf items in the drawing (not groups)
 // uses ApplyDeltaTransform manipulation.
-func (sv *SVGView) TransformAllLeaves(trans math32.Vector2, scale math32.Vector2, rot float32, pt math32.Vector2) <span class="cov0" title="0">{
+func (sv *SVG) TransformAllLeaves(trans math32.Vector2, scale math32.Vector2, rot float32, pt math32.Vector2) <span class="cov0" title="0">{
         sv.WalkDown(func(n tree.Node) bool </span><span class="cov0" title="0">{
                 if n == sv.This </span><span class="cov0" title="0">{
                         return tree.Continue
@@ -23519,7 +23519,7 @@ func (sv *SVGView) TransformAllLeaves(trans math32.Vector2, scale math32.Vector2
 }
 
 // ZoomToPage sets the scale to fit the current viewbox
-func (sv *SVGView) ZoomToPage(width bool) <span class="cov0" title="0">{
+func (sv *SVG) ZoomToPage(width bool) <span class="cov0" title="0">{
         vb := math32.Vector2FromPoint(sv.Root().BBox.Size())
         if vb == (math32.Vector2{}) </span><span class="cov0" title="0">{
                 return
@@ -23539,7 +23539,7 @@ func (sv *SVGView) ZoomToPage(width bool) <span class="cov0" title="0">{
 }
 
 // ZoomToContents sets the scale to fit the current contents into view
-func (sv *SVGView) ZoomToContents(width bool) <span class="cov0" title="0">{
+func (sv *SVG) ZoomToContents(width bool) <span class="cov0" title="0">{
         vb := math32.Vector2FromPoint(sv.Root().BBox.Size())
         if vb == (math32.Vector2{}) </span><span class="cov0" title="0">{
                 return
@@ -23565,7 +23565,7 @@ func (sv *SVGView) ZoomToContents(width bool) <span class="cov0" title="0">{
 // including moving everything to start at upper-left corner,
 // optionally preserving the current grid offset, so grid snapping
 // is preserved -- recommended.
-func (sv *SVGView) ResizeToContents(grid_off bool) <span class="cov0" title="0">{
+func (sv *SVG) ResizeToContents(grid_off bool) <span class="cov0" title="0">{
         sv.UndoSave("ResizeToContents", "")
         sv.ZoomToPage(false)
         sv.UpdateView(true)
@@ -23597,7 +23597,7 @@ func (sv *SVGView) ResizeToContents(grid_off bool) <span class="cov0" title="0">
 // ZoomAt updates the scale and translate parameters at given point
 // by given delta: + means zoom in, - means zoom out,
 // delta should always be &lt; 1)
-func (sv *SVGView) ZoomAt(pt image.Point, delta float32) <span class="cov0" title="0">{
+func (sv *SVG) ZoomAt(pt image.Point, delta float32) <span class="cov0" title="0">{
         sc := float32(1)
         if delta &gt; 1 </span><span class="cov0" title="0">{
                 sc += delta
@@ -23618,13 +23618,13 @@ func (sv *SVGView) ZoomAt(pt image.Point, delta float32) <span class="cov0" titl
 }
 
 // SetTransform sets the transform based on Trans and Scale values
-func (sv *SVGView) SetTransform() <span class="cov0" title="0">{
+func (sv *SVG) SetTransform() <span class="cov0" title="0">{
         sv.SetProperty("transform", fmt.Sprintf("scale(%v,%v) translate(%v,%v)", sv.Scale, sv.Scale, sv.Trans.X, sv.Trans.Y))
 }</span>
 
 // MetaData returns the overall metadata and grid if present.
 // if mknew is true, it will create new ones if not found.
-func (sv *SVGView) MetaData(mknew bool) (main, grid *svg.MetaData) <span class="cov0" title="0">{
+func (sv *SVG) MetaData(mknew bool) (main, grid *svg.MetaData) <span class="cov0" title="0">{
         if sv.NumChildren() &gt; 0 </span><span class="cov0" title="0">{
                 kd := sv.Root().Children[0]
                 if md, ismd := kd.(*svg.MetaData); ismd </span><span class="cov0" title="0">{
@@ -23654,7 +23654,7 @@ func (sv *SVGView) MetaData(mknew bool) (main, grid *svg.MetaData) <span class="
 }
 
 // SetMetaData sets meta data of drawing
-func (sv *SVGView) SetMetaData() <span class="cov0" title="0">{
+func (sv *SVG) SetMetaData() <span class="cov0" title="0">{
         es := sv.EditState()
         nv, gr := sv.MetaData(true)
 
@@ -23691,7 +23691,7 @@ func (sv *SVGView) SetMetaData() <span class="cov0" title="0">{
 }</span>
 
 // ReadMetaData reads meta data of drawing
-func (sv *SVGView) ReadMetaData() <span class="cov0" title="0">{
+func (sv *SVG) ReadMetaData() <span class="cov0" title="0">{
         es := sv.EditState()
         nv, gr := sv.MetaData(false)
         if nv == nil </span><span class="cov0" title="0">{
@@ -23728,12 +23728,12 @@ func (sv *SVGView) ReadMetaData() <span class="cov0" title="0">{
 //  ContextMenu / Actions
 
 // EditNode opens a form editor on node
-func (sv *SVGView) EditNode(kn tree.Node) {<span class="cov0" title="0">
+func (sv *SVG) EditNode(kn tree.Node) {<span class="cov0" title="0">
         // core.FormDialog(sv, kn, "SVG Element View", true) // TODO:
 }</span>
 
 // MakeNodeContextMenu makes the menu of options for context right click
-func (sv *SVGView) MakeNodeContextMenu(m *core.Scene, kn tree.Node) <span class="cov0" title="0">{
+func (sv *SVG) MakeNodeContextMenu(m *core.Scene, kn tree.Node) <span class="cov0" title="0">{
         core.NewButton(m).SetText("Edit").SetIcon(icons.Edit).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                 sv.EditNode(kn)
         }</span>)
@@ -23750,7 +23750,7 @@ func (sv *SVGView) MakeNodeContextMenu(m *core.Scene, kn tree.Node) <span class=
 }
 
 // ContextMenuPos returns position to use for context menu, based on input position
-func (sv *SVGView) NodeContextMenuPos(pos image.Point) image.Point <span class="cov0" title="0">{
+func (sv *SVG) NodeContextMenuPos(pos image.Point) image.Point <span class="cov0" title="0">{
         if pos != image.ZP </span><span class="cov0" title="0">{
                 return pos
         }</span>
@@ -23764,7 +23764,7 @@ func (sv *SVGView) NodeContextMenuPos(pos image.Point) image.Point <span class="
 // Undo
 
 // UndoSave save current state for potential undo
-func (sv *SVGView) UndoSave(action, data string) <span class="cov0" title="0">{
+func (sv *SVG) UndoSave(action, data string) <span class="cov0" title="0">{
         es := sv.EditState()
         if es == nil </span><span class="cov0" title="0">{
                 return
@@ -23777,7 +23777,7 @@ func (sv *SVGView) UndoSave(action, data string) <span class="cov0" title="0">{
 }
 
 // UndoSaveReplace save current state to replace current
-func (sv *SVGView) UndoSaveReplace(action, data string) <span class="cov0" title="0">{
+func (sv *SVG) UndoSaveReplace(action, data string) <span class="cov0" title="0">{
         es := sv.EditState()
         b := &amp;bytes.Buffer{}
         errors.Log(jsonx.Write(sv.Root(), b))
@@ -23786,7 +23786,7 @@ func (sv *SVGView) UndoSaveReplace(action, data string) <span class="cov0" title
 }</span>
 
 // Undo undoes one step, returning the action that was undone
-func (sv *SVGView) Undo() string <span class="cov0" title="0">{
+func (sv *SVG) Undo() string <span class="cov0" title="0">{
         es := sv.EditState()
         es.ResetSelected()
         if es.Undos.MustSaveUndoStart() </span><span class="cov0" title="0">{ // need to save current state!
@@ -23807,7 +23807,7 @@ func (sv *SVGView) Undo() string <span class="cov0" title="0">{
 }
 
 // Redo redoes one step, returning the action that was redone
-func (sv *SVGView) Redo() string <span class="cov0" title="0">{
+func (sv *SVG) Redo() string <span class="cov0" title="0">{
         es := sv.EditState()
         es.ResetSelected()
         act, _, state := es.Undos.Redo()
@@ -23826,7 +23826,7 @@ func (sv *SVGView) Redo() string <span class="cov0" title="0">{
 
 // ShowAlignMatches draws the align matches as given
 // between BBox Min - Max.  typs are corresponding bounding box sources.
-func (sv *SVGView) ShowAlignMatches(pts []image.Rectangle, typs []BBoxPoints) {<span class="cov0" title="0">
+func (sv *SVG) ShowAlignMatches(pts []image.Rectangle, typs []BBoxPoints) {<span class="cov0" title="0">
         // win := sv.VectorView.ParentWindow()
 
         // sz := min(len(pts), 8)
@@ -23840,7 +23840,7 @@ func (sv *SVGView) ShowAlignMatches(pts []image.Rectangle, typs []BBoxPoints) {<
 
 // DepthMap returns a map of all nodes and their associated depth count
 // counting up from 0 as the deepest, first drawn node.
-func (sv *SVGView) DepthMap() map[tree.Node]int <span class="cov0" title="0">{
+func (sv *SVG) DepthMap() map[tree.Node]int <span class="cov0" title="0">{
         m := make(map[tree.Node]int)
         depth := 0
         n := tree.Next(sv.This)
@@ -23856,7 +23856,7 @@ func (sv *SVGView) DepthMap() map[tree.Node]int <span class="cov0" title="0">{
 // New objects
 
 // SetSVGName sets the name of the element to standard type + id name
-func (sv *SVGView) SetSVGName(el svg.Node) <span class="cov0" title="0">{
+func (sv *SVG) SetSVGName(el svg.Node) <span class="cov0" title="0">{
         nwid := sv.SSVG().NewUniqueID()
         nwnm := fmt.Sprintf("%s%d", el.SVGName(), nwid)
         el.AsTree().SetName(nwnm)
@@ -23864,7 +23864,7 @@ func (sv *SVGView) SetSVGName(el svg.Node) <span class="cov0" title="0">{
 
 // NewEl makes a new SVG element, giving it a new unique name.
 // Uses currently active layer if set.
-func (sv *SVGView) NewEl(typ *types.Type) svg.Node <span class="cov0" title="0">{
+func (sv *SVG) NewEl(typ *types.Type) svg.Node <span class="cov0" title="0">{
         es := sv.EditState()
         parent := tree.Node(sv.Root())
         if es.CurLayer != "" </span><span class="cov0" title="0">{
@@ -23885,7 +23885,7 @@ func (sv *SVGView) NewEl(typ *types.Type) svg.Node <span class="cov0" title="0">
 }
 
 // NewElDrag makes a new SVG element during the drag operation
-func (sv *SVGView) NewElDrag(typ *types.Type, start, end image.Point) svg.Node <span class="cov0" title="0">{
+func (sv *SVG) NewElDrag(typ *types.Type, start, end image.Point) svg.Node <span class="cov0" title="0">{
         minsz := float32(10)
         es := sv.EditState()
         dv := math32.Vector2FromPoint(end.Sub(start))
@@ -23913,7 +23913,7 @@ func (sv *SVGView) NewElDrag(typ *types.Type, start, end image.Point) svg.Node <
 }
 
 // NewText makes a new Text element with embedded tspan
-func (sv *SVGView) NewText(start, end image.Point) svg.Node <span class="cov0" title="0">{
+func (sv *SVG) NewText(start, end image.Point) svg.Node <span class="cov0" title="0">{
         es := sv.EditState()
         sv.ManipStart("NewText", "")
         nr := sv.NewEl(svg.TextType)
@@ -23942,7 +23942,7 @@ func (sv *SVGView) NewText(start, end image.Point) svg.Node <span class="cov0" t
 }</span>
 
 // NewPath makes a new SVG Path element during the drag operation
-func (sv *SVGView) NewPath(start, end image.Point) *svg.Path <span class="cov0" title="0">{
+func (sv *SVG) NewPath(start, end image.Point) *svg.Path <span class="cov0" title="0">{
         minsz := float32(10)
         es := sv.EditState()
         dv := math32.Vector2FromPoint(end.Sub(start))
@@ -23982,7 +23982,7 @@ func (sv *SVGView) NewPath(start, end image.Point) *svg.Path <span class="cov0" 
 
 // Gradients returns the currently defined gradients with stops
 // that are shared among obj-specific ones
-func (sv *SVGView) Gradients() []*Gradient <span class="cov0" title="0">{
+func (sv *SVG) Gradients() []*Gradient <span class="cov0" title="0">{
         gl := make([]*Gradient, 0)
         for _, gii := range sv.SSVG().Defs.Children </span><span class="cov0" title="0">{
                 g, ok := gii.(*svg.Gradient)
@@ -24000,7 +24000,7 @@ func (sv *SVGView) Gradients() []*Gradient <span class="cov0" title="0">{
 }
 
 // UpdateGradients update SVG gradients from given gradient list
-func (sv *SVGView) UpdateGradients(gl []*Gradient) <span class="cov0" title="0">{
+func (sv *SVG) UpdateGradients(gl []*Gradient) <span class="cov0" title="0">{
         nms := make(map[string]bool)
         for _, gr := range gl </span><span class="cov0" title="0">{
                 if _, has := nms[gr.Name]; has </span><span class="cov0" title="0">{
@@ -24031,7 +24031,7 @@ func (sv *SVGView) UpdateGradients(gl []*Gradient) <span class="cov0" title="0">
 ///////////////////////////////////////////////////////////////////////
 //  Bg render
 
-// func (sv *SVGView) Render() {
+// func (sv *SVG) Render() {
 //         if sv.PushBounds() {
 //                 sv.SSVG().IsRendering = true
 //                 sv.FillViewportWithBg()
@@ -24045,13 +24045,13 @@ func (sv *SVGView) UpdateGradients(gl []*Gradient) <span class="cov0" title="0">
 //         }
 // }
 
-func (sv *SVGView) BgNeedsUpdate() bool <span class="cov0" title="0">{
+func (sv *SVG) BgNeedsUpdate() bool <span class="cov0" title="0">{
         update := sv.EnsureBgSize() || (sv.Trans != sv.bgTrans) || (sv.Scale != sv.bgScale) || (sv.VectorEff != sv.bgVectorEff)
         // fmt.Printf("update: %v\n", update)
         return update
 }</span>
 
-func (sv *SVGView) FillViewportWithBg() <span class="cov0" title="0">{
+func (sv *SVG) FillViewportWithBg() <span class="cov0" title="0">{
         if sv.BgNeedsUpdate() </span><span class="cov0" title="0">{
                 sv.RenderBg()
         }</span>
@@ -24059,7 +24059,7 @@ func (sv *SVGView) FillViewportWithBg() <span class="cov0" title="0">{
 }
 
 // EnsureBgSize ensures Bg is set to the right size -- returns true if resized
-func (sv *SVGView) EnsureBgSize() bool <span class="cov0" title="0">{
+func (sv *SVG) EnsureBgSize() bool <span class="cov0" title="0">{
         sz := sv.Geom.ContentBBox.Size()
         if sv.BgPixels != nil </span><span class="cov0" title="0">{
                 ib := sv.BgPixels.Bounds().Size()
@@ -24076,7 +24076,7 @@ func (sv *SVGView) EnsureBgSize() bool <span class="cov0" title="0">{
 }
 
 // UpdateVectorEff updates the GirdEff value based on current scale
-func (sv *SVGView) UpdateVectorEff() <span class="cov0" title="0">{
+func (sv *SVG) UpdateVectorEff() <span class="cov0" title="0">{
         sv.VectorEff = sv.Grid
         sp := sv.VectorEff * sv.Scale
         for sp &lt;= 2*(float32(Settings.SnapTol)+1) </span><span class="cov0" title="0">{
@@ -24086,7 +24086,7 @@ func (sv *SVGView) UpdateVectorEff() <span class="cov0" title="0">{
 }
 
 // RenderBg renders our background image
-func (sv *SVGView) RenderBg() {<span class="cov0" title="0">
+func (sv *SVG) RenderBg() {<span class="cov0" title="0">
         /*
                 rs := &amp;sv.BgRender
                 pc := &amp;rs.Paint
@@ -24972,18 +24972,18 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Prefer
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.ColorSettings", IDName: "color-settings", Doc: "ColorSettings for", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "Background", Doc: "drawing background color"}, {Name: "Border", Doc: "border color of the drawing"}, {Name: "Vector", Doc: "grid line color"}}})
 
-// SVGViewType is the [types.Type] for [SVGView]
-var SVGViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.SVGView", IDName: "svg-view", Doc: "SVGView is the element for viewing, interacting with the SVG", Embeds: []types.Field{{Name: "SVG"}}, Fields: []types.Field{{Name: "VectorView", Doc: "the parent vectorview"}, {Name: "Trans", Doc: "view translation offset (from dragging)"}, {Name: "Scale", Doc: "view scaling (from zooming)"}, {Name: "Grid", Doc: "grid spacing, in native ViewBox units"}, {Name: "VectorEff", Doc: "effective grid spacing given Scale level"}, {Name: "BgPixels", Doc: "background pixels, includes page outline and grid"}, {Name: "bgTrans", Doc: "bg rendered translation"}, {Name: "bgScale", Doc: "bg rendered scale"}, {Name: "bgVectorEff", Doc: "bg rendered grid"}}, Instance: &amp;SVGView{}})
+// SVGType is the [types.Type] for [SVG]
+var SVGType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.SVG", IDName: "svg", Doc: "SVG is the element for viewing and interacting with the SVG.", Embeds: []types.Field{{Name: "SVG"}}, Fields: []types.Field{{Name: "VectorView", Doc: "the parent vectorview"}, {Name: "Trans", Doc: "view translation offset (from dragging)"}, {Name: "Scale", Doc: "view scaling (from zooming)"}, {Name: "Grid", Doc: "grid spacing, in native ViewBox units"}, {Name: "VectorEff", Doc: "effective grid spacing given Scale level"}, {Name: "BgPixels", Doc: "background pixels, includes page outline and grid"}, {Name: "bgTrans", Doc: "bg rendered translation"}, {Name: "bgScale", Doc: "bg rendered scale"}, {Name: "bgVectorEff", Doc: "bg rendered grid"}}, Instance: &amp;SVG{}})
 
-// NewSVGView returns a new [SVGView] with the given optional parent:
-// SVGView is the element for viewing, interacting with the SVG
-func NewSVGView(parent ...tree.Node) *SVGView <span class="cov0" title="0">{ return tree.New[*SVGView](parent...) }</span>
+// NewSVG returns a new [SVG] with the given optional parent:
+// SVG is the element for viewing and interacting with the SVG.
+func NewSVG(parent ...tree.Node) *SVG <span class="cov0" title="0">{ return tree.New[*SVG](parent...) }</span>
 
-// NodeType returns the [*types.Type] of [SVGView]
-func (t *SVGView) NodeType() *types.Type <span class="cov0" title="0">{ return SVGViewType }</span>
+// NodeType returns the [*types.Type] of [SVG]
+func (t *SVG) NodeType() *types.Type <span class="cov0" title="0">{ return SVGType }</span>
 
-// New returns a new [*SVGView] value
-func (t *SVGView) New() tree.Node <span class="cov0" title="0">{ return &amp;SVGView{} }</span>
+// New returns a new [*SVG] value
+func (t *SVG) New() tree.Node <span class="cov0" title="0">{ return &amp;SVG{} }</span>
 
 // TreeType is the [types.Type] for [Tree]
 var TreeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Tree", IDName: "tree", Doc: "Tree is a Tree that knows how to operate on FileNode nodes", Embeds: []types.Field{{Name: "Tree"}}, Fields: []types.Field{{Name: "VectorView", Doc: "the parent vectorview"}}, Instance: &amp;Tree{}})
@@ -25111,7 +25111,7 @@ func (vv *VectorView) Init() <span class="cov0" title="0">{
                                 })
                         })
 
-                        <span class="cov0" title="0">core.AddChildAt(w, "svg", func(w *SVGView) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">core.AddChildAt(w, "svg", func(w *SVG) </span><span class="cov0" title="0">{
                                 w.VectorView = vv
                                 w.UpdateGradients(vv.EditState.Gradients)
                         }</span>)
@@ -25429,9 +25429,9 @@ func (vv *VectorView) Tree() *Tree <span class="cov0" title="0">{
         return vv.LayerTree().ChildByName("tree-frame", 1).AsTree().Child(0).(*Tree)
 }</span>
 
-// SVG returns the [SVGView].
-func (vv *VectorView) SVG() *SVGView <span class="cov0" title="0">{
-        return vv.Splits().Child(1).(*SVGView)
+// SVG returns the [SVG].
+func (vv *VectorView) SVG() *SVG <span class="cov0" title="0">{
+        return vv.Splits().Child(1).(*SVG)
 }</span>
 
 // SSVG returns the underlying [svg.SVG].
