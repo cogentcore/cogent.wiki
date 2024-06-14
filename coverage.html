@@ -261,7 +261,7 @@
 				
 				<option value="file102">cogentcore.org/cogent/vector/typegen.go (0.0%)</option>
 				
-				<option value="file103">cogentcore.org/cogent/vector/vectorview.go (0.0%)</option>
+				<option value="file103">cogentcore.org/cogent/vector/vector.go (0.0%)</option>
 				
 				<option value="file104">cogentcore.org/cogent/web/cmd/web/web.go (0.0%)</option>
 				
@@ -16899,8 +16899,8 @@ type AlignView struct {
         // Anchor is the alignment anchor
         Anchor AlignAnchors
 
-        // the parent vectorview
-        VectorView *VectorView `copier:"-" json:"-" xml:"-" view:"-"`
+        // the parent vector
+        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
 }
 
 func (av *AlignView) Init() <span class="cov0" title="0">{
@@ -16942,7 +16942,7 @@ func (av *AlignView) Init() <span class="cov0" title="0">{
                                 w.SetIcon(icons.Icon(al.String())).SetType(core.ButtonTonal).
                                         SetTooltip(al.Desc()).
                                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                                av.VectorView.Align(av.Anchor, al)
+                                                av.Vector.Align(av.Anchor, al)
                                         }</span>)
                         })
                 }
@@ -16952,7 +16952,7 @@ func (av *AlignView) Init() <span class="cov0" title="0">{
 /////////////////////////////////////////////////////////////////////////
 //  Actions
 
-func (vv *VectorView) Align(aa AlignAnchors, al Aligns) <span class="cov0" title="0">{
+func (vv *Vector) Align(aa AlignAnchors, al Aligns) <span class="cov0" title="0">{
         astr := al.String()
         switch al </span>{
         case AlignRightAnchor:<span class="cov0" title="0">
@@ -16985,7 +16985,7 @@ func (vv *VectorView) Align(aa AlignAnchors, al Aligns) <span class="cov0" title
 
 // AlignAnchorBBox returns the bounding box for given type of align anchor
 // and the anchor node if non-nil
-func (vv *VectorView) AlignAnchorBBox(aa AlignAnchors) (image.Rectangle, svg.Node) <span class="cov0" title="0">{
+func (vv *Vector) AlignAnchorBBox(aa AlignAnchors) (image.Rectangle, svg.Node) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         sv := vv.SVG()
         svoff := sv.Root().BBox.Min
@@ -17008,7 +17008,7 @@ func (vv *VectorView) AlignAnchorBBox(aa AlignAnchors) (image.Rectangle, svg.Nod
 }
 
 // AlignMin aligns to min coordinate (Left, Top) in bbox
-func (vv *VectorView) AlignMin(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
+func (vv *Vector) AlignMin(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -17033,7 +17033,7 @@ func (vv *VectorView) AlignMin(aa AlignAnchors, dim math32.Dims, act string) <sp
         vv.ChangeMade()</span>
 }
 
-func (vv *VectorView) AlignMinAnchor(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
+func (vv *Vector) AlignMinAnchor(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -17058,7 +17058,7 @@ func (vv *VectorView) AlignMinAnchor(aa AlignAnchors, dim math32.Dims, act strin
         vv.ChangeMade()</span>
 }
 
-func (vv *VectorView) AlignMax(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
+func (vv *Vector) AlignMax(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -17083,7 +17083,7 @@ func (vv *VectorView) AlignMax(aa AlignAnchors, dim math32.Dims, act string) <sp
         vv.ChangeMade()</span>
 }
 
-func (vv *VectorView) AlignMaxAnchor(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
+func (vv *Vector) AlignMaxAnchor(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -17108,7 +17108,7 @@ func (vv *VectorView) AlignMaxAnchor(aa AlignAnchors, dim math32.Dims, act strin
         vv.ChangeMade()</span>
 }
 
-func (vv *VectorView) AlignCenter(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
+func (vv *Vector) AlignCenter(aa AlignAnchors, dim math32.Dims, act string) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -17744,19 +17744,19 @@ type EditState struct {
         // current path command indexes within PathNodes -- where the commands start
         PathCommands []int
 
-        // the parent vectorview
-        VectorView *VectorView `copier:"-" json:"-" xml:"-" view:"-"`
+        // the parent vector
+        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
 }
 
 // Init initializes the edit state -- e.g. after opening a new file
-func (es *EditState) Init(vv *VectorView) <span class="cov0" title="0">{
+func (es *EditState) Init(vv *Vector) <span class="cov0" title="0">{
         es.Action = ""
         es.ActData = ""
         es.CurLayer = ""
         es.Gradients = nil
         es.Undos.Reset()
         es.Changed = false
-        es.VectorView = vv
+        es.Vector = vv
 }</span>
 
 // InAction reports whether we currently doing an action
@@ -17893,7 +17893,7 @@ func (es *EditState) FirstSelectedPath() *svg.Path <span class="cov0" title="0">
 func (es *EditState) Select(itm svg.Node) <span class="cov0" title="0">{
         idx := len(es.Selected)
         ss := &amp;SelectedState{Order: idx}
-        itm.WriteGeom(es.VectorView.SSVG(), &amp;ss.InitGeom)
+        itm.WriteGeom(es.Vector.SSVG(), &amp;ss.InitGeom)
         if es.Selected == nil </span><span class="cov0" title="0">{
                 es.NewSelected()
         }</span>
@@ -18046,7 +18046,7 @@ func (es *EditState) DragSelStart(pos image.Point) <span class="cov0" title="0">
         es.DragSelectCurrentBBox = es.SelectBBox
         es.DragSelectEffectiveBBox = es.SelectBBox
         for itm, ss := range es.Selected </span><span class="cov0" title="0">{
-                itm.WriteGeom(es.VectorView.SSVG(), &amp;ss.InitGeom)
+                itm.WriteGeom(es.Vector.SSVG(), &amp;ss.InitGeom)
         }</span>
 }
 
@@ -18682,10 +18682,10 @@ func (ly *Layers) LayerIndexByName(nm string) int <span class="cov0" title="0">{
 }
 
 /////////////////////////////////////////////////////////////////
-//  VectorView
+//  Vector
 
 // FirstLayerIndex returns index of first layer group in svg
-func (vv *VectorView) FirstLayerIndex() int <span class="cov0" title="0">{
+func (vv *Vector) FirstLayerIndex() int <span class="cov0" title="0">{
         sv := vv.SVG()
         for i, kc := range sv.Root().Children </span><span class="cov0" title="0">{
                 if NodeIsLayer(kc) </span><span class="cov0" title="0">{
@@ -18695,7 +18695,7 @@ func (vv *VectorView) FirstLayerIndex() int <span class="cov0" title="0">{
         <span class="cov0" title="0">return min(1, len(sv.Root().Children))</span>
 }
 
-func (vv *VectorView) LayerViewSigs(lyv *core.Table) {<span class="cov0" title="0">
+func (vv *Vector) LayerViewSigs(lyv *core.Table) {<span class="cov0" title="0">
         // es := &amp;gv.EditState
         // sv := gv.SVG()
         // lyv.ViewSig.Connect(gv.This, func(recv, send tree.Node, sig int64, data any) {
@@ -18735,12 +18735,12 @@ func (vv *VectorView) LayerViewSigs(lyv *core.Table) {<span class="cov0" title="
         // })
 }</span>
 
-func (vv *VectorView) SyncLayers() <span class="cov0" title="0">{
+func (vv *Vector) SyncLayers() <span class="cov0" title="0">{
         sv := vv.SVG()
         vv.EditState.Layers.SyncLayers(sv)
 }</span>
 
-func (vv *VectorView) UpdateLayerView() <span class="cov0" title="0">{
+func (vv *Vector) UpdateLayerView() <span class="cov0" title="0">{
         vv.SyncLayers()
         es := &amp;vv.EditState
         lys := &amp;es.Layers
@@ -18760,7 +18760,7 @@ func (vv *VectorView) UpdateLayerView() <span class="cov0" title="0">{
 }
 
 // AddLayer adds a new layer
-func (vv *VectorView) AddLayer() <span class="cov0" title="0">{ //types:add
+func (vv *Vector) AddLayer() <span class="cov0" title="0">{ //types:add
         sv := vv.SVG()
         svr := sv.Root()
 
@@ -18826,19 +18826,19 @@ func NodeParentLayer(n tree.Node) tree.Node <span class="cov0" title="0">{
 
 // IsCurLayer returns true if given layer is the current layer
 // for creating items
-func (vv *VectorView) IsCurLayer(lay string) bool <span class="cov0" title="0">{
+func (vv *Vector) IsCurLayer(lay string) bool <span class="cov0" title="0">{
         return vv.EditState.CurLayer == lay
 }</span>
 
 // SetCurLayer sets the current layer for creating items to given one
-func (vv *VectorView) SetCurLayer(lay string) <span class="cov0" title="0">{
+func (vv *Vector) SetCurLayer(lay string) <span class="cov0" title="0">{
         vv.EditState.CurLayer = lay
         vv.SetStatus("set current layer to: " + lay)
 }</span>
 
 // ClearCurLayer clears the current layer for creating items if it
 // was set to the given layer name
-func (vv *VectorView) ClearCurLayer(lay string) <span class="cov0" title="0">{
+func (vv *Vector) ClearCurLayer(lay string) <span class="cov0" title="0">{
         if vv.EditState.CurLayer == lay </span><span class="cov0" title="0">{
                 vv.EditState.CurLayer = ""
                 vv.SetStatus("clear current layer from: " + lay)
@@ -18869,7 +18869,7 @@ func (sv *SVG) ManipStart(act, data string) <span class="cov0" title="0">{
         es := sv.EditState()
         es.ActStart(act, data)
         help := ActionHelpMap[act]
-        sv.VectorView.SetStatus(fmt.Sprintf("&lt;b&gt;%s&lt;/b&gt;: %s", act, help))
+        sv.Vector.SetStatus(fmt.Sprintf("&lt;b&gt;%s&lt;/b&gt;: %s", act, help))
         sv.UndoSave(act, data)
         es.ActUnlock()
 }</span>
@@ -18897,7 +18897,7 @@ func (sv *SVG) ManipDone() <span class="cov0" title="0">{
         es.ActDone()
         sv.UpdateView(true)
         sv.UpdateSelect()
-        sv.VectorView.ChangeMade()</span>
+        sv.Vector.ChangeMade()</span>
 }
 
 // ManipUpdate is called from goroutine: 'go sv.ManipUpdate()' to update the
@@ -20111,8 +20111,8 @@ type PaintView struct {
         // name of gradient with stops
         FillStops string
 
-        // the parent vectorview
-        VectorView *VectorView `copier:"-" json:"-" xml:"-" view:"-"`
+        // the parent vector
+        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
 }
 
 func (pv *PaintView) Init() <span class="cov0" title="0">{
@@ -20154,7 +20154,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         w.SetMin(0).SetStep(0.05).
                                 SetValue(sty.StrokeStyle.Width.Value).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                 if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                        pv.VectorView.SetStrokeWidth(pv.StrokeWidthProp(), false)
+                                        pv.Vector.SetStrokeWidth(pv.StrokeWidthProp(), false)
                                 }</span>
                         })
                 })
@@ -20164,7 +20164,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         w.SetEnum(sty.StrokeStyle.Width.Unit).
                                 OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                         if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.VectorView.SetStrokeWidth(pv.StrokeWidthProp(), false)
+                                                pv.Vector.SetStrokeWidth(pv.StrokeWidthProp(), false)
                                         }</span>
                                 })
                 })
@@ -20178,7 +20178,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         // dshcb.SetProp("width", units.NewCh(15))
                         w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                 if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                        pv.VectorView.SetDashProperties(pv.StrokeDashProp())
+                                        pv.Vector.SetDashProperties(pv.StrokeDashProp())
                                 }</span>
                         })
                 })
@@ -20192,7 +20192,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                         if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.VectorView.SetMarkerProperties(pv.MarkerProperties())
+                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
                                         }</span>
                                 })
                         })
@@ -20201,7 +20201,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // mscc.SetProp("width", units.NewCh(5))
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                         if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.VectorView.SetMarkerProperties(pv.MarkerProperties())
+                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
                                         }</span>
                                 })
                         })
@@ -20213,7 +20213,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                         if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.VectorView.SetMarkerProperties(pv.MarkerProperties())
+                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
                                         }</span>
                                 })
                         })
@@ -20222,7 +20222,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // mmcc.SetProp("width", units.NewCh(5))
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                         if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.VectorView.SetMarkerProperties(pv.MarkerProperties())
+                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
                                         }</span>
                                 })
                         })
@@ -20234,7 +20234,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                         if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.VectorView.SetMarkerProperties(pv.MarkerProperties())
+                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
                                         }</span>
                                 })
                         })
@@ -20243,7 +20243,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // mscc.SetProp("width", units.NewCh(5))
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                         if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.VectorView.SetMarkerProperties(pv.MarkerProperties())
+                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
                                         }</span>
                                 })
                         })
@@ -20274,14 +20274,14 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         //                 sss.StackTop = 1
                         //         case PaintLinear, PaintRadial:
                         //                 if pvv.StrokeStops == "" {
-                        //                         pvv.StrokeStops = pvv.VectorView.DefaultGradient()
+                        //                         pvv.StrokeStops = pvv.Vector.DefaultGradient()
                         //                 }
                         //                 sp = pvv.StrokeStops
                         //                 sss.StackTop = 2
                         //                 pvv.SelectStrokeGrad()
                         //         }
                         //         pvv.UpdateEnd(update)
-                        //         pvv.VectorView.SetStroke(prev, pvv.StrokeType, sp)
+                        //         pvv.Vector.SetStroke(prev, pvv.StrokeType, sp)
                         // })
 
                         <span class="cov0" title="0">core.AddChild(w, func(w *core.ColorPicker) </span>{<span class="cov0" title="0"> // "stroke-clr")
@@ -20289,12 +20289,12 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // sc.SetColor(sty.StrokeStyle.Color)
                                 // sc.ViewSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
                                 //         if pv.StrokeType == PaintSolid {
-                                //                 pv.VectorView.SetStrokeColor(pv.StrokeProp(), false) // not manip
+                                //                 pv.Vector.SetStrokeColor(pv.StrokeProp(), false) // not manip
                                 //         }
                                 // })
                                 // sc.ManipSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
                                 //         if pv.StrokeType == PaintSolid {
-                                //                 pv.VectorView.SetStrokeColor(pv.StrokeProp(), true) // manip
+                                //                 pv.Vector.SetStrokeColor(pv.StrokeProp(), true) // manip
                                 //         }
                                 // })
                         }</span>)
@@ -20303,13 +20303,13 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // sg.SetProp("index", true)
                                 // sg.SetProp("toolbar", true)
                                 // sg.SelectedIndex = -1
-                                w.SetSlice(&amp;pv.VectorView.EditState.Gradients)
+                                w.SetSlice(&amp;pv.Vector.EditState.Gradients)
                                 // sg.WidgetSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
                                 //         if sig == int64(core.WidgetSelected) {
                                 //                 svv, _ := send.(*core.Table)
                                 //                 if svv.SelectedIndex &gt;= 0 {
-                                //                         pv.StrokeStops = pv.VectorView.EditState.Gradients[svv.SelectedIndex].Name
-                                //                         pv.VectorView.SetStroke(pv.StrokeType, pv.StrokeType, pv.StrokeStops) // handles full updating
+                                //                         pv.StrokeStops = pv.Vector.EditState.Gradients[svv.SelectedIndex].Name
+                                //                         pv.Vector.SetStroke(pv.StrokeType, pv.StrokeType, pv.StrokeStops) // handles full updating
                                 //                 }
                                 //         }
                                 // })
@@ -20352,14 +20352,14 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         //                 fss.StackTop = 1
                         //         case PaintLinear, PaintRadial:
                         //                 if pvv.FillStops == "" {
-                        //                         pvv.FillStops = pvv.VectorView.DefaultGradient()
+                        //                         pvv.FillStops = pvv.Vector.DefaultGradient()
                         //                 }
                         //                 fp = pvv.FillStops
                         //                 fss.StackTop = 2
                         //                 pvv.SelectFillGrad()
                         //         }
                         //         pvv.UpdateEnd(update)
-                        //         pvv.VectorView.SetFill(prev, pvv.FillType, fp)
+                        //         pvv.Vector.SetFill(prev, pvv.FillType, fp)
                         // })
 
                         <span class="cov0" title="0">core.AddChild(w, func(w *core.ColorPicker) </span><span class="cov0" title="0">{ // "fill-clr")
@@ -20369,12 +20369,12 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // fc.SetColor(sty.FillStyle.Color.Color)
                                 // fc.ViewSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
                                 //         if pv.FillType == PaintSolid {
-                                //                 pv.VectorView.SetFillColor(pv.FillProp(), false)
+                                //                 pv.Vector.SetFillColor(pv.FillProp(), false)
                                 //         }
                                 // })
                                 // fc.ManipSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
                                 //         if pv.FillType == PaintSolid {
-                                //                 pv.VectorView.SetFillColor(pv.FillProp(), true) // manip
+                                //                 pv.Vector.SetFillColor(pv.FillProp(), true) // manip
                                 //         }
                                 // })
                         }</span>)
@@ -20383,13 +20383,13 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // sg.SetProp("index", true)
                                 // sg.SetProp("toolbar", true)
                                 // sg.SelectedIndex = -1
-                                w.SetSlice(&amp;pv.VectorView.EditState.Gradients)
+                                w.SetSlice(&amp;pv.Vector.EditState.Gradients)
                                 // fg.WidgetSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
                                 //         if sig == int64(core.WidgetSelected) {
                                 //                 svv, _ := send.(*core.Table)
                                 //                 if svv.SelectedIndex &gt;= 0 {
-                                //                         pv.FillStops = pv.VectorView.EditState.Gradients[svv.SelectedIndex].Name
-                                //                         pv.VectorView.SetFill(pv.FillType, pv.FillType, pv.FillStops) // this handles updating gradients etc to use stops
+                                //                         pv.FillStops = pv.Vector.EditState.Gradients[svv.SelectedIndex].Name
+                                //                         pv.Vector.SetFill(pv.FillType, pv.FillType, pv.FillStops) // this handles updating gradients etc to use stops
                                 //                 }
                                 //         }
                                 // })
@@ -20398,13 +20398,13 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 //         // svv, _ := send.(*core.Table)
                                 //         if sig == int64(core.ListDeleted) { // not clear what we can do here
                                 //         } else {
-                                //                 pv.VectorView.UpdateGradients()
+                                //                 pv.Vector.UpdateGradients()
                                 //         }
                                 // })
                                 // fg.ViewSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
                                 //         // fmt.Printf("vs: %v   %v\n", sig, data)
                                 //         // svv, _ := send.(*core.Table)
-                                //         pv.VectorView.UpdateGradients()
+                                //         pv.Vector.UpdateGradients()
                                 // })
                         }</span>)
 
@@ -20419,7 +20419,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
 // ManipAction manages all the updating etc associated with performing an action
 // that includes an ongoing manipulation with a final non-manip update.
 // runs given function to actually do the update.
-func (vv *VectorView) ManipAction(act, data string, manip bool, fun func(sii svg.Node)) <span class="cov0" title="0">{
+func (vv *Vector) ManipAction(act, data string, manip bool, fun func(sii svg.Node)) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         sv := vv.SVG()
         // update := false
@@ -20454,7 +20454,7 @@ func (vv *VectorView) ManipAction(act, data string, manip bool, fun func(sii svg
         }</span>
 }
 
-func (vv *VectorView) ManipActionFun(sii svg.Node, fun func(itm svg.Node)) <span class="cov0" title="0">{
+func (vv *Vector) ManipActionFun(sii svg.Node, fun func(itm svg.Node)) <span class="cov0" title="0">{
         if gp, isgp := sii.(*svg.Group); isgp </span><span class="cov0" title="0">{
                 for _, kid := range gp.Children </span><span class="cov0" title="0">{
                         vv.ManipActionFun(kid.(svg.Node), fun)
@@ -20466,7 +20466,7 @@ func (vv *VectorView) ManipActionFun(sii svg.Node, fun func(itm svg.Node)) <span
 
 // SetColorNode sets the color properties of Node
 // based on previous and current PaintType
-func (vv *VectorView) SetColorNode(sii svg.Node, prop string, prev, pt PaintTypes, sp string) <span class="cov0" title="0">{
+func (vv *Vector) SetColorNode(sii svg.Node, prop string, prev, pt PaintTypes, sp string) <span class="cov0" title="0">{
         if gp, isgp := sii.(*svg.Group); isgp </span><span class="cov0" title="0">{
                 for _, kid := range gp.Children </span><span class="cov0" title="0">{
                         vv.SetColorNode(kid.(svg.Node), prop, prev, pt, sp)
@@ -20491,7 +20491,7 @@ func (vv *VectorView) SetColorNode(sii svg.Node, prop string, prev, pt PaintType
 
 // SetStroke sets the stroke properties of selected items
 // based on previous and current PaintType
-func (vv *VectorView) SetStroke(prev, pt PaintTypes, sp string) <span class="cov0" title="0">{
+func (vv *Vector) SetStroke(prev, pt PaintTypes, sp string) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         sv := vv.SVG()
         sv.UndoSave("SetStroke", sp)
@@ -20504,7 +20504,7 @@ func (vv *VectorView) SetStroke(prev, pt PaintTypes, sp string) <span class="cov
 }
 
 // SetStrokeWidthNode sets the stroke width of Node
-func (vv *VectorView) SetStrokeWidthNode(sii svg.Node, wp string) <span class="cov0" title="0">{
+func (vv *Vector) SetStrokeWidthNode(sii svg.Node, wp string) <span class="cov0" title="0">{
         if gp, isgp := sii.(*svg.Group); isgp </span><span class="cov0" title="0">{
                 for _, kid := range gp.Children </span><span class="cov0" title="0">{
                         vv.SetStrokeWidthNode(kid.(svg.Node), wp)
@@ -20519,7 +20519,7 @@ func (vv *VectorView) SetStrokeWidthNode(sii svg.Node, wp string) <span class="c
 
 // SetStrokeWidth sets the stroke width property for selected items
 // manip means currently being manipulated -- don't save undo.
-func (vv *VectorView) SetStrokeWidth(wp string, manip bool) <span class="cov0" title="0">{
+func (vv *Vector) SetStrokeWidth(wp string, manip bool) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         sv := vv.SVG()
         // update := false
@@ -20541,7 +20541,7 @@ func (vv *VectorView) SetStrokeWidth(wp string, manip bool) <span class="cov0" t
 
 // SetStrokeColor sets the stroke color for selected items.
 // manip means currently being manipulated -- don't save undo.
-func (vv *VectorView) SetStrokeColor(sp string, manip bool) <span class="cov0" title="0">{
+func (vv *Vector) SetStrokeColor(sp string, manip bool) <span class="cov0" title="0">{
         vv.ManipAction("SetStrokeColor", sp, manip,
                 func(itm svg.Node) </span><span class="cov0" title="0">{
                         p := itm.AsTree().Properties["stroke"]
@@ -20553,7 +20553,7 @@ func (vv *VectorView) SetStrokeColor(sp string, manip bool) <span class="cov0" t
 }
 
 // SetMarkerNode sets the marker properties of Node.
-func (vv *VectorView) SetMarkerNode(sii svg.Node, start, mid, end string, sc, mc, ec MarkerColors) <span class="cov0" title="0">{
+func (vv *Vector) SetMarkerNode(sii svg.Node, start, mid, end string, sc, mc, ec MarkerColors) <span class="cov0" title="0">{
         if gp, isgp := sii.(*svg.Group); isgp </span><span class="cov0" title="0">{
                 for _, kid := range gp.Children </span><span class="cov0" title="0">{
                         vv.SetMarkerNode(kid.(svg.Node), start, mid, end, sc, mc, ec)
@@ -20567,7 +20567,7 @@ func (vv *VectorView) SetMarkerNode(sii svg.Node, start, mid, end string, sc, mc
 }
 
 // SetMarkerProperties sets the marker properties
-func (vv *VectorView) SetMarkerProperties(start, mid, end string, sc, mc, ec MarkerColors) <span class="cov0" title="0">{
+func (vv *Vector) SetMarkerProperties(start, mid, end string, sc, mc, ec MarkerColors) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         sv := vv.SVG()
         sv.UndoSave("SetMarkerProperties", start+" "+mid+" "+end)
@@ -20581,7 +20581,7 @@ func (vv *VectorView) SetMarkerProperties(start, mid, end string, sc, mc, ec Mar
 }
 
 // UpdateMarkerColors updates the marker colors, when setting fill or stroke
-func (vv *VectorView) UpdateMarkerColors(sii svg.Node) <span class="cov0" title="0">{
+func (vv *Vector) UpdateMarkerColors(sii svg.Node) <span class="cov0" title="0">{
         if sii == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -20593,7 +20593,7 @@ func (vv *VectorView) UpdateMarkerColors(sii svg.Node) <span class="cov0" title=
 
 // SetDashNode sets the stroke-dasharray property of Node.
 // multiplies dash values by the line width in dots.
-func (vv *VectorView) SetDashNode(sii svg.Node, dary []float64) <span class="cov0" title="0">{
+func (vv *Vector) SetDashNode(sii svg.Node, dary []float64) <span class="cov0" title="0">{
         if gp, isgp := sii.(*svg.Group); isgp </span><span class="cov0" title="0">{
                 for _, kid := range gp.Children </span><span class="cov0" title="0">{
                         vv.SetDashNode(kid.(svg.Node), dary)
@@ -20611,7 +20611,7 @@ func (vv *VectorView) SetDashNode(sii svg.Node, dary []float64) <span class="cov
 }
 
 // SetDashProperties sets the dash properties
-func (vv *VectorView) SetDashProperties(dary []float64) <span class="cov0" title="0">{
+func (vv *Vector) SetDashProperties(dary []float64) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         sv := vv.SVG()
         sv.UndoSave("SetDashProperties", "")
@@ -20626,7 +20626,7 @@ func (vv *VectorView) SetDashProperties(dary []float64) <span class="cov0" title
 
 // SetFill sets the fill properties of selected items
 // based on previous and current PaintType
-func (vv *VectorView) SetFill(prev, pt PaintTypes, fp string) <span class="cov0" title="0">{
+func (vv *Vector) SetFill(prev, pt PaintTypes, fp string) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         sv := vv.SVG()
         sv.UndoSave("SetFill", fp)
@@ -20641,7 +20641,7 @@ func (vv *VectorView) SetFill(prev, pt PaintTypes, fp string) <span class="cov0"
 
 // SetFillColor sets the fill color for selected items
 // manip means currently being manipulated -- don't save undo.
-func (vv *VectorView) SetFillColor(fp string, manip bool) <span class="cov0" title="0">{
+func (vv *Vector) SetFillColor(fp string, manip bool) <span class="cov0" title="0">{
         vv.ManipAction("SetFillColor", fp, manip,
                 func(itm svg.Node) </span><span class="cov0" title="0">{
                         p := itm.AsTree().Properties["fill"]
@@ -20653,7 +20653,7 @@ func (vv *VectorView) SetFillColor(fp string, manip bool) <span class="cov0" tit
 }
 
 // DefaultGradient returns the default gradient to use for setting stops
-func (vv *VectorView) DefaultGradient() string <span class="cov0" title="0">{
+func (vv *Vector) DefaultGradient() string <span class="cov0" title="0">{
         es := &amp;vv.EditState
         sv := vv.SVG()
         if len(vv.EditState.Gradients) == 0 </span><span class="cov0" title="0">{
@@ -20664,7 +20664,7 @@ func (vv *VectorView) DefaultGradient() string <span class="cov0" title="0">{
 }
 
 // UpdateGradients updates gradients from EditState
-func (vv *VectorView) UpdateGradients() <span class="cov0" title="0">{
+func (vv *Vector) UpdateGradients() <span class="cov0" title="0">{
         es := &amp;vv.EditState
         sv := vv.SVG()
         // update := sv.UpdateStart()
@@ -20685,7 +20685,7 @@ func (pv *PaintView) Update(pc *paint.Paint, kn tree.Node) {
         pv.StrokeType, pv.StrokeStops = pv.DecodeType(kn, &amp;pc.StrokeStyle.Color, "stroke")
         pv.FillType, pv.FillStops = pv.DecodeType(kn, &amp;pc.FillStyle.Color, "fill")
 
-        es := &amp;pv.VectorView.EditState
+        es := &amp;pv.Vector.EditState
         grl := &amp;es.Gradients
 
         spt := pv.ChildByName("stroke-lab", 0).ChildByName("stroke-type", 1).(*core.ButtonBox)
@@ -20851,7 +20851,7 @@ func (pv *PaintView) DecodeType(kn tree.Node, cs *style.ColorSpec, prop string) 
 */
 
 func (pv *PaintView) SelectStrokeGrad() <span class="cov0" title="0">{
-        es := &amp;pv.VectorView.EditState
+        es := &amp;pv.Vector.EditState
         grl := &amp;es.Gradients
         ss := pv.StrokeStack()
         sg := ss.ChildByName("stroke-grad", 1).(*core.Table)
@@ -20865,7 +20865,7 @@ func (pv *PaintView) SelectStrokeGrad() <span class="cov0" title="0">{
 }
 
 func (pv *PaintView) SelectFillGrad() <span class="cov0" title="0">{
-        es := &amp;pv.VectorView.EditState
+        es := &amp;pv.Vector.EditState
         grl := &amp;es.Gradients
         fs := pv.FillStack()
         fg := fs.ChildByName("fill-grad", 1).(*core.Table)
@@ -20993,13 +20993,13 @@ func (pv *PaintView) FillProp() string <span class="cov0" title="0">{
 
 // SetProperties sets the properties for given node according to current settings
 func (pv *PaintView) SetProperties(sii svg.Node) <span class="cov0" title="0">{
-        pv.VectorView.SetColorNode(sii, "stroke", pv.StrokeType, pv.StrokeType, pv.StrokeProp())
+        pv.Vector.SetColorNode(sii, "stroke", pv.StrokeType, pv.StrokeType, pv.StrokeProp())
         if pv.IsStrokeOn() </span><span class="cov0" title="0">{
                 sii.AsTree().Properties["stroke-width"] = pv.StrokeWidthProp()
                 start, mid, end, sc, mc, ec := pv.MarkerProperties()
-                pv.VectorView.SetMarkerNode(sii, start, mid, end, sc, mc, ec)
+                pv.Vector.SetMarkerNode(sii, start, mid, end, sc, mc, ec)
         }</span>
-        <span class="cov0" title="0">pv.VectorView.SetColorNode(sii, "fill", pv.FillType, pv.FillType, pv.FillProp())</span>
+        <span class="cov0" title="0">pv.Vector.SetColorNode(sii, "fill", pv.FillType, pv.FillType, pv.FillProp())</span>
 }
 
 type PaintTypes int32 //enums:enum -trim-prefix Paint
@@ -21030,14 +21030,14 @@ import (
         "cogentcore.org/core/tree"
 )
 
-func (vv *VectorView) NodeToolbar() *core.Toolbar <span class="cov0" title="0">{
+func (vv *Vector) NodeToolbar() *core.Toolbar <span class="cov0" title="0">{
         tbs := vv.ModalToolbarStack()
         tb := tbs.ChildByName("node-tb", 0).(*core.Toolbar)
         return tb
 }</span>
 
 // ConfigNodeToolbar configures the node modal toolbar (default tooblar)
-func (vv *VectorView) ConfigNodeToolbar() <span class="cov0" title="0">{
+func (vv *Vector) ConfigNodeToolbar() <span class="cov0" title="0">{
         tb := vv.NodeToolbar()
         if tb.HasChildren() </span><span class="cov0" title="0">{
                 return
@@ -21053,7 +21053,7 @@ func (vv *VectorView) ConfigNodeToolbar() <span class="cov0" title="0">{
 
         // tb.AddAction(core.ActOpts{Icon: "sel-group", Tooltip: "Ctrl+G: Group items together", UpdateFunc: gv.NodeEnableFunc},
         //         gv.This, func(recv, send tree.Node, sig int64, data interface{}) {
-        //                 grr := recv.Embed(KiT_VectorView).(*VectorView)
+        //                 grr := recv.Embed(KiT_Vector).(*Vector)
         //                 grr.SelGroup()
         //         })
         //
@@ -21078,13 +21078,13 @@ func (vv *VectorView) ConfigNodeToolbar() <span class="cov0" title="0">{
 }
 
 // NodeEnableFunc is an ActionUpdateFunc that inactivates action if no node selected
-func (vv *VectorView) NodeEnableFunc(act *core.Button) {<span class="cov0" title="0">
+func (vv *Vector) NodeEnableFunc(act *core.Button) {<span class="cov0" title="0">
         // es := &amp;gv.EditState
         // act.SetInactiveState(!es.HasNodeed())
 }</span>
 
 // UpdateNodeToolbar updates the node toolbar based on current nodeion
-func (vv *VectorView) UpdateNodeToolbar() <span class="cov0" title="0">{
+func (vv *Vector) UpdateNodeToolbar() <span class="cov0" title="0">{
         tb := vv.NodeToolbar()
         es := &amp;vv.EditState
         if es.Tool != NodeTool </span><span class="cov0" title="0">{
@@ -21099,7 +21099,7 @@ func (vv *VectorView) UpdateNodeToolbar() <span class="cov0" title="0">{
 ///////////////////////////////////////////////////////////////////////
 //   Actions
 
-func (vv *VectorView) NodeSetXPos(xp float32) <span class="cov0" title="0">{
+func (vv *Vector) NodeSetXPos(xp float32) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -21110,7 +21110,7 @@ func (vv *VectorView) NodeSetXPos(xp float32) <span class="cov0" title="0">{
         vv.ChangeMade()</span>
 }
 
-func (vv *VectorView) NodeSetYPos(yp float32) <span class="cov0" title="0">{
+func (vv *Vector) NodeSetYPos(yp float32) <span class="cov0" title="0">{
         es := &amp;vv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -21213,7 +21213,7 @@ func (sv *SVG) UpdateNodeSprites() <span class="cov0" title="0">{
                 sprites.InactivateSprite(spnm)
         }</span>
 
-        <span class="cov0" title="0">sv.VectorView.UpdateNodeToolbar()</span>
+        <span class="cov0" title="0">sv.Vector.UpdateNodeToolbar()</span>
 }
 
 func (sv *SVG) RemoveNodeSprites() <span class="cov0" title="0">{
@@ -21231,7 +21231,7 @@ func (sv *SVG) RemoveNodeSprites() <span class="cov0" title="0">{
 
 /*
 func (sv *SVG) NodeSpriteEvent(idx int, et events.Type, d any) {
-        // win := sv.VectorView.ParentWindow()
+        // win := sv.Vector.ParentWindow()
         // es := sv.EditState()
         // es.SelNoDrag = false
         // switch et {
@@ -21933,14 +21933,14 @@ import (
         "cogentcore.org/core/tree"
 )
 
-func (gv *VectorView) SelectToolbar() *core.Toolbar <span class="cov0" title="0">{
+func (gv *Vector) SelectToolbar() *core.Toolbar <span class="cov0" title="0">{
         tbs := gv.ModalToolbarStack()
         tb := tbs.ChildByName("select-tb", 0).(*core.Toolbar)
         return tb
 }</span>
 
 // ConfigSelectToolbar configures the selection modal toolbar (default toolbar)
-func (gv *VectorView) ConfigSelectToolbar() <span class="cov0" title="0">{
+func (gv *Vector) ConfigSelectToolbar() <span class="cov0" title="0">{
         tb := gv.SelectToolbar()
         if tb.HasChildren() </span><span class="cov0" title="0">{
                 return
@@ -22013,7 +22013,7 @@ func (gv *VectorView) ConfigSelectToolbar() <span class="cov0" title="0">{
 
 // NewSelectFuncButton returns a new func button that is only enabled when
 // there is an item selected.
-func (gv *VectorView) NewSelectFuncButton(parent tree.Node, fun any) *core.FuncButton <span class="cov0" title="0">{
+func (gv *Vector) NewSelectFuncButton(parent tree.Node, fun any) *core.FuncButton <span class="cov0" title="0">{
         bt := core.NewFuncButton(parent, fun)
         bt.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetEnabled(gv.EditState.HasSelected())
@@ -22022,7 +22022,7 @@ func (gv *VectorView) NewSelectFuncButton(parent tree.Node, fun any) *core.FuncB
 }
 
 // UpdateSelectToolbar updates the select toolbar based on current selection
-func (gv *VectorView) UpdateSelectToolbar() <span class="cov0" title="0">{
+func (gv *Vector) UpdateSelectToolbar() <span class="cov0" title="0">{
         tb := gv.SelectToolbar()
         tb.NeedsRender()
         // tb.Update()
@@ -22040,8 +22040,8 @@ func (gv *VectorView) UpdateSelectToolbar() <span class="cov0" title="0">{
 // UpdateSelect should be called whenever selection changes
 func (sv *SVG) UpdateSelect() <span class="cov0" title="0">{
         es := sv.EditState()
-        sv.VectorView.UpdateTabs()
-        sv.VectorView.UpdateSelectToolbar()
+        sv.Vector.UpdateTabs()
+        sv.Vector.UpdateSelectToolbar()
         if es.Tool == NodeTool </span><span class="cov0" title="0">{
                 sv.UpdateNodeSprites()
                 sv.RemoveSelSprites()
@@ -22156,7 +22156,7 @@ func (sv *SVG) SetBBoxSpritePos(typ Sprites, idx int, bbox math32.Box2) <span cl
 
 /*
 func (sv *SVG) SelSpriteEvent(sp Sprites, et events.EventType, d any) {
-        win := sv.VectorView.ParentWindow()
+        win := sv.Vector.ParentWindow()
         es := sv.EditState()
         es.SelNoDrag = false
         switch et {
@@ -22220,7 +22220,7 @@ func (sv *SVG) SetRubberBand(cur image.Point) <span class="cov0" title="0">{
 //   Actions
 
 // SelectGroup groups items together
-func (gv *VectorView) SelectGroup() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectGroup() <span class="cov0" title="0">{ //types:add
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22249,7 +22249,7 @@ func (gv *VectorView) SelectGroup() <span class="cov0" title="0">{ //types:add
 }
 
 // SelectUnGroup ungroups items from each other
-func (gv *VectorView) SelectUnGroup() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectUnGroup() <span class="cov0" title="0">{ //types:add
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22280,7 +22280,7 @@ func (gv *VectorView) SelectUnGroup() <span class="cov0" title="0">{ //types:add
         gv.ChangeMade()</span>
 }
 
-func (gv *VectorView) SelectRotate(deg float32) <span class="cov0" title="0">{
+func (gv *Vector) SelectRotate(deg float32) <span class="cov0" title="0">{
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22303,7 +22303,7 @@ func (gv *VectorView) SelectRotate(deg float32) <span class="cov0" title="0">{
         gv.ChangeMade()</span>
 }
 
-func (gv *VectorView) SelectScale(scx, scy float32) <span class="cov0" title="0">{
+func (gv *Vector) SelectScale(scx, scy float32) <span class="cov0" title="0">{
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22326,27 +22326,27 @@ func (gv *VectorView) SelectScale(scx, scy float32) <span class="cov0" title="0"
 }
 
 // SelectRotateLeft rotates the selection 90 degrees counter-clockwise
-func (gv *VectorView) SelectRotateLeft() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectRotateLeft() <span class="cov0" title="0">{ //types:add
         gv.SelectRotate(-90)
 }</span>
 
 // SelectRotateRight rotates the selection 90 degrees clockwise
-func (gv *VectorView) SelectRotateRight() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectRotateRight() <span class="cov0" title="0">{ //types:add
         gv.SelectRotate(90)
 }</span>
 
 // SelectFlipHorizontal flips the selection horizontally
-func (gv *VectorView) SelectFlipHorizontal() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectFlipHorizontal() <span class="cov0" title="0">{ //types:add
         gv.SelectScale(-1, 1)
 }</span>
 
 // SelectFlipVertical flips the selection vertically
-func (gv *VectorView) SelectFlipVertical() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectFlipVertical() <span class="cov0" title="0">{ //types:add
         gv.SelectScale(1, -1)
 }</span>
 
 // SelectRaiseTop raises the selection to the top of the layer
-func (gv *VectorView) SelectRaiseTop() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectRaiseTop() <span class="cov0" title="0">{ //types:add
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22369,7 +22369,7 @@ func (gv *VectorView) SelectRaiseTop() <span class="cov0" title="0">{ //types:ad
 }
 
 // SelectRaise raises the selection by one level in the layer
-func (gv *VectorView) SelectRaise() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectRaise() <span class="cov0" title="0">{ //types:add
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22394,7 +22394,7 @@ func (gv *VectorView) SelectRaise() <span class="cov0" title="0">{ //types:add
 }
 
 // SelectLowerBottom lowers the selection to the bottom of the layer
-func (gv *VectorView) SelectLowerBottom() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectLowerBottom() <span class="cov0" title="0">{ //types:add
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22417,7 +22417,7 @@ func (gv *VectorView) SelectLowerBottom() <span class="cov0" title="0">{ //types
 }
 
 // SelectLower lowers the selection by one level in the layer
-func (gv *VectorView) SelectLower() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) SelectLower() <span class="cov0" title="0">{ //types:add
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22441,7 +22441,7 @@ func (gv *VectorView) SelectLower() <span class="cov0" title="0">{ //types:add
         gv.ChangeMade()</span>
 }
 
-func (gv *VectorView) SelectSetXPos(xp float32) <span class="cov0" title="0">{
+func (gv *Vector) SelectSetXPos(xp float32) <span class="cov0" title="0">{
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22452,7 +22452,7 @@ func (gv *VectorView) SelectSetXPos(xp float32) <span class="cov0" title="0">{
         gv.ChangeMade()</span>
 }
 
-func (gv *VectorView) SelectSetYPos(yp float32) <span class="cov0" title="0">{
+func (gv *Vector) SelectSetYPos(yp float32) <span class="cov0" title="0">{
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22463,7 +22463,7 @@ func (gv *VectorView) SelectSetYPos(yp float32) <span class="cov0" title="0">{
         gv.ChangeMade()</span>
 }
 
-func (gv *VectorView) SelectSetWidth(wd float32) <span class="cov0" title="0">{
+func (gv *Vector) SelectSetWidth(wd float32) <span class="cov0" title="0">{
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -22474,7 +22474,7 @@ func (gv *VectorView) SelectSetWidth(wd float32) <span class="cov0" title="0">{
         gv.ChangeMade()</span>
 }
 
-func (gv *VectorView) SelectSetHeight(ht float32) <span class="cov0" title="0">{
+func (gv *Vector) SelectSetHeight(ht float32) <span class="cov0" title="0">{
         es := &amp;gv.EditState
         if !es.HasSelected() </span><span class="cov0" title="0">{
                 return
@@ -23236,8 +23236,8 @@ import (
 type SVG struct {
         core.SVG
 
-        // the parent vectorview
-        VectorView *VectorView `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
+        // the parent vector
+        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
 
         // view translation offset (from dragging)
         Trans math32.Vector2 `set:"-"`
@@ -23283,28 +23283,28 @@ func (sv *SVG) Init() <span class="cov0" title="0">{
                 case keymap.Abort:<span class="cov0" title="0">
                         // todo: maybe something else
                         e.SetHandled()
-                        sv.VectorView.SetTool(SelectTool)</span>
+                        sv.Vector.SetTool(SelectTool)</span>
                 case keymap.Undo:<span class="cov0" title="0">
                         e.SetHandled()
-                        sv.VectorView.Undo()</span>
+                        sv.Vector.Undo()</span>
                 case keymap.Redo:<span class="cov0" title="0">
                         e.SetHandled()
-                        sv.VectorView.Redo()</span>
+                        sv.Vector.Redo()</span>
                 case keymap.Duplicate:<span class="cov0" title="0">
                         e.SetHandled()
-                        sv.VectorView.DuplicateSelected()</span>
+                        sv.Vector.DuplicateSelected()</span>
                 case keymap.Copy:<span class="cov0" title="0">
                         e.SetHandled()
-                        sv.VectorView.CopySelected()</span>
+                        sv.Vector.CopySelected()</span>
                 case keymap.Cut:<span class="cov0" title="0">
                         e.SetHandled()
-                        sv.VectorView.CutSelected()</span>
+                        sv.Vector.CutSelected()</span>
                 case keymap.Paste:<span class="cov0" title="0">
                         e.SetHandled()
-                        sv.VectorView.PasteClip()</span>
+                        sv.Vector.PasteClip()</span>
                 case keymap.Delete, keymap.Backspace:<span class="cov0" title="0">
                         e.SetHandled()
-                        sv.VectorView.DeleteSelected()</span>
+                        sv.Vector.DeleteSelected()</span>
                 }
         })
         <span class="cov0" title="0">sv.On(events.MouseDown, func(e events.Event) </span><span class="cov0" title="0">{
@@ -23423,10 +23423,10 @@ func (sv *SVG) Root() *svg.SVGNode <span class="cov0" title="0">{
 
 // EditState returns the EditState for this view
 func (sv *SVG) EditState() *EditState <span class="cov0" title="0">{
-        if sv.VectorView == nil </span><span class="cov0" title="0">{
+        if sv.Vector == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return &amp;sv.VectorView.EditState</span>
+        <span class="cov0" title="0">return &amp;sv.Vector.EditState</span>
 }
 
 // UpdateView updates the view, optionally with a full re-render
@@ -23591,7 +23591,7 @@ func (sv *SVG) ResizeToContents(grid_off bool) <span class="cov0" title="0">{
         sv.SSVG().PhysicalWidth.Value = bsz.X
         sv.SSVG().PhysicalHeight.Value = bsz.Y
         sv.ZoomToPage(false)
-        sv.VectorView.ChangeMade()</span>
+        sv.Vector.ChangeMade()</span>
 }
 
 // ZoomAt updates the scale and translate parameters at given point
@@ -23738,15 +23738,15 @@ func (sv *SVG) MakeNodeContextMenu(m *core.Scene, kn tree.Node) <span class="cov
                 sv.EditNode(kn)
         }</span>)
         <span class="cov0" title="0">core.NewButton(m).SetText("Select in tree").SetIcon(icons.Select).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                sv.VectorView.SelectNodeInTree(kn, events.SelectOne)
+                sv.Vector.SelectNodeInTree(kn, events.SelectOne)
         }</span>)
 
         <span class="cov0" title="0">core.NewSeparator(m)
 
-        core.NewFuncButton(m, sv.VectorView.DuplicateSelected).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate)
-        core.NewFuncButton(m, sv.VectorView.CopySelected).SetText("Copy").SetIcon(icons.Copy).SetKey(keymap.Copy)
-        core.NewFuncButton(m, sv.VectorView.CutSelected).SetText("Cut").SetIcon(icons.Cut).SetKey(keymap.Cut)
-        core.NewFuncButton(m, sv.VectorView.PasteClip).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste)</span>
+        core.NewFuncButton(m, sv.Vector.DuplicateSelected).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate)
+        core.NewFuncButton(m, sv.Vector.CopySelected).SetText("Copy").SetIcon(icons.Copy).SetKey(keymap.Copy)
+        core.NewFuncButton(m, sv.Vector.CutSelected).SetText("Cut").SetIcon(icons.Cut).SetKey(keymap.Cut)
+        core.NewFuncButton(m, sv.Vector.PasteClip).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste)</span>
 }
 
 // ContextMenuPos returns position to use for context menu, based on input position
@@ -23827,7 +23827,7 @@ func (sv *SVG) Redo() string <span class="cov0" title="0">{
 // ShowAlignMatches draws the align matches as given
 // between BBox Min - Max.  typs are corresponding bounding box sources.
 func (sv *SVG) ShowAlignMatches(pts []image.Rectangle, typs []BBoxPoints) {<span class="cov0" title="0">
-        // win := sv.VectorView.ParentWindow()
+        // win := sv.Vector.ParentWindow()
 
         // sz := min(len(pts), 8)
         // for i := 0; i &lt; sz; i++ {
@@ -23878,8 +23878,8 @@ func (sv *SVG) NewEl(typ *types.Type) svg.Node <span class="cov0" title="0">{
         _ = parent
         // nw := parent.NewChild(typ, nwnm).(svg.Node) // TODO:
         // sv.SetSVGName(nw)
-        // sv.VectorView.PaintView().SetProperties(nw)
-        sv.VectorView.UpdateTree()
+        // sv.Vector.PaintView().SetProperties(nw)
+        sv.Vector.UpdateTree()
         // return nw // TODO:
         return nil</span>
 }
@@ -23892,7 +23892,7 @@ func (sv *SVG) NewElDrag(typ *types.Type, start, end image.Point) svg.Node <span
         if !es.InAction() &amp;&amp; math32.Abs(dv.X) &lt; minsz &amp;&amp; math32.Abs(dv.Y) &lt; minsz </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        // win := sv.VectorView.ParentWindow()
+        // win := sv.Vector.ParentWindow()
         <span class="cov0" title="0">tn := typ.Name
         sv.ManipStart("New"+tn, "")
         // sv.SetFullReRender()
@@ -23928,7 +23928,7 @@ func (sv *SVG) NewText(start, end image.Point) svg.Node <span class="cov0" title
         // minsz := float32(20)
         pos.Y += 20 // todo: need the font size..
         pos = xfi.MulVector2AsPoint(pos)
-        sv.VectorView.SetTextPropertiesNode(nr, es.Text.TextProperties())
+        sv.Vector.SetTextPropertiesNode(nr, es.Text.TextProperties())
         // nr.Pos = pos
         // tspan.Pos = pos
         // // dv := math32.Vector2FromPoint(end.Sub(start))
@@ -23949,7 +23949,7 @@ func (sv *SVG) NewPath(start, end image.Point) *svg.Path <span class="cov0" titl
         if !es.InAction() &amp;&amp; math32.Abs(dv.X) &lt; minsz &amp;&amp; math32.Abs(dv.Y) &lt; minsz </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        // win := sv.VectorView.ParentWindow()
+        // win := sv.Vector.ParentWindow()
         <span class="cov0" title="0">sv.ManipStart("NewPath", "")
         // sv.SetFullReRender()
         nr := sv.NewEl(svg.PathType).(*svg.Path)
@@ -24185,15 +24185,15 @@ type TextStyle struct {
         // font value view for font toolbar
         FontButton core.FontButton `view:"-"`
 
-        // the parent vectorview
-        VectorView *VectorView `copier:"-" json:"-" xml:"-" view:"-"`
+        // the parent vector
+        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
 }
 
 func (ts *TextStyle) Update() <span class="cov0" title="0">{
         // this is called augtomatically when edited
-        if ts.VectorView != nil </span><span class="cov0" title="0">{
-                ts.VectorView.SetTextProperties(ts.TextProperties())
-                ts.VectorView.SetText(ts.Text)
+        if ts.Vector != nil </span><span class="cov0" title="0">{
+                ts.Vector.SetTextProperties(ts.TextProperties())
+                ts.Vector.SetText(ts.Text)
         }</span>
 }
 
@@ -24235,7 +24235,7 @@ func (ts *TextStyle) SetFromNode(txt *svg.Text) <span class="cov0" title="0">{
 }
 
 // SetTextPropertiesNode sets the text properties of given Text node
-func (gv *VectorView) SetTextPropertiesNode(sii svg.Node, tps map[string]string) <span class="cov0" title="0">{
+func (gv *Vector) SetTextPropertiesNode(sii svg.Node, tps map[string]string) <span class="cov0" title="0">{
         if gp, isgp := sii.(*svg.Group); isgp </span><span class="cov0" title="0">{
                 for _, kid := range gp.Children </span><span class="cov0" title="0">{
                         gv.SetTextPropertiesNode(kid.(svg.Node), tps)
@@ -24257,7 +24257,7 @@ func (gv *VectorView) SetTextPropertiesNode(sii svg.Node, tps map[string]string)
 }
 
 // SetTextProperties sets the text properties of selected Text nodes
-func (gv *VectorView) SetTextProperties(tps map[string]string) <span class="cov0" title="0">{
+func (gv *Vector) SetTextProperties(tps map[string]string) <span class="cov0" title="0">{
         es := &amp;gv.EditState
         sv := gv.SVG()
         sv.UndoSave("SetTextProperties", "")
@@ -24304,7 +24304,7 @@ func (ts *TextStyle) TextProperties() map[string]string <span class="cov0" title
 }
 
 // SetTextNode sets the text of given Text node
-func (gv *VectorView) SetTextNode(sii svg.Node, txt string) bool <span class="cov0" title="0">{
+func (gv *Vector) SetTextNode(sii svg.Node, txt string) bool <span class="cov0" title="0">{
         if sii.AsTree().HasChildren() </span><span class="cov0" title="0">{
                 for _, kid := range sii.AsTree().Children </span><span class="cov0" title="0">{
                         if gv.SetTextNode(kid.(svg.Node), txt) </span><span class="cov0" title="0">{
@@ -24322,7 +24322,7 @@ func (gv *VectorView) SetTextNode(sii svg.Node, txt string) bool <span class="co
 }
 
 // SetText sets the text of selected Text node
-func (gv *VectorView) SetText(txt string) <span class="cov0" title="0">{
+func (gv *Vector) SetText(txt string) <span class="cov0" title="0">{
         es := &amp;gv.EditState
         if len(es.Selected) != 1 </span><span class="cov0" title="0">{ // only if exactly one selected
                 return
@@ -24342,21 +24342,21 @@ func (gv *VectorView) SetText(txt string) <span class="cov0" title="0">{
 ///////////////////////////////////////////////////////////////////////
 // Toolbar
 
-func (gv *VectorView) TextToolbar() *core.Toolbar <span class="cov0" title="0">{
+func (gv *Vector) TextToolbar() *core.Toolbar <span class="cov0" title="0">{
         tbs := gv.ModalToolbarStack()
         tb := tbs.ChildByName("text-tb", 2).(*core.Toolbar)
         return tb
 }</span>
 
 // ConfigTextToolbar configures the text modal toolbar
-func (gv *VectorView) ConfigTextToolbar() <span class="cov0" title="0">{
+func (gv *Vector) ConfigTextToolbar() <span class="cov0" title="0">{
         tb := gv.TextToolbar()
         if tb.HasChildren() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">es := &amp;gv.EditState
         ts := &amp;es.Text
-        ts.VectorView = gv
+        ts.Vector = gv
 
         txt := core.NewTextField(tb)
         txt.SetName("text")
@@ -24393,7 +24393,7 @@ func (gv *VectorView) ConfigTextToolbar() <span class="cov0" title="0">{
 }
 
 // UpdateTextToolbar updates the select toolbar based on current selection
-func (gv *VectorView) UpdateTextToolbar() <span class="cov0" title="0">{
+func (gv *Vector) UpdateTextToolbar() <span class="cov0" title="0">{
         tb := gv.TextToolbar()
         es := &amp;gv.EditState
         ts := &amp;es.Text
@@ -24443,7 +24443,7 @@ func ToolDoesBasicSelect(tl Tools) bool <span class="cov0" title="0">{
 }</span>
 
 // SetTool sets the current active tool
-func (gv *VectorView) SetTool(tl Tools) <span class="cov0" title="0">{
+func (gv *Vector) SetTool(tl Tools) <span class="cov0" title="0">{
         es := &amp;gv.EditState
         if es.Tool == tl </span><span class="cov0" title="0">{
                 return
@@ -24476,7 +24476,7 @@ func (gv *VectorView) SetTool(tl Tools) <span class="cov0" title="0">{
 }
 
 // SetModalToolbar sets the current modal toolbar based on tool
-func (gv *VectorView) SetModalToolbar() <span class="cov0" title="0">{
+func (gv *Vector) SetModalToolbar() <span class="cov0" title="0">{
         tl := gv.EditState.Tool
         switch tl </span>{
         case NodeTool:<span class="cov0" title="0">
@@ -24488,7 +24488,7 @@ func (gv *VectorView) SetModalToolbar() <span class="cov0" title="0">{
         }
 }
 
-func (gv *VectorView) ConfigTools() <span class="cov0" title="0">{
+func (gv *Vector) ConfigTools() <span class="cov0" title="0">{
         tb := gv.Tools()
 
         if tb.HasChildren() </span><span class="cov0" title="0">{
@@ -24548,12 +24548,12 @@ import (
 type Tree struct {
         core.Tree
 
-        // the parent vectorview
-        VectorView *VectorView `copier:"-" json:"-" xml:"-" view:"-"`
+        // the parent vector
+        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
 }
 
 // SelectNodeInTree selects given node in Tree
-func (gv *VectorView) SelectNodeInTree(kn tree.Node, mode events.SelectModes) <span class="cov0" title="0">{
+func (gv *Vector) SelectNodeInTree(kn tree.Node, mode events.SelectModes) <span class="cov0" title="0">{
         tv := gv.Tree()
         tvn := tv.FindSyncNode(kn)
         if tvn != nil </span><span class="cov0" title="0">{
@@ -24563,7 +24563,7 @@ func (gv *VectorView) SelectNodeInTree(kn tree.Node, mode events.SelectModes) <s
 }
 
 // SelectedAsTrees returns the currently selected items from SVG as Tree nodes
-func (gv *VectorView) SelectedAsTrees() []core.Treer <span class="cov0" title="0">{
+func (gv *Vector) SelectedAsTrees() []core.Treer <span class="cov0" title="0">{
         es := &amp;gv.EditState
         sl := es.SelectedList(false)
         if len(sl) == 0 </span><span class="cov0" title="0">{
@@ -24581,7 +24581,7 @@ func (gv *VectorView) SelectedAsTrees() []core.Treer <span class="cov0" title="0
 }
 
 // DuplicateSelected duplicates selected items in SVG view, using Tree methods
-func (gv *VectorView) DuplicateSelected() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) DuplicateSelected() <span class="cov0" title="0">{ //types:add
         tvl := gv.SelectedAsTrees()
         if len(tvl) == 0 </span><span class="cov0" title="0">{
                 gv.SetStatus("Duplicate: no tree items found")
@@ -24601,7 +24601,7 @@ func (gv *VectorView) DuplicateSelected() <span class="cov0" title="0">{ //types
 }
 
 // CopySelected copies selected items in SVG view, using Tree methods
-func (gv *VectorView) CopySelected() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) CopySelected() <span class="cov0" title="0">{ //types:add
         tvl := gv.SelectedAsTrees()
         if len(tvl) == 0 </span><span class="cov0" title="0">{
                 gv.SetStatus("Copy: no tree items found")
@@ -24614,7 +24614,7 @@ func (gv *VectorView) CopySelected() <span class="cov0" title="0">{ //types:add
 }
 
 // CutSelected cuts selected items in SVG view, using Tree methods
-func (gv *VectorView) CutSelected() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) CutSelected() <span class="cov0" title="0">{ //types:add
         tvl := gv.SelectedAsTrees()
         if len(tvl) == 0 </span><span class="cov0" title="0">{
                 gv.SetStatus("Cut: no tree items found")
@@ -24635,7 +24635,7 @@ func (gv *VectorView) CutSelected() <span class="cov0" title="0">{ //types:add
 }
 
 // PasteClip pastes clipboard, using cur layer etc
-func (gv *VectorView) PasteClip() <span class="cov0" title="0">{ //types:add
+func (gv *Vector) PasteClip() <span class="cov0" title="0">{ //types:add
         md := gv.Clipboard().Read([]string{fileinfo.DataJson})
         if md == nil </span><span class="cov0" title="0">{
                 return
@@ -24660,7 +24660,7 @@ func (gv *VectorView) PasteClip() <span class="cov0" title="0">{ //types:add
 }
 
 // DeleteSelected deletes selected items in SVG view, using Tree methods
-func (gv *VectorView) DeleteSelected() <span class="cov0" title="0">{
+func (gv *Vector) DeleteSelected() <span class="cov0" title="0">{
         tvl := gv.SelectedAsTrees()
         if len(tvl) == 0 </span><span class="cov0" title="0">{
                 gv.SetStatus("Delete: no tree items found")
@@ -24694,16 +24694,16 @@ var TreeIsLayerFunc = core.ActionUpdateFunc(func(fni any, act *core.Button) {
         }
 })
 
-// ParVectorView returns the parent VectorView
-func (tv *Tree) ParVectorView() *VectorView {
+// ParVector returns the parent Vector
+func (tv *Tree) ParVector() *Vector {
         rtv := tv.RootView.Embed(KiT_Tree).(*Tree)
-        return rtv.VectorView
+        return rtv.Vector
 }
 */
 
 // SelectSVG
 func (tv *Tree) SelectSVG() <span class="cov0" title="0">{
-        gv := tv.VectorView
+        gv := tv.Vector
         if gv != nil </span><span class="cov0" title="0">{
                 gv.SelectNodeInSVG(tv.SyncNode, events.SelectOne)
         }</span>
@@ -24711,7 +24711,7 @@ func (tv *Tree) SelectSVG() <span class="cov0" title="0">{
 
 // LayerIsCurrent returns true if layer is the current active one for creating
 func (tv *Tree) LayerIsCurrent() bool <span class="cov0" title="0">{
-        gv := tv.VectorView
+        gv := tv.Vector
         if gv != nil </span><span class="cov0" title="0">{
                 return gv.IsCurLayer(tv.SyncNode.AsTree().Name)
         }</span>
@@ -24721,7 +24721,7 @@ func (tv *Tree) LayerIsCurrent() bool <span class="cov0" title="0">{
 // LayerSetCurrent sets this layer as the current layer name
 func (tv *Tree) LayerSetCurrent() <span class="cov0" title="0">{
         sn := tv.SyncNode
-        gv := tv.VectorView
+        gv := tv.Vector
         if gv != nil </span><span class="cov0" title="0">{
                 cur := gv.EditState.CurLayer
                 if cur != "" </span><span class="cov0" title="0">{
@@ -24745,7 +24745,7 @@ func (tv *Tree) LayerSetCurrent() <span class="cov0" title="0">{
 
 // LayerClearCurrent clears this layer as the current layer if it was set as such.
 func (tv *Tree) LayerClearCurrent() <span class="cov0" title="0">{
-        gv := tv.VectorView
+        gv := tv.Vector
         if gv != nil </span><span class="cov0" title="0">{
                 gv.ClearCurLayer(tv.SyncNode.AsTree().Name)
                 // tv.SetFullReRender() // needed for icon updating
@@ -24912,7 +24912,7 @@ import (
 )
 
 // AlignViewType is the [types.Type] for [AlignView]
-var AlignViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.AlignView", IDName: "align-view", Doc: "AlignView provides a range of alignment actions on selected objects.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Anchor", Doc: "Anchor is the alignment anchor"}, {Name: "VectorView", Doc: "the parent vectorview"}}, Instance: &amp;AlignView{}})
+var AlignViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.AlignView", IDName: "align-view", Doc: "AlignView provides a range of alignment actions on selected objects.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Anchor", Doc: "Anchor is the alignment anchor"}, {Name: "Vector", Doc: "the parent vector"}}, Instance: &amp;AlignView{}})
 
 // NewAlignView returns a new [AlignView] with the given optional parent:
 // AlignView provides a range of alignment actions on selected objects.
@@ -24928,12 +24928,12 @@ func (t *AlignView) New() tree.Node <span class="cov0" title="0">{ return &amp;A
 // Anchor is the alignment anchor
 func (t *AlignView) SetAnchor(v AlignAnchors) *AlignView <span class="cov0" title="0">{ t.Anchor = v; return t }</span>
 
-// SetVectorView sets the [AlignView.VectorView]:
-// the parent vectorview
-func (t *AlignView) SetVectorView(v *VectorView) *AlignView <span class="cov0" title="0">{ t.VectorView = v; return t }</span>
+// SetVector sets the [AlignView.Vector]:
+// the parent vector
+func (t *AlignView) SetVector(v *Vector) *AlignView <span class="cov0" title="0">{ t.Vector = v; return t }</span>
 
 // PaintViewType is the [types.Type] for [PaintView]
-var PaintViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.PaintView", IDName: "paint-view", Doc: "PaintView provides editing of basic Stroke and Fill painting parameters\nfor selected items", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "StrokeType", Doc: "paint type for stroke"}, {Name: "StrokeStops", Doc: "name of gradient with stops"}, {Name: "FillType", Doc: "paint type for fill"}, {Name: "FillStops", Doc: "name of gradient with stops"}, {Name: "VectorView", Doc: "the parent vectorview"}}, Instance: &amp;PaintView{}})
+var PaintViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.PaintView", IDName: "paint-view", Doc: "PaintView provides editing of basic Stroke and Fill painting parameters\nfor selected items", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "StrokeType", Doc: "paint type for stroke"}, {Name: "StrokeStops", Doc: "name of gradient with stops"}, {Name: "FillType", Doc: "paint type for fill"}, {Name: "FillStops", Doc: "name of gradient with stops"}, {Name: "Vector", Doc: "the parent vector"}}, Instance: &amp;PaintView{}})
 
 // NewPaintView returns a new [PaintView] with the given optional parent:
 // PaintView provides editing of basic Stroke and Fill painting parameters
@@ -24962,9 +24962,9 @@ func (t *PaintView) SetFillType(v PaintTypes) *PaintView <span class="cov0" titl
 // name of gradient with stops
 func (t *PaintView) SetFillStops(v string) *PaintView <span class="cov0" title="0">{ t.FillStops = v; return t }</span>
 
-// SetVectorView sets the [PaintView.VectorView]:
-// the parent vectorview
-func (t *PaintView) SetVectorView(v *VectorView) *PaintView <span class="cov0" title="0">{ t.VectorView = v; return t }</span>
+// SetVector sets the [PaintView.Vector]:
+// the parent vector
+func (t *PaintView) SetVector(v *Vector) *PaintView <span class="cov0" title="0">{ t.Vector = v; return t }</span>
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.PhysSize", IDName: "phys-size", Doc: "PhysSize specifies the physical size of the drawing, when making a new one", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "StandardSize", Doc: "select a standard size -- this will set units and size"}, {Name: "Portrait", Doc: "for standard size, use first number as width, second as height"}, {Name: "Units", Doc: "default units to use, e.g., in line widths etc"}, {Name: "Size", Doc: "drawing size, in Units"}, {Name: "Grid", Doc: "grid spacing, in units of ViewBox size"}}})
 
@@ -24973,7 +24973,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Prefer
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.ColorSettings", IDName: "color-settings", Doc: "ColorSettings for", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "Background", Doc: "drawing background color"}, {Name: "Border", Doc: "border color of the drawing"}, {Name: "Vector", Doc: "grid line color"}}})
 
 // SVGType is the [types.Type] for [SVG]
-var SVGType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.SVG", IDName: "svg", Doc: "SVG is the element for viewing and interacting with the SVG.", Embeds: []types.Field{{Name: "SVG"}}, Fields: []types.Field{{Name: "VectorView", Doc: "the parent vectorview"}, {Name: "Trans", Doc: "view translation offset (from dragging)"}, {Name: "Scale", Doc: "view scaling (from zooming)"}, {Name: "Grid", Doc: "grid spacing, in native ViewBox units"}, {Name: "VectorEff", Doc: "effective grid spacing given Scale level"}, {Name: "BgPixels", Doc: "background pixels, includes page outline and grid"}, {Name: "bgTrans", Doc: "bg rendered translation"}, {Name: "bgScale", Doc: "bg rendered scale"}, {Name: "bgVectorEff", Doc: "bg rendered grid"}}, Instance: &amp;SVG{}})
+var SVGType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.SVG", IDName: "svg", Doc: "SVG is the element for viewing and interacting with the SVG.", Embeds: []types.Field{{Name: "SVG"}}, Fields: []types.Field{{Name: "Vector", Doc: "the parent vector"}, {Name: "Trans", Doc: "view translation offset (from dragging)"}, {Name: "Scale", Doc: "view scaling (from zooming)"}, {Name: "Grid", Doc: "grid spacing, in native ViewBox units"}, {Name: "VectorEff", Doc: "effective grid spacing given Scale level"}, {Name: "BgPixels", Doc: "background pixels, includes page outline and grid"}, {Name: "bgTrans", Doc: "bg rendered translation"}, {Name: "bgScale", Doc: "bg rendered scale"}, {Name: "bgVectorEff", Doc: "bg rendered grid"}}, Instance: &amp;SVG{}})
 
 // NewSVG returns a new [SVG] with the given optional parent:
 // SVG is the element for viewing and interacting with the SVG.
@@ -24986,7 +24986,7 @@ func (t *SVG) NodeType() *types.Type <span class="cov0" title="0">{ return SVGTy
 func (t *SVG) New() tree.Node <span class="cov0" title="0">{ return &amp;SVG{} }</span>
 
 // TreeType is the [types.Type] for [Tree]
-var TreeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Tree", IDName: "tree", Doc: "Tree is a [core.Tree] that interacts properly with [Vector].", Embeds: []types.Field{{Name: "Tree"}}, Fields: []types.Field{{Name: "VectorView", Doc: "the parent vectorview"}}, Instance: &amp;Tree{}})
+var TreeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Tree", IDName: "tree", Doc: "Tree is a [core.Tree] that interacts properly with [Vector].", Embeds: []types.Field{{Name: "Tree"}}, Fields: []types.Field{{Name: "Vector", Doc: "the parent vector"}}, Instance: &amp;Tree{}})
 
 // NewTree returns a new [Tree] with the given optional parent:
 // Tree is a [core.Tree] that interacts properly with [Vector].
@@ -24998,22 +24998,22 @@ func (t *Tree) NodeType() *types.Type <span class="cov0" title="0">{ return Tree
 // New returns a new [*Tree] value
 func (t *Tree) New() tree.Node <span class="cov0" title="0">{ return &amp;Tree{} }</span>
 
-// SetVectorView sets the [Tree.VectorView]:
-// the parent vectorview
-func (t *Tree) SetVectorView(v *VectorView) *Tree <span class="cov0" title="0">{ t.VectorView = v; return t }</span>
+// SetVector sets the [Tree.Vector]:
+// the parent vector
+func (t *Tree) SetVector(v *Vector) *Tree <span class="cov0" title="0">{ t.Vector = v; return t }</span>
 
-// VectorViewType is the [types.Type] for [VectorView]
-var VectorViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.VectorView", IDName: "vector-view", Doc: "VectorView is the Vector SVG vector drawing program", Methods: []types.Method{{Name: "AddLayer", Doc: "AddLayer adds a new layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectGroup", Doc: "SelectGroup groups items together", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectUnGroup", Doc: "SelectUnGroup ungroups items from each other", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRotateLeft", Doc: "SelectRotateLeft rotates the selection 90 degrees counter-clockwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRotateRight", Doc: "SelectRotateRight rotates the selection 90 degrees clockwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectFlipHorizontal", Doc: "SelectFlipHorizontal flips the selection horizontally", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectFlipVertical", Doc: "SelectFlipVertical flips the selection vertically", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRaiseTop", Doc: "SelectRaiseTop raises the selection to the top of the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRaise", Doc: "SelectRaise raises the selection by one level in the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectLowerBottom", Doc: "SelectLowerBottom lowers the selection to the bottom of the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectLower", Doc: "SelectLower lowers the selection by one level in the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DuplicateSelected", Doc: "DuplicateSelected duplicates selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopySelected", Doc: "CopySelected copies selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutSelected", Doc: "CutSelected cuts selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteClip", Doc: "PasteClip pastes clipboard, using cur layer etc", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenDrawing", Doc: "OpenDrawing opens a new .svg drawing", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"error"}}, {Name: "PromptPhysSize", Doc: "PromptPhysSize prompts for the physical size of the drawing and sets it", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveDrawing", Doc: "SaveDrawing saves .svg drawing to current filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}, {Name: "SaveDrawingAs", Doc: "SaveDrawingAs saves .svg drawing to given filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}, Returns: []string{"error"}}, {Name: "ExportPNG", Doc: "ExportPNG exports drawing to a PNG image (auto-names to same name\nwith .png suffix).  Calls inkscape -- needs to be on the PATH.\nspecify either width or height of resulting image, or nothing for\nphysical size as set.  Renders full current page -- do ResizeToContents\nto render just current contents.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"width", "height"}, Returns: []string{"error"}}, {Name: "ExportPDF", Doc: "ExportPDF exports drawing to a PDF file (auto-names to same name\nwith .pdf suffix).  Calls inkscape -- needs to be on the PATH.\nspecify DPI of resulting image for effects rendering.\nRenders full current page -- do ResizeToContents\nto render just current contents.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"dpi"}, Returns: []string{"error"}}, {Name: "ResizeToContents", Doc: "ResizeToContents resizes the drawing to just fit the current contents,\nincluding moving everything to start at upper-left corner,\npreserving the current grid offset, so grid snapping\nis preserved.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "AddImage", Doc: "AddImage adds a new image node set to the given image", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname", "width", "height"}, Returns: []string{"error"}}, {Name: "UpdateAll", Doc: "UpdateAll updates the display", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Undo", Doc: "Undo undoes the last action", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "Redo", Doc: "Redo redoes the previously undone action", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Filename", Doc: "full path to current drawing filename"}, {Name: "EditState", Doc: "current edit state"}}, Instance: &amp;VectorView{}})
+// VectorType is the [types.Type] for [Vector]
+var VectorType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Vector", IDName: "vector", Doc: "Vector is the main widget of the Cogent Vector SVG vector graphics program.", Methods: []types.Method{{Name: "AddLayer", Doc: "AddLayer adds a new layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectGroup", Doc: "SelectGroup groups items together", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectUnGroup", Doc: "SelectUnGroup ungroups items from each other", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRotateLeft", Doc: "SelectRotateLeft rotates the selection 90 degrees counter-clockwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRotateRight", Doc: "SelectRotateRight rotates the selection 90 degrees clockwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectFlipHorizontal", Doc: "SelectFlipHorizontal flips the selection horizontally", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectFlipVertical", Doc: "SelectFlipVertical flips the selection vertically", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRaiseTop", Doc: "SelectRaiseTop raises the selection to the top of the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRaise", Doc: "SelectRaise raises the selection by one level in the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectLowerBottom", Doc: "SelectLowerBottom lowers the selection to the bottom of the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectLower", Doc: "SelectLower lowers the selection by one level in the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DuplicateSelected", Doc: "DuplicateSelected duplicates selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopySelected", Doc: "CopySelected copies selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutSelected", Doc: "CutSelected cuts selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteClip", Doc: "PasteClip pastes clipboard, using cur layer etc", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenDrawing", Doc: "OpenDrawing opens a new .svg drawing", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"error"}}, {Name: "PromptPhysSize", Doc: "PromptPhysSize prompts for the physical size of the drawing and sets it", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveDrawing", Doc: "SaveDrawing saves .svg drawing to current filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}, {Name: "SaveDrawingAs", Doc: "SaveDrawingAs saves .svg drawing to given filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}, Returns: []string{"error"}}, {Name: "ExportPNG", Doc: "ExportPNG exports drawing to a PNG image (auto-names to same name\nwith .png suffix).  Calls inkscape -- needs to be on the PATH.\nspecify either width or height of resulting image, or nothing for\nphysical size as set.  Renders full current page -- do ResizeToContents\nto render just current contents.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"width", "height"}, Returns: []string{"error"}}, {Name: "ExportPDF", Doc: "ExportPDF exports drawing to a PDF file (auto-names to same name\nwith .pdf suffix).  Calls inkscape -- needs to be on the PATH.\nspecify DPI of resulting image for effects rendering.\nRenders full current page -- do ResizeToContents\nto render just current contents.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"dpi"}, Returns: []string{"error"}}, {Name: "ResizeToContents", Doc: "ResizeToContents resizes the drawing to just fit the current contents,\nincluding moving everything to start at upper-left corner,\npreserving the current grid offset, so grid snapping\nis preserved.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "AddImage", Doc: "AddImage adds a new image node set to the given image", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname", "width", "height"}, Returns: []string{"error"}}, {Name: "UpdateAll", Doc: "UpdateAll updates the display", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Undo", Doc: "Undo undoes the last action", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "Redo", Doc: "Redo redoes the previously undone action", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Filename", Doc: "full path to current drawing filename"}, {Name: "EditState", Doc: "current edit state"}}, Instance: &amp;Vector{}})
 
-// NewVectorView returns a new [VectorView] with the given optional parent:
-// VectorView is the Vector SVG vector drawing program
-func NewVectorView(parent ...tree.Node) *VectorView <span class="cov0" title="0">{ return tree.New[*VectorView](parent...) }</span>
+// NewVector returns a new [Vector] with the given optional parent:
+// Vector is the main widget of the Cogent Vector SVG vector graphics program.
+func NewVector(parent ...tree.Node) *Vector <span class="cov0" title="0">{ return tree.New[*Vector](parent...) }</span>
 
-// NodeType returns the [*types.Type] of [VectorView]
-func (t *VectorView) NodeType() *types.Type <span class="cov0" title="0">{ return VectorViewType }</span>
+// NodeType returns the [*types.Type] of [Vector]
+func (t *Vector) NodeType() *types.Type <span class="cov0" title="0">{ return VectorType }</span>
 
-// New returns a new [*VectorView] value
-func (t *VectorView) New() tree.Node <span class="cov0" title="0">{ return &amp;VectorView{} }</span>
+// New returns a new [*Vector] value
+func (t *Vector) New() tree.Node <span class="cov0" title="0">{ return &amp;Vector{} }</span>
 </pre>
 		
 		<pre class="file" id="file103" style="display: none">// Copyright (c) 2021, Cogent Core. All rights reserved.
@@ -25045,8 +25045,8 @@ import (
         "cogentcore.org/core/tree"
 )
 
-// VectorView is the Vector SVG vector drawing program
-type VectorView struct {
+// Vector is the main widget of the Cogent Vector SVG vector graphics program.
+type Vector struct {
         core.Frame
 
         // full path to current drawing filename
@@ -25056,7 +25056,7 @@ type VectorView struct {
         EditState EditState `set:"-"`
 }
 
-func (vv *VectorView) Init() <span class="cov0" title="0">{
+func (vv *Vector) Init() <span class="cov0" title="0">{
         vv.Frame.Init()
         vv.EditState.ConfigDefaultGradient()
         vv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -25101,7 +25101,7 @@ func (vv *VectorView) Init() <span class="cov0" title="0">{
                                                 s.Direction = styles.Column
                                         }</span>)
                                         <span class="cov0" title="0">core.AddChildAt(w, "tree", func(w *core.Tree) </span><span class="cov0" title="0">{
-                                                // w.VectorView = vv
+                                                // w.Vector = vv
                                                 w.OpenDepth = 4
                                                 w.Updater(func() </span>{<span class="cov0" title="0">
                                                         // TODO: get SVG
@@ -25112,7 +25112,7 @@ func (vv *VectorView) Init() <span class="cov0" title="0">{
                         })
 
                         <span class="cov0" title="0">core.AddChildAt(w, "svg", func(w *SVG) </span><span class="cov0" title="0">{
-                                w.VectorView = vv
+                                w.Vector = vv
                                 w.UpdateGradients(vv.EditState.Gradients)
                         }</span>)
                         <span class="cov0" title="0">core.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
@@ -25128,7 +25128,7 @@ func (vv *VectorView) Init() <span class="cov0" title="0">{
         })
 
         // tv.TreeSig.Connect(vv.This, func(recv, send tree.Node, sig int64, data any) {
-        //         gvv := recv.Embed(KiT_VectorView).(*VectorView)
+        //         gvv := recv.Embed(KiT_Vector).(*Vector)
         //         if data == nil {
         //                 return
         //         }
@@ -25161,7 +25161,7 @@ func (vv *VectorView) Init() <span class="cov0" title="0">{
         //                 return
         //         }
         //         core.FormDialog(gvv.Viewport, tvn.SrcNode, core.DlgOpts{Title: "SVG Element View"}, nil, nil)
-        //         // ggv, _ := recv.Embed(KiT_VectorView).(*VectorView)
+        //         // ggv, _ := recv.Embed(KiT_Vector).(*Vector)
         //         //                 stv := ggv.RecycleTab("Obj", core.KiT_Form, true).(*core.Form)
         //         //                 stv.SetStruct(tvn.SrcNode)
         // })
@@ -25178,7 +25178,7 @@ func (vv *VectorView) Init() <span class="cov0" title="0">{
 }
 
 // OpenDrawingFile opens a new .svg drawing file -- just the basic opening
-func (vv *VectorView) OpenDrawingFile(fnm core.Filename) error <span class="cov0" title="0">{
+func (vv *Vector) OpenDrawingFile(fnm core.Filename) error <span class="cov0" title="0">{
         path, _ := filepath.Abs(string(fnm))
         vv.Filename = core.Filename(path)
         sv := vv.SVG()
@@ -25199,7 +25199,7 @@ func (vv *VectorView) OpenDrawingFile(fnm core.Filename) error <span class="cov0
 }</span>
 
 // OpenDrawing opens a new .svg drawing
-func (vv *VectorView) OpenDrawing(fnm core.Filename) error <span class="cov0" title="0">{ //types:add
+func (vv *Vector) OpenDrawing(fnm core.Filename) error <span class="cov0" title="0">{ //types:add
         err := vv.OpenDrawingFile(fnm)
 
         sv := vv.SVG()
@@ -25216,13 +25216,13 @@ func (vv *VectorView) OpenDrawing(fnm core.Filename) error <span class="cov0" ti
 }</span>
 
 // NewDrawing creates a new drawing of the given size
-func (vv *VectorView) NewDrawing(sz PhysSize) *VectorView <span class="cov0" title="0">{
+func (vv *Vector) NewDrawing(sz PhysSize) *Vector <span class="cov0" title="0">{
         ngr := NewDrawing(sz)
         return ngr
 }</span>
 
 // PromptPhysSize prompts for the physical size of the drawing and sets it
-func (vv *VectorView) PromptPhysSize() <span class="cov0" title="0">{ //types:add
+func (vv *Vector) PromptPhysSize() <span class="cov0" title="0">{ //types:add
         sv := vv.SVG()
         sz := &amp;PhysSize{}
         sz.SetFromSVG(sv)
@@ -25240,7 +25240,7 @@ func (vv *VectorView) PromptPhysSize() <span class="cov0" title="0">{ //types:ad
 }
 
 // SetPhysSize sets physical size of drawing
-func (vv *VectorView) SetPhysSize(sz *PhysSize) <span class="cov0" title="0">{
+func (vv *Vector) SetPhysSize(sz *PhysSize) <span class="cov0" title="0">{
         if sz == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -25254,7 +25254,7 @@ func (vv *VectorView) SetPhysSize(sz *PhysSize) <span class="cov0" title="0">{
 }
 
 // SaveDrawing saves .svg drawing to current filename
-func (vv *VectorView) SaveDrawing() error <span class="cov0" title="0">{ //types:add
+func (vv *Vector) SaveDrawing() error <span class="cov0" title="0">{ //types:add
         if vv.Filename != "" </span><span class="cov0" title="0">{
                 return vv.SaveDrawingAs(vv.Filename)
         }</span>
@@ -25263,7 +25263,7 @@ func (vv *VectorView) SaveDrawing() error <span class="cov0" title="0">{ //types
 }
 
 // SaveDrawingAs saves .svg drawing to given filename
-func (vv *VectorView) SaveDrawingAs(fname core.Filename) error <span class="cov0" title="0">{ //types:add
+func (vv *Vector) SaveDrawingAs(fname core.Filename) error <span class="cov0" title="0">{ //types:add
         if fname == "" </span><span class="cov0" title="0">{
                 return errors.New("SaveDrawingAs: filename is empty")
         }</span>
@@ -25291,7 +25291,7 @@ func (vv *VectorView) SaveDrawingAs(fname core.Filename) error <span class="cov0
 // specify either width or height of resulting image, or nothing for
 // physical size as set.  Renders full current page -- do ResizeToContents
 // to render just current contents.
-func (vv *VectorView) ExportPNG(width, height float32) error <span class="cov0" title="0">{ //types:add
+func (vv *Vector) ExportPNG(width, height float32) error <span class="cov0" title="0">{ //types:add
         path, _ := filepath.Split(string(vv.Filename))
         fnm := filepath.Join(path, "export_png.svg")
         sv := vv.SVG()
@@ -25325,7 +25325,7 @@ func (vv *VectorView) ExportPNG(width, height float32) error <span class="cov0" 
 // specify DPI of resulting image for effects rendering.
 // Renders full current page -- do ResizeToContents
 // to render just current contents.
-func (vv *VectorView) ExportPDF(dpi float32) error <span class="cov0" title="0">{ //types:add
+func (vv *Vector) ExportPDF(dpi float32) error <span class="cov0" title="0">{ //types:add
         path, _ := filepath.Split(string(vv.Filename))
         fnm := filepath.Join(path, "export_pdf.svg")
         sv := vv.SVG()
@@ -25355,14 +25355,14 @@ func (vv *VectorView) ExportPDF(dpi float32) error <span class="cov0" title="0">
 // including moving everything to start at upper-left corner,
 // preserving the current grid offset, so grid snapping
 // is preserved.
-func (vv *VectorView) ResizeToContents() <span class="cov0" title="0">{ //types:add
+func (vv *Vector) ResizeToContents() <span class="cov0" title="0">{ //types:add
         sv := vv.SVG()
         sv.ResizeToContents(true)
         sv.UpdateView(true)
 }</span>
 
 // AddImage adds a new image node set to the given image
-func (vv *VectorView) AddImage(fname core.Filename, width, height float32) error <span class="cov0" title="0">{ //types:add
+func (vv *Vector) AddImage(fname core.Filename, width, height float32) error <span class="cov0" title="0">{ //types:add
         sv := vv.SVG()
         sv.UndoSave("AddImage", string(fname))
         ind := sv.NewEl(svg.ImageType).(*svg.Image)
@@ -25377,12 +25377,12 @@ func (vv *VectorView) AddImage(fname core.Filename, width, height float32) error
 //////////////////////////////////////////////////////////////////////////
 //  GUI Config
 
-func (vv *VectorView) ModalToolbarStack() *core.Frame <span class="cov0" title="0">{
+func (vv *Vector) ModalToolbarStack() *core.Frame <span class="cov0" title="0">{
         return vv.ChildByName("modal-tb", 1).(*core.Frame)
 }</span>
 
 // SetModalSelect sets the modal toolbar to be the select one
-func (vv *VectorView) SetModalSelect() <span class="cov0" title="0">{
+func (vv *Vector) SetModalSelect() <span class="cov0" title="0">{
         tbs := vv.ModalToolbarStack()
         vv.UpdateSelectToolbar()
         tbs.StackTop = 0
@@ -25390,7 +25390,7 @@ func (vv *VectorView) SetModalSelect() <span class="cov0" title="0">{
 }</span>
 
 // SetModalNode sets the modal toolbar to be the node editing one
-func (vv *VectorView) SetModalNode() <span class="cov0" title="0">{
+func (vv *Vector) SetModalNode() <span class="cov0" title="0">{
         tbs := vv.ModalToolbarStack()
         vv.UpdateNodeToolbar()
         tbs.StackTop = 1
@@ -25398,67 +25398,67 @@ func (vv *VectorView) SetModalNode() <span class="cov0" title="0">{
 }</span>
 
 // SetModalText sets the modal toolbar to be the text editing one
-func (vv *VectorView) SetModalText() <span class="cov0" title="0">{
+func (vv *Vector) SetModalText() <span class="cov0" title="0">{
         tbs := vv.ModalToolbarStack()
         vv.UpdateTextToolbar()
         tbs.StackTop = 2
         tbs.NeedsLayout()
 }</span>
 
-func (vv *VectorView) HBox() *core.Frame <span class="cov0" title="0">{
+func (vv *Vector) HBox() *core.Frame <span class="cov0" title="0">{
         return vv.ChildByName("hbox", 2).(*core.Frame)
 }</span>
 
-func (vv *VectorView) Tools() *core.Toolbar <span class="cov0" title="0">{
+func (vv *Vector) Tools() *core.Toolbar <span class="cov0" title="0">{
         return vv.HBox().ChildByName("tools", 0).(*core.Toolbar)
 }</span>
 
-func (vv *VectorView) Splits() *core.Splits <span class="cov0" title="0">{
+func (vv *Vector) Splits() *core.Splits <span class="cov0" title="0">{
         return vv.HBox().ChildByName("splits", 1).(*core.Splits)
 }</span>
 
-func (vv *VectorView) LayerTree() *core.Frame <span class="cov0" title="0">{
+func (vv *Vector) LayerTree() *core.Frame <span class="cov0" title="0">{
         return vv.Splits().ChildByName("layer-tree", 0).(*core.Frame)
 }</span>
 
-func (vv *VectorView) LayerView() *core.Table <span class="cov0" title="0">{
+func (vv *Vector) LayerView() *core.Table <span class="cov0" title="0">{
         return vv.LayerTree().ChildByName("layers", 0).(*core.Table)
 }</span>
 
-func (vv *VectorView) Tree() *Tree <span class="cov0" title="0">{
+func (vv *Vector) Tree() *Tree <span class="cov0" title="0">{
         return vv.LayerTree().ChildByName("tree-frame", 1).AsTree().Child(0).(*Tree)
 }</span>
 
 // SVG returns the [SVG].
-func (vv *VectorView) SVG() *SVG <span class="cov0" title="0">{
+func (vv *Vector) SVG() *SVG <span class="cov0" title="0">{
         return vv.Splits().Child(1).(*SVG)
 }</span>
 
 // SSVG returns the underlying [svg.SVG].
-func (vv *VectorView) SSVG() *svg.SVG <span class="cov0" title="0">{
+func (vv *Vector) SSVG() *svg.SVG <span class="cov0" title="0">{
         return vv.SVG().SSVG()
 }</span>
 
-func (vv *VectorView) Tabs() *core.Tabs <span class="cov0" title="0">{
+func (vv *Vector) Tabs() *core.Tabs <span class="cov0" title="0">{
         return vv.Splits().ChildByName("tabs", 2).(*core.Tabs)
 }</span>
 
 // StatusBar returns the statusbar widget
-func (vv *VectorView) StatusBar() *core.Frame <span class="cov0" title="0">{
+func (vv *Vector) StatusBar() *core.Frame <span class="cov0" title="0">{
         return vv.ChildByName("statusbar", 4).(*core.Frame)
 }</span>
 
 // StatusText returns the status bar text widget
-func (vv *VectorView) StatusText() *core.Text <span class="cov0" title="0">{
+func (vv *Vector) StatusText() *core.Text <span class="cov0" title="0">{
         return vv.StatusBar().Child(0).(*core.Text)
 }</span>
 
 // PasteAvailFunc is an ActionUpdateFunc that inactivates action if no paste avail
-func (vv *VectorView) PasteAvailFunc(bt *core.Button) <span class="cov0" title="0">{
+func (vv *Vector) PasteAvailFunc(bt *core.Button) <span class="cov0" title="0">{
         bt.SetEnabled(!vv.Clipboard().IsEmpty())
 }</span>
 
-func (vv *VectorView) MakeToolbar(tb *core.Toolbar) <span class="cov0" title="0">{ // TODO(config)
+func (vv *Vector) MakeToolbar(tb *core.Toolbar) <span class="cov0" title="0">{ // TODO(config)
         // TODO(kai): remove Update
         core.NewFuncButton(tb, vv.UpdateAll).SetText("Update").SetIcon(icons.Update)
         core.NewButton(tb).SetText("New").SetIcon(icons.Add).
@@ -25519,7 +25519,7 @@ func (vv *VectorView) MakeToolbar(tb *core.Toolbar) <span class="cov0" title="0"
                 }</span>)
 }
 
-func (vv *VectorView) ConfigModalToolbar() <span class="cov0" title="0">{
+func (vv *Vector) ConfigModalToolbar() <span class="cov0" title="0">{
         tb := vv.ModalToolbarStack()
         if tb == nil || tb.HasChildren() </span><span class="cov0" title="0">{
                 return
@@ -25534,7 +25534,7 @@ func (vv *VectorView) ConfigModalToolbar() <span class="cov0" title="0">{
 }
 
 // ConfigStatusBar configures statusbar with text
-func (vv *VectorView) ConfigStatusBar() <span class="cov0" title="0">{
+func (vv *Vector) ConfigStatusBar() <span class="cov0" title="0">{
         sb := vv.StatusBar()
         if sb == nil || sb.HasChildren() </span><span class="cov0" title="0">{
                 return
@@ -25543,7 +25543,7 @@ func (vv *VectorView) ConfigStatusBar() <span class="cov0" title="0">{
 }
 
 // SetStatus updates the status bar text with the given message, along with other status info
-func (vv *VectorView) SetStatus(msg string) <span class="cov0" title="0">{
+func (vv *Vector) SetStatus(msg string) <span class="cov0" title="0">{
         sb := vv.StatusBar()
         if sb == nil </span><span class="cov0" title="0">{
                 return
@@ -25560,7 +25560,7 @@ func (vv *VectorView) SetStatus(msg string) <span class="cov0" title="0">{
 
 // AddCloseDialog adds the close dialog that prompts the user to save the
 // file when they try to close the scene containing this vector view.
-func (vv *VectorView) AddCloseDialog() <span class="cov0" title="0">{
+func (vv *Vector) AddCloseDialog() <span class="cov0" title="0">{
         vv.WidgetBase.AddCloseDialog(func(d *core.Body) bool </span><span class="cov0" title="0">{
                 if !vv.EditState.Changed </span><span class="cov0" title="0">{
                         return false
@@ -25580,7 +25580,7 @@ func (vv *VectorView) AddCloseDialog() <span class="cov0" title="0">{
         })
 }
 
-func (vv *VectorView) SetTitle() <span class="cov0" title="0">{
+func (vv *Vector) SetTitle() <span class="cov0" title="0">{
         if vv.Filename == "" </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -25596,14 +25596,14 @@ func (vv *VectorView) SetTitle() <span class="cov0" title="0">{
 }
 
 // NewDrawing opens a new drawing window
-func NewDrawing(sz PhysSize) *VectorView <span class="cov0" title="0">{
+func NewDrawing(sz PhysSize) *Vector <span class="cov0" title="0">{
         ngr := NewVectorWindow("")
         ngr.SetPhysSize(&amp;sz)
         return ngr
 }</span>
 
 // NewVectorWindow returns a new VectorWindow loading given file if non-empty
-func NewVectorWindow(fnm string) *VectorView <span class="cov0" title="0">{
+func NewVectorWindow(fnm string) *Vector <span class="cov0" title="0">{
         path := ""
         dfnm := "blank"
         if fnm != "" </span><span class="cov0" title="0">{
@@ -25614,7 +25614,7 @@ func NewVectorWindow(fnm string) *VectorView <span class="cov0" title="0">{
 
         if win, found := core.AllRenderWindows.FindName(winm); found </span><span class="cov0" title="0">{
                 sc := win.MainScene()
-                if vv, ok := sc.Body.ChildByType(VectorViewType, tree.NoEmbeds).(*VectorView); ok </span><span class="cov0" title="0">{
+                if vv, ok := sc.Body.ChildByType(VectorType, tree.NoEmbeds).(*Vector); ok </span><span class="cov0" title="0">{
                         if string(vv.Filename) == path </span><span class="cov0" title="0">{
                                 win.Raise()
                                 return vv
@@ -25624,7 +25624,7 @@ func NewVectorWindow(fnm string) *VectorView <span class="cov0" title="0">{
 
         <span class="cov0" title="0">b := core.NewBody(winm).SetTitle(winm)
 
-        vv := NewVectorView(b)
+        vv := NewVector(b)
         // b.AddAppBar(vv.MakeToolbar) // TODO(config):
 
         b.OnShow(func(e events.Event) </span><span class="cov0" title="0">{
@@ -25646,48 +25646,48 @@ func NewVectorWindow(fnm string) *VectorView <span class="cov0" title="0">{
 // RecycleTab returns the tab with given the name, first by looking for
 // an existing one, and if not found, making a new one.
 // If sel, then select it.
-func (gv *VectorView) RecycleTab(name string, sel bool) *core.Frame <span class="cov0" title="0">{
+func (gv *Vector) RecycleTab(name string, sel bool) *core.Frame <span class="cov0" title="0">{
         tv := gv.Tabs()
         return tv.RecycleTab(name, sel)
 }</span>
 
 // Tab returns the tab with the given name
-func (gv *VectorView) Tab(name string) *core.Frame <span class="cov0" title="0">{
+func (gv *Vector) Tab(name string) *core.Frame <span class="cov0" title="0">{
         return gv.Tabs().TabByName(name)
 }</span>
 
-func (vv *VectorView) ConfigTabs() <span class="cov0" title="0">{
+func (vv *Vector) ConfigTabs() <span class="cov0" title="0">{
         pt := vv.RecycleTab("Paint", false)
-        NewPaintView(pt).SetVectorView(vv)
+        NewPaintView(pt).SetVector(vv)
         at := vv.RecycleTab("Align", false)
-        NewAlignView(at).SetVectorView(vv)
+        NewAlignView(at).SetVector(vv)
         vv.EditState.Text.Defaults()
         tt := vv.RecycleTab("Text", false)
         core.NewForm(tt).SetStruct(&amp;vv.EditState.Text)
 }</span>
 
-func (vv *VectorView) PaintView() *PaintView <span class="cov0" title="0">{
+func (vv *Vector) PaintView() *PaintView <span class="cov0" title="0">{
         return vv.Tab("Paint").Child(0).(*PaintView)
 }</span>
 
 // UpdateAll updates the display
-func (vv *VectorView) UpdateAll() <span class="cov0" title="0">{ //types:add
+func (vv *Vector) UpdateAll() <span class="cov0" title="0">{ //types:add
         vv.UpdateTabs()
         vv.UpdateTree()
         vv.UpdateDisp()
 }</span>
 
-func (vv *VectorView) UpdateDisp() <span class="cov0" title="0">{
+func (vv *Vector) UpdateDisp() <span class="cov0" title="0">{
         sv := vv.SVG()
         sv.UpdateView(true)
 }</span>
 
-func (vv *VectorView) UpdateTree() <span class="cov0" title="0">{
+func (vv *Vector) UpdateTree() <span class="cov0" title="0">{
         tv := vv.Tree()
         tv.ReSync()
 }</span>
 
-func (vv *VectorView) SetDefaultStyle() {<span class="cov0" title="0">
+func (vv *Vector) SetDefaultStyle() {<span class="cov0" title="0">
         // pv := vv.PaintView()
         // es := &amp;vv.EditState
         // switch es.Tool {
@@ -25700,7 +25700,7 @@ func (vv *VectorView) SetDefaultStyle() {<span class="cov0" title="0">
         // }
 }</span>
 
-func (vv *VectorView) UpdateTabs() {<span class="cov0" title="0">
+func (vv *Vector) UpdateTabs() {<span class="cov0" title="0">
         // es := &amp;vv.EditState
         // fsel := es.FirstSelectedNode()
         // if fsel != nil {
@@ -25722,7 +25722,7 @@ func (vv *VectorView) UpdateTabs() {<span class="cov0" title="0">
 }</span>
 
 // SelectNodeInSVG selects given svg node in SVG drawing
-func (vv *VectorView) SelectNodeInSVG(kn tree.Node, mode events.SelectModes) <span class="cov0" title="0">{
+func (vv *Vector) SelectNodeInSVG(kn tree.Node, mode events.SelectModes) <span class="cov0" title="0">{
         sii, ok := kn.(svg.Node)
         if !ok </span><span class="cov0" title="0">{
                 return
@@ -25734,7 +25734,7 @@ func (vv *VectorView) SelectNodeInSVG(kn tree.Node, mode events.SelectModes) <sp
 }
 
 // Undo undoes the last action
-func (vv *VectorView) Undo() string <span class="cov0" title="0">{ //types:add
+func (vv *Vector) Undo() string <span class="cov0" title="0">{ //types:add
         sv := vv.SVG()
         act := sv.Undo()
         if act != "" </span><span class="cov0" title="0">{
@@ -25747,7 +25747,7 @@ func (vv *VectorView) Undo() string <span class="cov0" title="0">{ //types:add
 }
 
 // Redo redoes the previously undone action
-func (vv *VectorView) Redo() string <span class="cov0" title="0">{ //types:add
+func (vv *Vector) Redo() string <span class="cov0" title="0">{ //types:add
         sv := vv.SVG()
         act := sv.Redo()
         if act != "" </span><span class="cov0" title="0">{
@@ -25761,7 +25761,7 @@ func (vv *VectorView) Redo() string <span class="cov0" title="0">{ //types:add
 
 // ChangeMade should be called after any change is completed on the drawing.
 // Calls autosave.
-func (vv *VectorView) ChangeMade() <span class="cov0" title="0">{
+func (vv *Vector) ChangeMade() <span class="cov0" title="0">{
         go vv.AutoSave()
 }</span>
 
@@ -25769,7 +25769,7 @@ func (vv *VectorView) ChangeMade() <span class="cov0" title="0">{
 //   Basic infrastructure
 
 /*
-func (gv *VectorView) OSFileEvent() {
+func (gv *Vector) OSFileEvent() {
         gv.ConnectEvent(oswin.OSOpenFilesEvent, core.RegPri, func(recv, send tree.Node, sig int64, d any) {
                 ofe := d.(*osevent.OpenFilesEvent)
                 for _, fn := range ofe.Files {
@@ -25780,11 +25780,11 @@ func (gv *VectorView) OSFileEvent() {
 */
 
 // OpenRecent opens a recently used file
-func (vv *VectorView) OpenRecent(filename core.Filename) {<span class="cov0" title="0">
-        // if string(filename) == VectorViewResetRecents {
+func (vv *Vector) OpenRecent(filename core.Filename) {<span class="cov0" title="0">
+        // if string(filename) == VectorResetRecents {
         //         SavedPaths = nil
         //         core.StringsAddExtras((*[]string)(&amp;SavedPaths), SavedPathsExtras)
-        // } else if string(filename) == VectorViewEditRecents {
+        // } else if string(filename) == VectorEditRecents {
         //         vv.EditRecents()
         // } else {
         //         vv.OpenDrawing(filename)
@@ -25792,7 +25792,7 @@ func (vv *VectorView) OpenRecent(filename core.Filename) {<span class="cov0" tit
 }</span>
 
 // RecentsEdit opens a dialog editor for deleting from the recents project list
-func (vv *VectorView) EditRecents() {<span class="cov0" title="0">
+func (vv *Vector) EditRecents() {<span class="cov0" title="0">
         // tmp := make([]string, len(SavedPaths))
         // copy(tmp, SavedPaths)
         // core.StringsRemoveExtras((*[]string)(&amp;tmp), SavedPathsExtras)
@@ -25808,7 +25808,7 @@ func (vv *VectorView) EditRecents() {<span class="cov0" title="0">
 }</span>
 
 // SplitsSetView sets split view splitters to given named setting
-func (vv *VectorView) SplitsSetView(split SplitName) <span class="cov0" title="0">{
+func (vv *Vector) SplitsSetView(split SplitName) <span class="cov0" title="0">{
         sv := vv.Splits()
         sp, _, ok := AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
@@ -25819,7 +25819,7 @@ func (vv *VectorView) SplitsSetView(split SplitName) <span class="cov0" title="0
 
 // SplitsSave saves current splitter settings to named splitter settings under
 // existing name, and saves to prefs file
-func (vv *VectorView) SplitsSave(split SplitName) <span class="cov0" title="0">{
+func (vv *Vector) SplitsSave(split SplitName) <span class="cov0" title="0">{
         sv := vv.Splits()
         sp, _, ok := AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
@@ -25830,19 +25830,19 @@ func (vv *VectorView) SplitsSave(split SplitName) <span class="cov0" title="0">{
 
 // SplitsSaveAs saves current splitter settings to new named splitter settings, and
 // saves to prefs file
-func (vv *VectorView) SplitsSaveAs(name, desc string) <span class="cov0" title="0">{
+func (vv *Vector) SplitsSaveAs(name, desc string) <span class="cov0" title="0">{
         spv := vv.Splits()
         AvailableSplits.Add(name, desc, spv.Splits)
         AvailableSplits.SaveSettings()
 }</span>
 
 // SplitsEdit opens the SplitsView editor to customize saved splitter settings
-func (vv *VectorView) SplitsEdit() <span class="cov0" title="0">{
+func (vv *Vector) SplitsEdit() <span class="cov0" title="0">{
         SplitsView(&amp;AvailableSplits)
 }</span>
 
 // HelpWiki opens wiki page for grid on github
-func (vv *VectorView) HelpWiki() <span class="cov0" title="0">{
+func (vv *Vector) HelpWiki() <span class="cov0" title="0">{
         core.TheApp.OpenURL("https://vector.cogentcore.org")
 }</span>
 
@@ -25850,7 +25850,7 @@ func (vv *VectorView) HelpWiki() <span class="cov0" title="0">{
 //                AutoSave
 
 // AutoSaveFilename returns the autosave filename
-func (vv *VectorView) AutoSaveFilename() string <span class="cov0" title="0">{
+func (vv *Vector) AutoSaveFilename() string <span class="cov0" title="0">{
         path, fn := filepath.Split(string(vv.Filename))
         if fn == "" </span><span class="cov0" title="0">{
                 fn = "new_file_" + vv.Name + ".svg"
@@ -25860,31 +25860,31 @@ func (vv *VectorView) AutoSaveFilename() string <span class="cov0" title="0">{
 }
 
 // AutoSave does the autosave -- safe to call in a separate goroutine
-func (vv *VectorView) AutoSave() error <span class="cov0" title="0">{
-        // if vv.HasFlag(int(VectorViewAutoSaving)) {
+func (vv *Vector) AutoSave() error <span class="cov0" title="0">{
+        // if vv.HasFlag(int(VectorAutoSaving)) {
         //         return nil
         // }
-        // vv.SetFlag(int(VectorViewAutoSaving))
+        // vv.SetFlag(int(VectorAutoSaving))
         // asfn := vv.AutoSaveFilename()
         // sv := vv.SVG()
         // err := sv.SaveXML(core.Filename(asfn))
         // if err != nil &amp;&amp; err != io.EOF {
         //         log.Println(err)
         // }
-        // vv.ClearFlag(int(VectorViewAutoSaving))
+        // vv.ClearFlag(int(VectorAutoSaving))
         // return err
         return nil
 }</span>
 
 // AutoSaveDelete deletes any existing autosave file
-func (vv *VectorView) AutoSaveDelete() <span class="cov0" title="0">{
+func (vv *Vector) AutoSaveDelete() <span class="cov0" title="0">{
         asfn := vv.AutoSaveFilename()
         os.Remove(asfn)
 }</span>
 
 // AutoSaveCheck checks if an autosave file exists -- logic for dealing with
 // it is left to larger app -- call this before opening a file
-func (vv *VectorView) AutoSaveCheck() bool <span class="cov0" title="0">{
+func (vv *Vector) AutoSaveCheck() bool <span class="cov0" title="0">{
         asfn := vv.AutoSaveFilename()
         if _, err := os.Stat(asfn); os.IsNotExist(err) </span><span class="cov0" title="0">{
                 return false // does not exist
