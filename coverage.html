@@ -2687,7 +2687,7 @@ type Location struct {
         Line int
 
         // full path to file
-        FPath string `view:"-" table:"-"`
+        FPath string `display:"-" table:"-"`
 
         // the name of the function
         Func string `width:"80"`
@@ -2743,7 +2743,7 @@ type Break struct {
         Line int `edit:"-"`
 
         // full path to file
-        FPath string `edit:"-" view:"-" table:"-"`
+        FPath string `edit:"-" display:"-" table:"-"`
 
         // the name of the function
         Func string `edit:"-" width:"80"`
@@ -3125,13 +3125,13 @@ type Variable struct {
         TypeStr string `edit:"-"`
 
         // type of variable as a string expression (full length)
-        FullTypeStr string `view:"-" edit:"-"`
+        FullTypeStr string `display:"-" edit:"-"`
 
         // kind of element
         Kind syms.Kinds `edit:"-"`
 
         // own elemental value of variable (blank for composite types)
-        ElementValue string `edit:"-" view:"-"`
+        ElementValue string `edit:"-" display:"-"`
 
         // length of variable (slices, maps, strings etc)
         Len int64 `edit:"-"`
@@ -3158,7 +3158,7 @@ type Variable struct {
         MapVar map[string]*Variable `table:"-"`
 
         // our debugger -- for getting further variable data
-        Dbg GiDebug `view:"-"`
+        Dbg GiDebug `display:"-"`
 }
 
 // SortVars sorts vars by name
@@ -3313,10 +3313,10 @@ type VarParams struct {
 type Params struct { //types:add
 
         // mode for running the debugger
-        Mode Modes `xml:"-" toml:"-" json:"-" view:"-"`
+        Mode Modes `xml:"-" toml:"-" json:"-" display:"-"`
 
         // process id number to attach to, for Attach mode
-        PID uint64 `xml:"-" toml:"-" json:"-" view:"-"`
+        PID uint64 `xml:"-" toml:"-" json:"-" display:"-"`
 
         // optional extra args to pass to the debugger.
         // Use -- double-dash and then add args to pass args to the executable
@@ -3325,7 +3325,7 @@ type Params struct { //types:add
         Args []string
 
         // status function for debugger updating status
-        StatFunc func(stat Status) `xml:"-" toml:"-" json:"-" view:"-"`
+        StatFunc func(stat Status) `xml:"-" toml:"-" json:"-" display:"-"`
 
         // parameters for level of detail on overall list of variables
         VarList VarParams
@@ -8970,7 +8970,7 @@ func (cv *Code) CurPanel() int <span class="cov0" title="0">{
         sv := cv.Splits()
         for i, ski := range sv.Children </span><span class="cov0" title="0">{
                 _, sk := core.AsWidget(ski)
-                if sk.StateIs(states.Focused) </span><span class="cov0" title="0">{
+                if sk.HasStateWithin(states.Focused) </span><span class="cov0" title="0">{
                         return i
                 }</span>
         }
@@ -9437,7 +9437,7 @@ type ProjectSettings struct { //types:add
         Files FileSettings
 
         // editor settings
-        Editor core.EditorSettings `view:"inline"`
+        Editor core.EditorSettings `display:"inline"`
 
         // current named-split config in use for configuring the splitters
         SplitName SplitName
@@ -9481,19 +9481,19 @@ type ProjectSettings struct { //types:add
         Debug cdebug.Params
 
         // saved find params
-        Find FindParams `view:"-"`
+        Find FindParams `display:"-"`
 
         // saved structure params
-        Symbols SymbolsParams `view:"-"`
+        Symbols SymbolsParams `display:"-"`
 
         // directory properties
-        Dirs filetree.DirFlagMap `view:"-"`
+        Dirs filetree.DirFlagMap `display:"-"`
 
         // last register used
-        Register RegisterName `view:"-"`
+        Register RegisterName `display:"-"`
 
         // current splitter splits
-        Splits []float32 `view:"-"`
+        Splits []float32 `display:"-"`
 }
 
 func (se *ProjectSettings) Update() <span class="cov0" title="0">{
@@ -12437,8 +12437,8 @@ import (
 // ReadMessage represents the data necessary to display a message
 // for the user to read.
 type ReadMessage struct {
-        From    []*mail.Address `view:"inline"`
-        To      []*mail.Address `view:"inline"`
+        From    []*mail.Address `display:"inline"`
+        To      []*mail.Address `display:"inline"`
         Subject string
         Date    time.Time
 }
@@ -12598,10 +12598,10 @@ import (
 
 // SendMessage represents the data necessary for the user to send a message.
 type SendMessage struct {
-        From    []*mail.Address `view:"inline"`
-        To      []*mail.Address `view:"inline"`
+        From    []*mail.Address `display:"inline"`
+        To      []*mail.Address `display:"inline"`
         Subject string
-        Body    string `view:"-"`
+        Body    string `display:"-"`
 }
 
 // Compose pulls up a dialog to send a new message
@@ -16143,7 +16143,7 @@ import (
 )
 
 type Task struct { //types:add
-        *process.Process `view:"-"`
+        *process.Process `display:"-"`
 
         // The name of this task
         Name string `grow:"1"`
@@ -16900,7 +16900,7 @@ type AlignView struct {
         Anchor AlignAnchors
 
         // the parent vector
-        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
+        Vector *Vector `copier:"-" json:"-" xml:"-" display:"-"`
 }
 
 func (av *AlignView) Init() <span class="cov0" title="0">{
@@ -17685,13 +17685,13 @@ type EditState struct {
         Undos undo.Stack
 
         // contents have changed
-        Changed bool `view:"inactive"`
+        Changed bool `display:"inactive"`
 
         // action mutex, protecting start / end of actions
-        ActMu sync.Mutex `copier:"-" json:"-" xml:"-" view:"-"`
+        ActMu sync.Mutex `copier:"-" json:"-" xml:"-" display:"-"`
 
         // selected item(s)
-        Selected map[svg.Node]*SelectedState `copier:"-" json:"-" xml:"-" view:"-"`
+        Selected map[svg.Node]*SelectedState `copier:"-" json:"-" xml:"-" display:"-"`
 
         // selection just happened on press, and no drag happened in between
         SelectNoDrag bool
@@ -17715,7 +17715,7 @@ type EditState struct {
         LastSelectPos image.Point
 
         // recently selected item(s) -- within the same selection position
-        RecentlySelected map[svg.Node]*SelectedState `copier:"-" json:"-" xml:"-" view:"-"`
+        RecentlySelected map[svg.Node]*SelectedState `copier:"-" json:"-" xml:"-" display:"-"`
 
         // bbox at start of dragging
         DragSelectStartBBox math32.Box2
@@ -17745,7 +17745,7 @@ type EditState struct {
         PathCommands []int
 
         // the parent vector
-        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
+        Vector *Vector `copier:"-" json:"-" xml:"-" display:"-"`
 }
 
 // Init initializes the edit state -- e.g. after opening a new file
@@ -18092,7 +18092,7 @@ type Gradient struct {
         Id string `edit:"-" width:"6"`
 
         // full name of gradient as SVG element
-        Name string `view:"-"`
+        Name string `display:"-"`
 
         // gradient stops
         Stops []*GradStop
@@ -20112,7 +20112,7 @@ type PaintView struct {
         FillStops string
 
         // the parent vector
-        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
+        Vector *Vector `copier:"-" json:"-" xml:"-" display:"-"`
 }
 
 func (pv *PaintView) Init() <span class="cov0" title="0">{
@@ -21603,7 +21603,7 @@ type Preferences struct { //types:add
         EnvVars map[string]string
 
         // flag that is set by Form by virtue of changeflag tag, whenever an edit is made.  Used to drive save menus etc.
-        Changed bool `view:"-" changeflag:"+" json:"-" xml:"-"`
+        Changed bool `display:"-" changeflag:"+" json:"-" xml:"-"`
 }
 
 func (pf *Preferences) Defaults() <span class="cov0" title="0">{
@@ -23237,7 +23237,7 @@ type SVG struct {
         core.SVG
 
         // the parent vector
-        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
+        Vector *Vector `copier:"-" json:"-" xml:"-" display:"-" set:"-"`
 
         // view translation offset (from dragging)
         Trans math32.Vector2 `set:"-"`
@@ -23252,19 +23252,19 @@ type SVG struct {
         VectorEff float32 `edit:"-" set:"-"`
 
         // background pixels, includes page outline and grid
-        BgPixels *image.RGBA `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
+        BgPixels *image.RGBA `copier:"-" json:"-" xml:"-" display:"-" set:"-"`
 
         // render state for background rendering
-        // BgRender girl.State `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
+        // BgRender girl.State `copier:"-" json:"-" xml:"-" display:"-" set:"-"`
 
         // bg rendered translation
-        bgTrans math32.Vector2 `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
+        bgTrans math32.Vector2 `copier:"-" json:"-" xml:"-" display:"-" set:"-"`
 
         // bg rendered scale
-        bgScale float32 `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
+        bgScale float32 `copier:"-" json:"-" xml:"-" display:"-" set:"-"`
 
         // bg rendered grid
-        bgVectorEff float32 `copier:"-" json:"-" xml:"-" view:"-" set:"-"`
+        bgVectorEff float32 `copier:"-" json:"-" xml:"-" display:"-" set:"-"`
 }
 
 func (sv *SVG) Init() <span class="cov0" title="0">{
@@ -24183,10 +24183,10 @@ type TextStyle struct {
         Align styles.Aligns `xml:"text-align" inherit:"true"`
 
         // font value view for font toolbar
-        FontButton core.FontButton `view:"-"`
+        FontButton core.FontButton `display:"-"`
 
         // the parent vector
-        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
+        Vector *Vector `copier:"-" json:"-" xml:"-" display:"-"`
 }
 
 func (ts *TextStyle) Update() <span class="cov0" title="0">{
@@ -24549,7 +24549,7 @@ type Tree struct {
         core.Tree
 
         // the parent vector
-        Vector *Vector `copier:"-" json:"-" xml:"-" view:"-"`
+        Vector *Vector `copier:"-" json:"-" xml:"-" display:"-"`
 }
 
 // SelectNodeInTree selects given node in Tree
