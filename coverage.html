@@ -22018,8 +22018,8 @@ func (vc *Vector) InitSelectButton(w core.Widget) <span class="cov0" title="0">{
         }</span>)
 }
 
-// SelectToolbar adds the select toolbar to the given plan.
-func (vc *Vector) SelectToolbar(p *core.Plan) <span class="cov0" title="0">{
+// MakeSelectToolbar adds the select toolbar to the given plan.
+func (vc *Vector) MakeSelectToolbar(p *core.Plan) <span class="cov0" title="0">{
         core.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
                 core.Bind(&amp;Settings.SnapGrid, w)
                 w.SetText("Snap grid")
@@ -24570,44 +24570,49 @@ func (gv *Vector) SetModalToolbar() <span class="cov0" title="0">{
         }
 }
 
-func (gv *Vector) ConfigTools() <span class="cov0" title="0">{
-        tb := gv.Tools()
-
-        if tb.HasChildren() </span><span class="cov0" title="0">{
-                return
-        }</span>
-
-        <span class="cov0" title="0">core.NewButton(tb).SetIcon(icons.ArrowSelectorTool).SetShortcut("S").
-                SetTooltip("Select, move, and resize objects").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+func (gv *Vector) MakeTools(p *core.Plan) <span class="cov0" title="0">{
+        core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetIcon(icons.ArrowSelectorTool).SetShortcut("S")
+                w.SetTooltip("Select, move, and resize objects")
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(SelectTool)
                 }</span>)
-        <span class="cov0" title="0">core.NewButton(tb).SetIcon("tool-node").SetShortcut("N").
-                SetTooltip("Select and move node points within paths").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetIcon("tool-node").SetShortcut("N")
+                w.SetTooltip("Select and move node points within paths")
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(NodeTool)
                 }</span>)
-        <span class="cov0" title="0">core.NewButton(tb).SetIcon(icons.Rectangle).SetShortcut("R").
-                SetTooltip("Create rectangles and squares").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetIcon(icons.Rectangle).SetShortcut("R")
+                w.SetTooltip("Create rectangles and squares")
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(RectTool)
                 }</span>)
-        <span class="cov0" title="0">core.NewButton(tb).SetIcon(icons.Circle).SetShortcut("E").
-                SetTooltip("Create circles, ellipses, and arcs").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetIcon(icons.Circle).SetShortcut("E")
+                w.SetTooltip("Create circles, ellipses, and arcs")
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(EllipseTool)
                 }</span>)
-        <span class="cov0" title="0">core.NewButton(tb).SetIcon(icons.LineCurve).SetShortcut("B").
-                SetTooltip("Create bezier curves (straight lines and curves with control points)").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetIcon(icons.LineCurve).SetShortcut("B")
+                w.SetTooltip("Create bezier curves (straight lines and curves with control points)")
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(BezierTool)
                 }</span>)
-        <span class="cov0" title="0">core.NewButton(tb).SetIcon("tool-text").SetShortcut("T").
-                SetTooltip("Add and edit text").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetIcon("tool-text").SetShortcut("T")
+                w.SetTooltip("Add and edit text")
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(TextTool)
                 }</span>)
-
+        })
         <span class="cov0" title="0">gv.SetTool(SelectTool)</span>
 }
 </pre>
@@ -25172,7 +25177,7 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                 w.Maker(func(p *core.Plan) </span><span class="cov0" title="0">{
                         switch vc.toolbar </span>{
                         case "select":<span class="cov0" title="0">
-                                vc.SelectToolbar(p)</span>
+                                vc.MakeSelectToolbar(p)</span>
                         case "node":<span class="cov0" title="0"></span>
                         case "text":<span class="cov0" title="0"></span>
                         }
@@ -25192,6 +25197,7 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                         }</span>)
+                        <span class="cov0" title="0">w.Maker(vc.MakeTools)</span>
                 })
                 <span class="cov0" title="0">core.AddChildAt(w, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
                         w.SetSplits(0.15, 0.60, 0.25)
