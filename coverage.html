@@ -23459,14 +23459,14 @@ func (sv *SVG) Init() <span class="cov0" title="0">{
                         case SelectTool:<span class="cov0" title="0">
                                 sv.SetRubberBand(e.Pos())</span>
                         case RectTool:<span class="cov0" title="0">
-                                sv.NewElDrag(svg.RectType, es.DragStartPos, e.Pos())
+                                sv.NewElementDrag(svg.RectType, es.DragStartPos, e.Pos())
                                 es.SelectBBox.Min.X += 1
                                 es.SelectBBox.Min.Y += 1
                                 es.DragSelectStartBBox = es.SelectBBox
                                 es.DragSelectCurrentBBox = es.SelectBBox
                                 es.DragSelectEffectiveBBox = es.SelectBBox</span>
                         case EllipseTool:<span class="cov0" title="0">
-                                sv.NewElDrag(svg.EllipseType, es.DragStartPos, e.Pos())</span>
+                                sv.NewElementDrag(svg.EllipseType, es.DragStartPos, e.Pos())</span>
                         case TextTool:<span class="cov0" title="0">
                                 sv.NewText(es.DragStartPos, e.Pos())
                                 es.NewTextMade = true</span>
@@ -23930,9 +23930,9 @@ func (sv *SVG) SetSVGName(el svg.Node) <span class="cov0" title="0">{
         el.AsTree().SetName(nwnm)
 }</span>
 
-// NewEl makes a new SVG element, giving it a new unique name.
+// NewElement makes a new SVG element, giving it a new unique name.
 // Uses currently active layer if set.
-func (sv *SVG) NewEl(typ *types.Type) svg.Node <span class="cov0" title="0">{
+func (sv *SVG) NewElement(typ *types.Type) svg.Node <span class="cov0" title="0">{
         es := sv.EditState()
         parent := tree.Node(sv.Root())
         if es.CurLayer != "" </span><span class="cov0" title="0">{
@@ -23941,19 +23941,17 @@ func (sv *SVG) NewEl(typ *types.Type) svg.Node <span class="cov0" title="0">{
                         parent = ly
                 }</span>
         }
-        <span class="cov0" title="0">nwnm := fmt.Sprintf("%s_tmp_new_item_", typ.Name)
-        _ = nwnm
-        _ = parent
-        // nw := parent.NewChild(typ, nwnm).(svg.Node) // TODO:
-        // sv.SetSVGName(nw)
-        // sv.Vector.PaintView().SetProperties(nw)
+        <span class="cov0" title="0">newName := fmt.Sprintf("%s_tmp_new_item_", typ.Name)
+        nw := parent.AsTree().NewChild(typ).(svg.Node)
+        nw.AsTree().SetName(newName)
+        sv.SetSVGName(nw)
+        sv.Vector.PaintView().SetProperties(nw)
         sv.Vector.UpdateTree()
-        // return nw // TODO:
-        return nil</span>
+        return nw</span>
 }
 
-// NewElDrag makes a new SVG element during the drag operation
-func (sv *SVG) NewElDrag(typ *types.Type, start, end image.Point) svg.Node <span class="cov0" title="0">{
+// NewElementDrag makes a new SVG element during the drag operation
+func (sv *SVG) NewElementDrag(typ *types.Type, start, end image.Point) svg.Node <span class="cov0" title="0">{
         minsz := float32(10)
         es := sv.EditState()
         dv := math32.Vector2FromPoint(end.Sub(start))
@@ -23964,7 +23962,7 @@ func (sv *SVG) NewElDrag(typ *types.Type, start, end image.Point) svg.Node <span
         <span class="cov0" title="0">tn := typ.Name
         sv.ManipStart("New"+tn, "")
         // sv.SetFullReRender()
-        nr := sv.NewEl(typ)
+        nr := sv.NewElement(typ)
         xfi := sv.Root().Paint.Transform.Inverse()
         svoff := math32.Vector2FromPoint(sv.Geom.ContentBBox.Min)
         pos := math32.Vector2FromPoint(start).Sub(svoff)
@@ -23984,7 +23982,7 @@ func (sv *SVG) NewElDrag(typ *types.Type, start, end image.Point) svg.Node <span
 func (sv *SVG) NewText(start, end image.Point) svg.Node <span class="cov0" title="0">{
         es := sv.EditState()
         sv.ManipStart("NewText", "")
-        nr := sv.NewEl(svg.TextType)
+        nr := sv.NewElement(svg.TextType)
         tsnm := fmt.Sprintf("tspan%d", sv.SSVG().NewUniqueID())
         tspan := svg.NewText(nr)
         tspan.SetName(tsnm)
@@ -24020,7 +24018,7 @@ func (sv *SVG) NewPath(start, end image.Point) *svg.Path <span class="cov0" titl
         // win := sv.Vector.ParentWindow()
         <span class="cov0" title="0">sv.ManipStart("NewPath", "")
         // sv.SetFullReRender()
-        nr := sv.NewEl(svg.PathType).(*svg.Path)
+        nr := sv.NewElement(svg.PathType).(*svg.Path)
         xfi := sv.Root().Paint.Transform.Inverse()
         svoff := math32.Vector2FromPoint(sv.Geom.ContentBBox.Min)
         pos := math32.Vector2FromPoint(start).Sub(svoff)
@@ -25423,7 +25421,7 @@ func (vv *Vector) ResizeToContents() <span class="cov0" title="0">{ //types:add
 func (vv *Vector) AddImage(fname core.Filename, width, height float32) error <span class="cov0" title="0">{ //types:add
         sv := vv.SVG()
         sv.UndoSave("AddImage", string(fname))
-        ind := sv.NewEl(svg.ImageType).(*svg.Image)
+        ind := sv.NewElement(svg.ImageType).(*svg.Image)
         ind.Pos.X = 100 // todo: default pos
         ind.Pos.Y = 100 // todo: default pos
         err := ind.OpenImage(string(fname), width, height)
