@@ -24520,23 +24520,10 @@ func (gv *Vector) SetTool(tl Tools) <span class="cov0" title="0">{
         <span class="cov0" title="0">es.ResetSelected()
         gv.EditState.Tool = tl
         gv.SetDefaultStyle()
-        gv.SetModalToolbar()
+        gv.ModalToolbar().Update()
         gv.SetStatus("Tool")
         sv := gv.SVG()
         sv.UpdateSelect()</span>
-}
-
-// SetModalToolbar sets the current modal toolbar based on tool
-func (gv *Vector) SetModalToolbar() <span class="cov0" title="0">{
-        tl := gv.EditState.Tool
-        switch tl </span>{
-        case NodeTool:<span class="cov0" title="0">
-                gv.SetModalNode()</span>
-        case TextTool:<span class="cov0" title="0">
-                gv.SetModalText()</span>
-        default:<span class="cov0" title="0">
-                gv.SetModalSelect()</span>
-        }
 }
 
 func (gv *Vector) MakeTools(p *core.Plan) <span class="cov0" title="0">{
@@ -25110,15 +25097,11 @@ type Vector struct {
 
         // current edit state
         EditState EditState `set:"-"`
-
-        // toolbar is the currently active toolbar name.
-        toolbar string
 }
 
 func (vc *Vector) Init() <span class="cov0" title="0">{
         vc.Frame.Init()
         vc.EditState.ConfigDefaultGradient()
-        vc.toolbar = "select"
         vc.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
                 s.Grow.Set(1, 1)
@@ -25144,13 +25127,13 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">core.AddChildAt(vc, "modal-tb", func(w *core.Toolbar) </span><span class="cov0" title="0">{
                 w.Maker(func(p *core.Plan) </span><span class="cov0" title="0">{
-                        switch vc.toolbar </span>{
-                        case "select":<span class="cov0" title="0">
-                                vc.MakeSelectToolbar(p)</span>
-                        case "node":<span class="cov0" title="0">
+                        switch vc.EditState.Tool </span>{
+                        case NodeTool:<span class="cov0" title="0">
                                 vc.MakeNodeToolbar(p)</span>
-                        case "text":<span class="cov0" title="0">
+                        case TextTool:<span class="cov0" title="0">
                                 vc.MakeTextToolbar(p)</span>
+                        default:<span class="cov0" title="0">
+                                vc.MakeSelectToolbar(p)</span>
                         }
                 })
         })
@@ -25449,35 +25432,8 @@ func (vv *Vector) AddImage(fname core.Filename, width, height float32) error <sp
         return err
 }</span>
 
-//////////////////////////////////////////////////////////////////////////
-//  GUI Config
-
-func (vv *Vector) ModalToolbarStack() *core.Frame <span class="cov0" title="0">{
-        return vv.ChildByName("modal-tb", 1).(*core.Frame)
-}</span>
-
-// SetModalSelect sets the modal toolbar to be the select one
-func (vv *Vector) SetModalSelect() <span class="cov0" title="0">{
-        tbs := vv.ModalToolbarStack()
-        vv.UpdateSelectToolbar()
-        tbs.StackTop = 0
-        tbs.NeedsLayout()
-}</span>
-
-// SetModalNode sets the modal toolbar to be the node editing one
-func (vv *Vector) SetModalNode() <span class="cov0" title="0">{
-        tbs := vv.ModalToolbarStack()
-        vv.UpdateNodeToolbar()
-        tbs.StackTop = 1
-        tbs.NeedsLayout()
-}</span>
-
-// SetModalText sets the modal toolbar to be the text editing one
-func (vv *Vector) SetModalText() <span class="cov0" title="0">{
-        tbs := vv.ModalToolbarStack()
-        vv.UpdateTextToolbar()
-        tbs.StackTop = 2
-        tbs.NeedsLayout()
+func (vv *Vector) ModalToolbar() *core.Toolbar <span class="cov0" title="0">{
+        return vv.ChildByName("modal-tb", 1).(*core.Toolbar)
 }</span>
 
 func (vv *Vector) HBox() *core.Frame <span class="cov0" title="0">{
