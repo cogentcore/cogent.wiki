@@ -25184,10 +25184,8 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                                         <span class="cov0" title="0">core.AddChildAt(w, "tree", func(w *Tree) </span><span class="cov0" title="0">{
                                                 w.Vector = vc
                                                 w.OpenDepth = 4
-                                                w.Updater(func() </span>{<span class="cov0" title="0">
-                                                        // w.SyncTree(vc.SVG().Root())
-                                                }</span>)
-                                        })
+                                                w.SyncTree(vc.SVG().Root())
+                                        }</span>)
                                 })
                         })
                         <span class="cov0" title="0">core.AddChildAt(w, "svg", func(w *SVG) </span><span class="cov0" title="0">{
