@@ -25144,6 +25144,7 @@ type Vector struct {
 func (vc *Vector) Init() <span class="cov0" title="0">{
         vc.Frame.Init()
         vc.EditState.ConfigDefaultGradient()
+        vc.toolbar = "select"
         vc.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
                 s.Grow.Set(1, 1)
@@ -25167,7 +25168,7 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                 <span class="cov0" title="0">return true</span>
         })
 
-        <span class="cov0" title="0">core.AddChildAt(vc, "modal-tb", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">core.AddChildAt(vc, "modal-tb", func(w *core.Toolbar) </span><span class="cov0" title="0">{
                 w.Maker(func(p *core.Plan) </span><span class="cov0" title="0">{
                         switch vc.toolbar </span>{
                         case "select":<span class="cov0" title="0">
@@ -25563,65 +25564,94 @@ func (vv *Vector) PasteAvailFunc(bt *core.Button) <span class="cov0" title="0">{
         bt.SetEnabled(!vv.Clipboard().IsEmpty())
 }</span>
 
-func (vv *Vector) MakeToolbar(tb *core.Toolbar) <span class="cov0" title="0">{ // TODO(config)
-        // TODO(kai): remove Update
-        core.NewFuncButton(tb).SetFunc(vv.UpdateAll).SetText("Update").SetIcon(icons.Update)
-        core.NewButton(tb).SetText("New").SetIcon(icons.Add).
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        ndr := vv.NewDrawing(Settings.Size)
-                        ndr.PromptPhysSize()
+func (vv *Vector) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
+        core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                // TODO(kai): remove Update
+                w.SetFunc(vv.UpdateAll).SetText("Update").SetIcon(icons.Update)
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetText("New").SetIcon(icons.Add).
+                        OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                ndr := vv.NewDrawing(Settings.Size)
+                                ndr.PromptPhysSize()
+                        }</span>)
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetText("Size").SetIcon(icons.FormatSize).SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
+                        core.NewFuncButton(m).SetFunc(vv.PromptPhysSize).SetText("Set size").SetIcon(icons.FormatSize)
+                        core.NewFuncButton(m).SetFunc(vv.ResizeToContents).SetIcon(icons.Resize)
                 }</span>)
+        })
 
-        <span class="cov0" title="0">core.NewButton(tb).SetText("Size").SetIcon(icons.FormatSize).SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
-                core.NewFuncButton(m).SetFunc(vv.PromptPhysSize).SetText("Set size").
-                        SetIcon(icons.FormatSize)
-                core.NewFuncButton(m).SetFunc(vv.ResizeToContents).SetIcon(icons.Resize)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.OpenDrawing).SetText("Open").SetIcon(icons.Open)
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.SaveDrawing).SetText("Save").SetIcon(icons.Save)
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.SaveDrawingAs).SetText("Save as").SetIcon(icons.SaveAs)
         }</span>)
 
-        <span class="cov0" title="0">core.NewFuncButton(tb).SetFunc(vv.OpenDrawing).SetText("Open").SetIcon(icons.Open)
-        core.NewFuncButton(tb).SetFunc(vv.SaveDrawing).SetText("Save").SetIcon(icons.Save)
-        core.NewFuncButton(tb).SetFunc(vv.SaveDrawingAs).SetText("Save as").SetIcon(icons.SaveAs)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetText("Export").SetIcon(icons.ExportNotes).SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
+                        core.NewFuncButton(m).SetFunc(vv.ExportPNG).SetIcon(icons.Image)
+                        core.NewFuncButton(m).SetFunc(vv.ExportPDF).SetIcon(icons.PictureAsPdf)
+                }</span>)
+        })
 
-        core.NewButton(tb).SetText("Export").SetIcon(icons.ExportNotes).SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
-                core.NewFuncButton(m).SetFunc(vv.ExportPNG).SetIcon(icons.Image)
-                core.NewFuncButton(m).SetFunc(vv.ExportPDF).SetIcon(icons.PictureAsPdf)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.Undo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetEnabled(vv.EditState.Undos.HasUndoAvail())
+                }</span>)
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.Redo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetEnabled(vv.EditState.Undos.HasRedoAvail())
+                }</span>)
+        })
+
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.DuplicateSelected).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate)
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.CopySelected).SetText("Copy").SetIcon(icons.Copy).SetKey(keymap.Copy)
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.CutSelected).SetText("Cut").SetIcon(icons.Cut).SetKey(keymap.Cut)
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.PasteClip).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste)
         }</span>)
 
-        <span class="cov0" title="0">core.NewSeparator(tb)
-
-        core.NewFuncButton(tb).SetFunc(vv.Undo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.SetEnabled(vv.EditState.Undos.HasUndoAvail())
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(vv.AddImage).SetIcon(icons.Image)
         }</span>)
-        <span class="cov0" title="0">core.NewFuncButton(tb).SetFunc(vv.Redo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.SetEnabled(vv.EditState.Undos.HasRedoAvail())
-        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.NewSeparator(tb)
-
-        core.NewFuncButton(tb).SetFunc(vv.DuplicateSelected).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate)
-        core.NewFuncButton(tb).SetFunc(vv.CopySelected).SetText("Copy").SetIcon(icons.Copy).SetKey(keymap.Copy)
-        core.NewFuncButton(tb).SetFunc(vv.CutSelected).SetText("Cut").SetIcon(icons.Cut).SetKey(keymap.Cut)
-        core.NewFuncButton(tb).SetFunc(vv.PasteClip).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste)
-
-        core.NewSeparator(tb)
-        core.NewFuncButton(tb).SetFunc(vv.AddImage).SetIcon(icons.Image)
-        core.NewSeparator(tb)
-
-        core.NewButton(tb).SetText("Zoom page").SetIcon(icons.ZoomOut).
-                SetTooltip("Zoom to see the entire page size for drawing").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetText("Zoom page").SetIcon(icons.ZoomOut)
+                w.SetTooltip("Zoom to see the entire page size for drawing")
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         sv := vv.SVG()
                         sv.ZoomToPage(false)
                         sv.UpdateView(true)
                 }</span>)
-
-        <span class="cov0" title="0">core.NewButton(tb).SetText("Zoom all").SetIcon(icons.ZoomOut).
-                SetTooltip("Zoom to see all elements").
-                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+        })
+        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                w.SetText("Zoom all").SetIcon(icons.ZoomOut)
+                w.SetTooltip("Zoom to see all elements")
+                w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         sv := vv.SVG()
                         sv.ZoomToContents(false)
                         sv.UpdateView(true)
                 }</span>)
+        })
 }
 
 // SetStatus updates the status bar text with the given message, along with other status info
@@ -25684,20 +25714,20 @@ func NewVectorWindow(fnm string) *Vector <span class="cov0" title="0">{
 
         <span class="cov0" title="0">b := core.NewBody(winm).SetTitle(winm)
 
-        vv := NewVector(b)
-        // b.AddAppBar(vv.MakeToolbar) // TODO(config):
+        vc := NewVector(b)
+        b.AddAppBar(vc.MakeToolbar)
 
         b.OnShow(func(e events.Event) </span><span class="cov0" title="0">{
                 if fnm != "" </span><span class="cov0" title="0">{
-                        vv.OpenDrawingFile(core.Filename(path))
+                        vc.OpenDrawingFile(core.Filename(path))
                 }</span> else<span class="cov0" title="0"> {
-                        vv.EditState.Init(vv)
+                        vc.EditState.Init(vc)
                 }</span>
         })
 
         <span class="cov0" title="0">b.RunWindow()
 
-        return vv</span>
+        return vc</span>
 }
 
 /////////////////////////////////////////////////////////////////////////
