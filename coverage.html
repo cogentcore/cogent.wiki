@@ -21101,32 +21101,17 @@ import (
         "image"
 
         "cogentcore.org/core/core"
-        "cogentcore.org/core/events"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
 )
 
-func (vv *Vector) NodeToolbar() *core.Toolbar <span class="cov0" title="0">{
-        tbs := vv.ModalToolbarStack()
-        tb := tbs.ChildByName("node-tb", 0).(*core.Toolbar)
-        return tb
-}</span>
-
-// ConfigNodeToolbar configures the node modal toolbar (default tooblar)
-func (vv *Vector) ConfigNodeToolbar() <span class="cov0" title="0">{
-        tb := vv.NodeToolbar()
-        if tb.HasChildren() </span><span class="cov0" title="0">{
-                return
-        }</span>
-
-        <span class="cov0" title="0">grs := core.NewSwitch(tb).SetText("Snap Node").SetChecked(Settings.SnapNodes)
-        grs.SetTooltip("snap movement and sizing of nodes, using overall snap settings")
-        grs.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                Settings.SnapNodes = grs.IsChecked()
+func (vv *Vector) MakeNodeToolbar(p *core.Plan) <span class="cov0" title="0">{
+        core.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
+                core.Bind(&amp;Settings.SnapNodes, w)
+                w.SetText("Snap nodes").SetTooltip("Snap movement and sizing of nodes, using overall snap settings")
         }</span>)
-
-        <span class="cov0" title="0">core.NewSeparator(tb)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
         // tb.AddAction(core.ActOpts{Icon: "sel-group", Tooltip: "Ctrl+G: Group items together", UpdateFunc: gv.NodeEnableFunc},
         //         gv.This, func(recv, send tree.Node, sig int64, data interface{}) {
@@ -21136,22 +21121,23 @@ func (vv *Vector) ConfigNodeToolbar() <span class="cov0" title="0">{
         //
         // core.NewSeparator(tb, "sep-group")
 
-        core.NewText(tb).SetText("X: ")
-
-        px := core.NewSpinner(tb).SetStep(1).SetValue(0).
-                SetTooltip("horizontal coordinate of node, in document units")
-        px.OnChange(func(e events.Event) </span>{<span class="cov0" title="0">
-                // vv.NodeSetXPos(px.Value)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+                w.SetText("X: ")
         }</span>)
+        // px := core.NewSpinner(tb).SetStep(1).SetValue(0).
+        //         SetTooltip("horizontal coordinate of node, in document units")
+        // px.OnChange(func(e events.Event) {
+        //         // vv.NodeSetXPos(px.Value)
+        // })
 
-        <span class="cov0" title="0">core.NewText(tb).SetText("Y: ")
-
-        py := core.NewSpinner(tb).SetStep(1).SetValue(0).
-                SetTooltip("vertical coordinate of node, in document units")
-        py.OnChange(func(e events.Event) </span>{<span class="cov0" title="0">
-                // vv.NodeSetYPos(py.Value)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+                w.SetText("Y: ")
         }</span>)
-
+        // py := core.NewSpinner(tb).SetStep(1).SetValue(0).
+        //         SetTooltip("vertical coordinate of node, in document units")
+        // py.OnChange(func(e events.Event) {
+        //         // vv.NodeSetYPos(py.Value)
+        // })
 }
 
 // NodeEnableFunc is an ActionUpdateFunc that inactivates action if no node selected
@@ -21161,17 +21147,17 @@ func (vv *Vector) NodeEnableFunc(act *core.Button) {<span class="cov0" title="0"
 }</span>
 
 // UpdateNodeToolbar updates the node toolbar based on current nodeion
-func (vv *Vector) UpdateNodeToolbar() <span class="cov0" title="0">{
-        tb := vv.NodeToolbar()
-        es := &amp;vv.EditState
-        if es.Tool != NodeTool </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">px := tb.ChildByName("posx", 8).(*core.Spinner)
-        px.SetValue(es.DragSelectCurrentBBox.Min.X)
-        py := tb.ChildByName("posy", 9).(*core.Spinner)
-        py.SetValue(es.DragSelectCurrentBBox.Min.Y)</span>
-}
+func (vv *Vector) UpdateNodeToolbar() {<span class="cov0" title="0">
+        // tb := vv.NodeToolbar()
+        // es := &amp;vv.EditState
+        // if es.Tool != NodeTool {
+        //         return
+        // }
+        // px := tb.ChildByName("posx", 8).(*core.Spinner)
+        // px.SetValue(es.DragSelectCurrentBBox.Min.X)
+        // py := tb.ChildByName("posy", 9).(*core.Spinner)
+        // py.SetValue(es.DragSelectCurrentBBox.Min.Y)
+}</span>
 
 ///////////////////////////////////////////////////////////////////////
 //   Actions
@@ -25161,13 +25147,12 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                         switch vc.toolbar </span>{
                         case "select":<span class="cov0" title="0">
                                 vc.MakeSelectToolbar(p)</span>
-                        case "node":<span class="cov0" title="0"></span>
+                        case "node":<span class="cov0" title="0">
+                                vc.MakeNodeToolbar(p)</span>
                         case "text":<span class="cov0" title="0">
                                 vc.MakeTextToolbar(p)</span>
                         }
                 })
-                // core.NewToolbar(tb).SetName("node-tb")
-                // vc.ConfigNodeToolbar()
         })
 
         <span class="cov0" title="0">core.AddChildAt(vc, "hbox", func(w *core.Frame) </span><span class="cov0" title="0">{
