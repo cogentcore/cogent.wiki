@@ -18848,10 +18848,10 @@ func (vv *Vector) AddLayer() <span class="cov0" title="0">{ //types:add
         if nl == 0 </span><span class="cov0" title="0">{
                 bg := svr.InsertNewChild(svg.GroupType, si)
                 bg.AsTree().SetName("LayerBG")
-                bg.AsTree().Properties["groupmode"] = "layer"
+                bg.AsTree().SetProperty("groupmode", "layer")
                 l1 := svr.InsertNewChild(svg.GroupType, si+1)
                 l1.AsTree().SetName("Layer1")
-                l1.AsTree().Properties["groupmode"] = "layer"
+                l1.AsTree().SetProperty("groupmode", "layer")
                 nk := len(svr.Children)
                 for i := nk - 1; i &gt;= 3; i-- </span><span class="cov0" title="0">{
                         kc := svr.Child(i)
@@ -18861,7 +18861,7 @@ func (vv *Vector) AddLayer() <span class="cov0" title="0">{ //types:add
         } else<span class="cov0" title="0"> {
                 l1 := svr.InsertNewChild(svg.GroupType, si+nl)
                 l1.AsTree().SetName(fmt.Sprintf("Layer%d", nl))
-                l1.AsTree().Properties["groupmode"] = "layer"
+                l1.AsTree().SetProperty("groupmode", "layer")
                 vv.SetCurLayer(l1.AsTree().Name)
         }</span>
         <span class="cov0" title="0">vv.UpdateLayerView()</span>
@@ -25172,6 +25172,9 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                         <span class="cov0" title="0">core.AddChildAt(w, "svg", func(w *SVG) </span><span class="cov0" title="0">{
                                 w.Vector = vc
                                 w.UpdateGradients(vc.EditState.Gradients)
+                                // not added to children yet so does not work:
+                                // vc.SetPhysSize(&amp;Settings.Size)
+                                // vc.SyncLayers()
                         }</span>)
                         <span class="cov0" title="0">core.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                                 w.SetType(core.FunctionalTabs)
@@ -25233,11 +25236,6 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
 
         // vc.ConfigTools()
         // vc.ConfigTabs()
-
-        // vc.SetPhysSize(&amp;Settings.Size)
-
-        // vc.SyncLayers()
-
 }
 
 // OpenDrawingFile opens a new .svg drawing file -- just the basic opening
