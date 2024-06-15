@@ -19035,7 +19035,7 @@ func SnapToIncr(val, off, incr float32) (float32, bool) <span class="cov0" title
 }
 
 func (sv *SVG) SnapPointToVector(rawpt math32.Vector2) math32.Vector2 <span class="cov0" title="0">{
-        if !Settings.SnapVector </span><span class="cov0" title="0">{
+        if !Settings.SnapGrid </span><span class="cov0" title="0">{
                 return rawpt
         }</span>
         <span class="cov0" title="0">grinc, groff := sv.VectorDots()
@@ -21662,7 +21662,7 @@ type Preferences struct { //types:add
         VectorDisp bool
 
         // snap positions and sizes to underlying grid
-        SnapVector bool
+        SnapGrid bool
 
         // snap positions and sizes to line up with other elements
         SnapGuide bool
@@ -21710,7 +21710,7 @@ func (pf *Preferences) Defaults() <span class="cov0" title="0">{
         // pf.LineStyle.FillStyle.On = false
         pf.VectorDisp = true
         pf.SnapTol = 3
-        pf.SnapVector = true
+        pf.SnapGrid = true
         pf.SnapGuide = true
         pf.SnapNodes = true
         home := core.SystemSettings.User.HomeDir
@@ -22010,98 +22010,103 @@ import (
         "cogentcore.org/core/tree"
 )
 
-func (gv *Vector) SelectToolbar() *core.Toolbar <span class="cov0" title="0">{
-        tbs := gv.ModalToolbarStack()
-        tb := tbs.ChildByName("select-tb", 0).(*core.Toolbar)
-        return tb
-}</span>
-
-// ConfigSelectToolbar configures the selection modal toolbar (default toolbar)
-func (gv *Vector) ConfigSelectToolbar() <span class="cov0" title="0">{
-        tb := gv.SelectToolbar()
-        if tb.HasChildren() </span><span class="cov0" title="0">{
-                return
-        }</span>
-
-        <span class="cov0" title="0">grs := core.NewSwitch(tb).SetText("Snap grid")
-        grs.SetTooltip("snap movement and sizing of selection to grid")
-        // SetChecked(Settings.SnapVector)
-        grs.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                Settings.SnapVector = grs.IsChecked()
+// InitSelectButton sets the given widget to only be enabled when
+// there is an item selected.
+func (vc *Vector) InitSelectButton(w core.Widget) <span class="cov0" title="0">{
+        w.AsWidget().FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.SetEnabled(vc.EditState.HasSelected())
         }</span>)
+}
 
-        <span class="cov0" title="0">gis := core.NewSwitch(tb).SetText("Snap guide")
-        gis.SetTooltip("snap movement and sizing of selection to align with other elements in the scene")
-        // SetChecked(Settings.SnapGuide)
-        gis.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                Settings.SnapGuide = gis.IsChecked()
+// SelectToolbar adds the select toolbar to the given plan.
+func (vc *Vector) SelectToolbar(p *core.Plan) <span class="cov0" title="0">{
+        core.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
+                core.Bind(&amp;Settings.SnapGrid, w)
+                w.SetText("Snap grid")
+                w.SetTooltip("Whether to snap movement and sizing of selection to the grid")
         }</span>)
-
-        <span class="cov0" title="0">core.NewSeparator(tb)
-
-        gv.NewSelectFuncButton(tb, gv.SelectGroup).SetText("Group").
-                SetIcon("sel-group").SetShortcut("Command+G")
-
-        gv.NewSelectFuncButton(tb, gv.SelectUnGroup).SetText("Ungroup").
-                SetIcon("sel-ungroup").SetShortcut("Command+Shift+G")
-
-        core.NewSeparator(tb)
-
-        gv.NewSelectFuncButton(tb, gv.SelectRotateLeft).SetText("").
-                SetIcon("sel-rotate-left").SetShortcut("Command+[")
-        gv.NewSelectFuncButton(tb, gv.SelectRotateRight).SetText("").
-                SetIcon("sel-rotate-right").SetShortcut("Command+]")
-
-        gv.NewSelectFuncButton(tb, gv.SelectFlipHorizontal).SetText("").SetIcon("sel-flip-horiz")
-        gv.NewSelectFuncButton(tb, gv.SelectFlipVertical).SetText("").SetIcon("sel-flip-vert")
-
-        core.NewSeparator(tb)
-
-        gv.NewSelectFuncButton(tb, gv.SelectRaiseTop).SetText("").SetIcon("sel-raise-top")
-        gv.NewSelectFuncButton(tb, gv.SelectRaise).SetText("").SetIcon("sel-raise")
-        gv.NewSelectFuncButton(tb, gv.SelectLowerBottom).SetText("").SetIcon("sel-lower-bottom")
-        gv.NewSelectFuncButton(tb, gv.SelectLower).SetText("").SetIcon("sel-lower")
-
-        core.NewSeparator(tb)
-
-        core.NewText(tb).SetText("X: ")
+        <span class="cov0" title="0">core.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
+                core.Bind(&amp;Settings.SnapGuide, w)
+                w.SetText("Snap guide")
+                w.SetTooltip("snap movement and sizing of selection to align with other elements in the scene")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectGroup).SetText("Group").SetIcon("sel-group").SetShortcut("Command+G")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectUnGroup).SetText("Ungroup").SetIcon("sel-ungroup").SetShortcut("Command+Shift+G")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectRotateLeft).SetText("").SetIcon("sel-rotate-left").SetShortcut("Command+[")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectRotateRight).SetText("").SetIcon("sel-rotate-right").SetShortcut("Command+]")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectFlipHorizontal).SetText("").SetIcon("sel-flip-horiz")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectFlipVertical).SetText("").SetIcon("sel-flip-vert")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectRaiseTop).SetText("").SetIcon("sel-raise-top")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectRaise).SetText("").SetIcon("sel-raise")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectLowerBottom).SetText("").SetIcon("sel-lower-bottom")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                vc.InitSelectButton(w)
+                w.SetFunc(vc.SelectLower).SetText("").SetIcon("sel-lower")
+        }</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+                w.SetText("X: ")
+        }</span>)
+        // TODO(config):
         // core.NewValue(tb, &amp;gv.EditState.DragSelectEffectiveBBox.Min.X).SetDoc("Horizontal coordinate of selection, in document units").OnChange(func(e events.Event) {
         //         gv.SelectSetXPos(gv.EditState.DragSelectEffectiveBBox.Min.X)
         // })
 
-        core.NewText(tb).SetText("Y: ")
-        py := core.NewSpinner(tb).SetStep(1).SetTooltip("Vertical coordinate of selection, in document units")
-        py.OnChange(func(e events.Event) </span>{<span class="cov0" title="0">
-                // gv.SelectSetYPos(py.Value)
+        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+                w.SetText("Y: ")
         }</span>)
+        // py := core.NewSpinner(tb).SetStep(1).SetTooltip("Vertical coordinate of selection, in document units")
+        // py.OnChange(func(e events.Event) {
+        //         // gv.SelectSetYPos(py.Value)
+        // })
 
-        <span class="cov0" title="0">core.NewText(tb).SetText("W: ")
-        wd := core.NewSpinner(tb).SetStep(1).SetTooltip("Width of selection, in document units")
-        wd.OnChange(func(e events.Event) </span>{<span class="cov0" title="0">
-                // gv.SelectSetWidth(wd.Value)
-        }</span>)
+        // core.NewText(tb).SetText("W: ")
+        // wd := core.NewSpinner(tb).SetStep(1).SetTooltip("Width of selection, in document units")
+        // wd.OnChange(func(e events.Event) {
+        //         // gv.SelectSetWidth(wd.Value)
+        // })
 
-        <span class="cov0" title="0">core.NewText(tb).SetText("H: ")
-        ht := core.NewSpinner(tb).SetStep(1).SetTooltip("Height of selection, in document units")
-        ht.OnChange(func(e events.Event) </span>{<span class="cov0" title="0">
-                // gv.SelectSetHeight(ht.Value)
-        }</span>)
-}
-
-// NewSelectFuncButton returns a new func button that is only enabled when
-// there is an item selected.
-func (gv *Vector) NewSelectFuncButton(parent tree.Node, fun any) *core.FuncButton <span class="cov0" title="0">{
-        bt := core.NewFuncButton(parent).SetFunc(fun)
-        bt.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                s.SetEnabled(gv.EditState.HasSelected())
-        }</span>)
-        <span class="cov0" title="0">return bt</span>
+        // core.NewText(tb).SetText("H: ")
+        // ht := core.NewSpinner(tb).SetStep(1).SetTooltip("Height of selection, in document units")
+        // ht.OnChange(func(e events.Event) {
+        //         // gv.SelectSetHeight(ht.Value)
+        // })
 }
 
 // UpdateSelectToolbar updates the select toolbar based on current selection
-func (gv *Vector) UpdateSelectToolbar() <span class="cov0" title="0">{
-        tb := gv.SelectToolbar()
-        tb.NeedsRender()
+func (vc *Vector) UpdateSelectToolbar() {<span class="cov0" title="0">
+        // tb := vc.SelectToolbar()
+        // tb.NeedsRender()
         // tb.Update()
         // es := &amp;gv.EditState
         // if !es.HasSelected() {
@@ -25131,25 +25136,53 @@ type Vector struct {
 
         // current edit state
         EditState EditState `set:"-"`
+
+        // toolbar is the currently active toolbar name.
+        toolbar string
 }
 
-func (vv *Vector) Init() <span class="cov0" title="0">{
-        vv.Frame.Init()
-        vv.EditState.ConfigDefaultGradient()
-        vv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+func (vc *Vector) Init() <span class="cov0" title="0">{
+        vc.Frame.Init()
+        vc.EditState.ConfigDefaultGradient()
+        vc.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>)
 
-        <span class="cov0" title="0">vv.AddCloseDialog()
-
-        core.AddChild(vv, func(w *core.Frame) </span><span class="cov0" title="0">{
-                w.SetName("modal-tb")
-                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.Display = styles.Stacked
-                }</span>)
+        <span class="cov0" title="0">vc.AddCloseDialog(func(d *core.Body) bool </span><span class="cov0" title="0">{
+                if !vc.EditState.Changed </span><span class="cov0" title="0">{
+                        return false
+                }</span>
+                <span class="cov0" title="0">d.AddTitle("Unsaved changes").
+                        AddText(fmt.Sprintf("There are unsaved changes in %s", dirs.DirAndFile(string(vc.Filename))))
+                d.AddBottomBar(func(parent core.Widget) </span><span class="cov0" title="0">{
+                        d.AddOK(parent).SetText("Close without saving").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                vc.Scene.Close()
+                        }</span>)
+                        <span class="cov0" title="0">d.AddOK(parent).SetText("Save and close").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                vc.SaveDrawing()
+                                vc.Scene.Close()
+                        }</span>)
+                })
+                <span class="cov0" title="0">return true</span>
         })
 
-        <span class="cov0" title="0">core.AddChildAt(vv, "hbox", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">core.AddChildAt(vc, "modal-tb", func(w *core.Frame) </span><span class="cov0" title="0">{
+                w.Maker(func(p *core.Plan) </span><span class="cov0" title="0">{
+                        switch vc.toolbar </span>{
+                        case "select":<span class="cov0" title="0">
+                                vc.SelectToolbar(p)</span>
+                        case "node":<span class="cov0" title="0"></span>
+                        case "text":<span class="cov0" title="0"></span>
+                        }
+                })
+                // core.NewToolbar(tb).SetName("node-tb")
+                // core.NewToolbar(tb).SetName("text-tb")
+
+                // vc.ConfigNodeToolbar()
+                // vc.ConfigTextToolbar()
+        })
+
+        <span class="cov0" title="0">core.AddChildAt(vc, "hbox", func(w *core.Frame) </span><span class="cov0" title="0">{
 
                 core.AddChildAt(w, "tools", func(w *core.Toolbar) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -25166,11 +25199,11 @@ func (vv *Vector) Init() <span class="cov0" title="0">{
                                 }</span>)
 
                                 <span class="cov0" title="0">core.AddChild(w, func(w *core.FuncButton) </span><span class="cov0" title="0">{
-                                        w.SetFunc(vv.AddLayer)
+                                        w.SetFunc(vc.AddLayer)
                                 }</span>)
 
                                 <span class="cov0" title="0">core.AddChildAt(w, "layers", func(w *core.Table) </span><span class="cov0" title="0">{
-                                        w.SetSlice(&amp;vv.EditState.Layers)
+                                        w.SetSlice(&amp;vc.EditState.Layers)
                                 }</span>)
 
                                 <span class="cov0" title="0">core.AddChildAt(w, "tree-frame", func(w *core.Frame) </span><span class="cov0" title="0">{
@@ -25189,8 +25222,8 @@ func (vv *Vector) Init() <span class="cov0" title="0">{
                         })
 
                         <span class="cov0" title="0">core.AddChildAt(w, "svg", func(w *SVG) </span><span class="cov0" title="0">{
-                                w.Vector = vv
-                                w.UpdateGradients(vv.EditState.Gradients)
+                                w.Vector = vc
+                                w.UpdateGradients(vc.EditState.Gradients)
                         }</span>)
                         <span class="cov0" title="0">core.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                                 w.SetType(core.FunctionalTabs)
@@ -25198,7 +25231,7 @@ func (vv *Vector) Init() <span class="cov0" title="0">{
                 })
         })
 
-        <span class="cov0" title="0">core.AddChildAt(vv, "status-bar", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">core.AddChildAt(vc, "status-bar", func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Grow.Set(1, 0)
                 }</span>)
@@ -25244,13 +25277,12 @@ func (vv *Vector) Init() <span class="cov0" title="0">{
         //         //                 stv.SetStruct(tvn.SrcNode)
         // })
 
-        <span class="cov0" title="0">vv.ConfigModalToolbar()
-        vv.ConfigTools()
-        vv.ConfigTabs()
+        // vc.ConfigTools()
+        // vc.ConfigTabs()
 
-        vv.SetPhysSize(&amp;Settings.Size)
+        // vc.SetPhysSize(&amp;Settings.Size)
 
-        vv.SyncLayers()</span>
+        // vc.SyncLayers()
 
 }
 
@@ -25596,20 +25628,6 @@ func (vv *Vector) MakeToolbar(tb *core.Toolbar) <span class="cov0" title="0">{ /
                 }</span>)
 }
 
-func (vv *Vector) ConfigModalToolbar() <span class="cov0" title="0">{
-        tb := vv.ModalToolbarStack()
-        if tb == nil || tb.HasChildren() </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">core.NewToolbar(tb).SetName("select-tb")
-        core.NewToolbar(tb).SetName("node-tb")
-        core.NewToolbar(tb).SetName("text-tb")
-
-        vv.ConfigSelectToolbar()
-        vv.ConfigNodeToolbar()
-        vv.ConfigTextToolbar()</span>
-}
-
 // SetStatus updates the status bar text with the given message, along with other status info
 func (vv *Vector) SetStatus(msg string) <span class="cov0" title="0">{
         sb := vv.StatusBar()
@@ -25624,28 +25642,6 @@ func (vv *Vector) SetStatus(msg string) <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">str += msg
         text.SetText(str)</span>
-}
-
-// AddCloseDialog adds the close dialog that prompts the user to save the
-// file when they try to close the scene containing this vector view.
-func (vv *Vector) AddCloseDialog() <span class="cov0" title="0">{
-        vv.WidgetBase.AddCloseDialog(func(d *core.Body) bool </span><span class="cov0" title="0">{
-                if !vv.EditState.Changed </span><span class="cov0" title="0">{
-                        return false
-                }</span>
-                <span class="cov0" title="0">d.AddTitle("Unsaved changes").
-                        AddText(fmt.Sprintf("There are unsaved changes in %s", dirs.DirAndFile(string(vv.Filename))))
-                d.AddBottomBar(func(parent core.Widget) </span><span class="cov0" title="0">{
-                        d.AddOK(parent).SetText("Close without saving").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                vv.Scene.Close()
-                        }</span>)
-                        <span class="cov0" title="0">d.AddOK(parent).SetText("Save and close").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                vv.SaveDrawing()
-                                vv.Scene.Close()
-                        }</span>)
-                })
-                <span class="cov0" title="0">return true</span>
-        })
 }
 
 func (vv *Vector) SetTitle() <span class="cov0" title="0">{
