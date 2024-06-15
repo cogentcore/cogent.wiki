@@ -25146,6 +25146,7 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
         vc.EditState.ConfigDefaultGradient()
         vc.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Direction = styles.Column
+                s.Grow.Set(1, 1)
         }</span>)
 
         <span class="cov0" title="0">vc.AddCloseDialog(func(d *core.Body) bool </span><span class="cov0" title="0">{
@@ -25183,29 +25184,26 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
         })
 
         <span class="cov0" title="0">core.AddChildAt(vc, "hbox", func(w *core.Frame) </span><span class="cov0" title="0">{
-
-                core.AddChildAt(w, "tools", func(w *core.Toolbar) </span><span class="cov0" title="0">{
+                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Grow.Set(1, 1)
+                }</span>)
+                <span class="cov0" title="0">core.AddChildAt(w, "tools", func(w *core.Toolbar) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                         }</span>)
                 })
-
                 <span class="cov0" title="0">core.AddChildAt(w, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
                         w.SetSplits(0.15, 0.60, 0.25)
-
                         core.AddChildAt(w, "layer-tree", func(w *core.Frame) </span><span class="cov0" title="0">{
                                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                         s.Direction = styles.Column
                                 }</span>)
-
                                 <span class="cov0" title="0">core.AddChild(w, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                                         w.SetFunc(vc.AddLayer)
                                 }</span>)
-
                                 <span class="cov0" title="0">core.AddChildAt(w, "layers", func(w *core.Table) </span><span class="cov0" title="0">{
                                         w.SetSlice(&amp;vc.EditState.Layers)
                                 }</span>)
-
                                 <span class="cov0" title="0">core.AddChildAt(w, "tree-frame", func(w *core.Frame) </span><span class="cov0" title="0">{
                                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                                 s.Direction = styles.Column
@@ -25220,7 +25218,6 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                                         })
                                 })
                         })
-
                         <span class="cov0" title="0">core.AddChildAt(w, "svg", func(w *SVG) </span><span class="cov0" title="0">{
                                 w.Vector = vc
                                 w.UpdateGradients(vc.EditState.Gradients)
@@ -25230,7 +25227,6 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                         }</span>)
                 })
         })
-
         <span class="cov0" title="0">core.AddChildAt(vc, "status-bar", func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Grow.Set(1, 0)
