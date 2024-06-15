@@ -24272,7 +24272,7 @@ type TextStyle struct {
 }
 
 func (ts *TextStyle) Update() <span class="cov0" title="0">{
-        // this is called augtomatically when edited
+        // this is called automatically when edited (TODO: not anymore)
         if ts.Vector != nil </span><span class="cov0" title="0">{
                 ts.Vector.SetTextProperties(ts.TextProperties())
                 ts.Vector.SetText(ts.Text)
@@ -24424,26 +24424,16 @@ func (gv *Vector) SetText(txt string) <span class="cov0" title="0">{
 ///////////////////////////////////////////////////////////////////////
 // Toolbar
 
-func (gv *Vector) TextToolbar() *core.Toolbar <span class="cov0" title="0">{
-        tbs := gv.ModalToolbarStack()
-        tb := tbs.ChildByName("text-tb", 2).(*core.Toolbar)
-        return tb
-}</span>
-
-// ConfigTextToolbar configures the text modal toolbar
-func (gv *Vector) ConfigTextToolbar() <span class="cov0" title="0">{
-        tb := gv.TextToolbar()
-        if tb.HasChildren() </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">es := &amp;gv.EditState
+func (vc *Vector) MakeTextToolbar(p *core.Plan) <span class="cov0" title="0">{
+        es := &amp;vc.EditState
         ts := &amp;es.Text
-        ts.Vector = gv
+        ts.Vector = vc
 
-        txt := core.NewTextField(tb)
-        txt.SetName("text")
-        txt.Tooltip = "current text string"
-        txt.SetText(ts.Text)</span>
+        core.Add(p, func(w *core.TextField) </span><span class="cov0" title="0">{
+                core.Bind(&amp;ts.Text, w)
+                w.SetTooltip("Current text")
+        }</span>)
+
         // txt.SetProp("width", units.NewCh(50))
         // txt.TextFieldSig.Connect(gv.This, func(recv, send tree.Node, sig int64, data any) {
         //         if sig == int64(core.TextFieldDone) {
@@ -24475,14 +24465,7 @@ func (gv *Vector) ConfigTextToolbar() <span class="cov0" title="0">{
 }
 
 // UpdateTextToolbar updates the select toolbar based on current selection
-func (gv *Vector) UpdateTextToolbar() <span class="cov0" title="0">{
-        tb := gv.TextToolbar()
-        es := &amp;gv.EditState
-        ts := &amp;es.Text
-
-        txt := tb.ChildByName("text", 0).(*core.TextField)
-        txt.SetText(ts.Text)
-
+func (gv *Vector) UpdateTextToolbar() {<span class="cov0" title="0">
         // fw := tb.ChildByName("font", 0).(core.Node2D)
         // ts.FontVal.UpdateWidget()
 
@@ -25179,14 +25162,12 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                         case "select":<span class="cov0" title="0">
                                 vc.MakeSelectToolbar(p)</span>
                         case "node":<span class="cov0" title="0"></span>
-                        case "text":<span class="cov0" title="0"></span>
+                        case "text":<span class="cov0" title="0">
+                                vc.MakeTextToolbar(p)</span>
                         }
                 })
                 // core.NewToolbar(tb).SetName("node-tb")
-                // core.NewToolbar(tb).SetName("text-tb")
-
                 // vc.ConfigNodeToolbar()
-                // vc.ConfigTextToolbar()
         })
 
         <span class="cov0" title="0">core.AddChildAt(vc, "hbox", func(w *core.Frame) </span><span class="cov0" title="0">{
@@ -25215,12 +25196,11 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                                 s.Direction = styles.Column
                                         }</span>)
-                                        <span class="cov0" title="0">core.AddChildAt(w, "tree", func(w *core.Tree) </span><span class="cov0" title="0">{
-                                                // w.Vector = vv
+                                        <span class="cov0" title="0">core.AddChildAt(w, "tree", func(w *Tree) </span><span class="cov0" title="0">{
+                                                w.Vector = vc
                                                 w.OpenDepth = 4
                                                 w.Updater(func() </span>{<span class="cov0" title="0">
-                                                        // TODO: get SVG
-                                                        // tv.SyncTree(sv.Root())
+                                                        // w.SyncTree(vc.SVG().Root())
                                                 }</span>)
                                         })
                                 })
