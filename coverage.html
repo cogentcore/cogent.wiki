@@ -885,7 +885,7 @@ func (cv *Code) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types
                                                 }</span>
                                         }
                                 })
-                        <span class="cov0" title="0">core.NewFuncButton(m, cv.SplitsSaveAs).SetText("Save As")
+                        <span class="cov0" title="0">core.NewFuncButton(m).SetFunc(cv.SplitsSaveAs).SetText("Save As")
                         core.NewButton(m).SetText("Save").
                                 SetMenu(func(mm *core.Scene) </span><span class="cov0" title="0">{
                                         for _, sp := range AvailableSplitNames </span><span class="cov0" title="0">{
@@ -898,32 +898,32 @@ func (cv *Code) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types
                                                 }</span>
                                         }
                                 })
-                        <span class="cov0" title="0">core.NewFuncButton(m, cv.SplitsEdit).SetText("Edit")</span>
+                        <span class="cov0" title="0">core.NewFuncButton(m).SetFunc(cv.SplitsEdit).SetText("Edit")</span>
                 })
         })
 }
 
 func (cv *Code) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
         core.NewButton(m).SetText("File").SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
-                core.NewFuncButton(m, cv.NewProject).SetIcon(icons.NewWindow).SetKey(keymap.New)
-                core.NewFuncButton(m, cv.NewFile).SetText("New File").SetIcon(icons.NewWindow)
+                core.NewFuncButton(m).SetFunc(cv.NewProject).SetIcon(icons.NewWindow).SetKey(keymap.New)
+                core.NewFuncButton(m).SetFunc(cv.NewFile).SetText("New File").SetIcon(icons.NewWindow)
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m, cv.OpenProject).SetIcon(icons.Open)
+                core.NewFuncButton(m).SetFunc(cv.OpenProject).SetIcon(icons.Open)
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m, cv.SaveProject).SetIcon(icons.Save)
+                core.NewFuncButton(m).SetFunc(cv.SaveProject).SetIcon(icons.Save)
 
-                cv.ConfigActiveFilename(core.NewFuncButton(m, cv.SaveProjectAs)).SetIcon(icons.SaveAs)
+                cv.ConfigActiveFilename(core.NewFuncButton(m).SetFunc(cv.SaveProjectAs)).SetIcon(icons.SaveAs)
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m, cv.RevertActiveView).SetText("Revert File").
+                core.NewFuncButton(m).SetFunc(cv.RevertActiveView).SetText("Revert File").
                         SetIcon(icons.Undo)
 
-                cv.ConfigActiveFilename(core.NewFuncButton(m, cv.SaveActiveViewAs)).
+                cv.ConfigActiveFilename(core.NewFuncButton(m).SetFunc(cv.SaveActiveViewAs)).
                         SetText("Save File As").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
 
         }</span>)
@@ -932,18 +932,18 @@ func (cv *Code) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
                 core.NewButton(m).SetText("Paste history").SetIcon(icons.Paste).
                         SetKey(keymap.PasteHist)
 
-                core.NewFuncButton(m, cv.RegisterPaste).SetIcon(icons.Paste).
+                core.NewFuncButton(m).SetFunc(cv.RegisterPaste).SetIcon(icons.Paste).
                         SetShortcut(KeyRegPaste.Chord())
-                core.NewFuncButton(m, cv.RegisterCopy).SetIcon(icons.Copy).
+                core.NewFuncButton(m).SetFunc(cv.RegisterCopy).SetIcon(icons.Copy).
                         SetShortcut(KeyRegCopy.Chord())
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m, cv.CopyRect).SetIcon(icons.Copy).
+                core.NewFuncButton(m).SetFunc(cv.CopyRect).SetIcon(icons.Copy).
                         SetShortcut(KeyRectCopy.Chord())
-                core.NewFuncButton(m, cv.CutRect).SetIcon(icons.Cut).
+                core.NewFuncButton(m).SetFunc(cv.CutRect).SetIcon(icons.Cut).
                         SetShortcut(KeyRectCut.Chord())
-                core.NewFuncButton(m, cv.PasteRect).SetIcon(icons.Paste).
+                core.NewFuncButton(m).SetFunc(cv.PasteRect).SetIcon(icons.Paste).
                         SetShortcut(KeyRectPaste.Chord())
 
                 core.NewSeparator(m)
@@ -953,7 +953,7 @@ func (cv *Code) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m, cv.ReplaceInActive).SetText("Replace in File").
+                core.NewFuncButton(m).SetFunc(cv.ReplaceInActive).SetText("Replace in File").
                         SetIcon(icons.FindReplace)
 
                 core.NewButton(m).SetText("Show completions").SetIcon(icons.CheckCircle).SetKey(keymap.Complete)
@@ -962,43 +962,43 @@ func (cv *Code) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m, cv.CommentOut).SetText("Comment region").
+                core.NewFuncButton(m).SetFunc(cv.CommentOut).SetText("Comment region").
                         SetIcon(icons.Comment).SetShortcut(KeyCommentOut.Chord())
-                core.NewFuncButton(m, cv.Indent).SetIcon(icons.FormatIndentIncrease).
+                core.NewFuncButton(m).SetFunc(cv.Indent).SetIcon(icons.FormatIndentIncrease).
                         SetShortcut(KeyIndent.Chord())
-                core.NewFuncButton(m, cv.ReCase).SetIcon(icons.MatchCase)
-                core.NewFuncButton(m, cv.JoinParaLines).SetIcon(icons.Join)
-                core.NewFuncButton(m, cv.TabsToSpaces).SetIcon(icons.TabMove)
-                core.NewFuncButton(m, cv.SpacesToTabs).SetIcon(icons.TabMove)
+                core.NewFuncButton(m).SetFunc(cv.ReCase).SetIcon(icons.MatchCase)
+                core.NewFuncButton(m).SetFunc(cv.JoinParaLines).SetIcon(icons.Join)
+                core.NewFuncButton(m).SetFunc(cv.TabsToSpaces).SetIcon(icons.TabMove)
+                core.NewFuncButton(m).SetFunc(cv.SpacesToTabs).SetIcon(icons.TabMove)
         }</span>)
 
         <span class="cov0" title="0">core.NewButton(m).SetText("View").SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
-                core.NewFuncButton(m, cv.FocusPrevPanel).SetText("Focus prev").SetIcon(icons.KeyboardArrowLeft).
+                core.NewFuncButton(m).SetFunc(cv.FocusPrevPanel).SetText("Focus prev").SetIcon(icons.KeyboardArrowLeft).
                         SetShortcut(KeyPrevPanel.Chord())
-                core.NewFuncButton(m, cv.FocusNextPanel).SetText("Focus next").SetIcon(icons.KeyboardArrowRight).
+                core.NewFuncButton(m).SetFunc(cv.FocusNextPanel).SetText("Focus next").SetIcon(icons.KeyboardArrowRight).
                         SetShortcut(KeyNextPanel.Chord())
-                core.NewFuncButton(m, cv.CloneActiveView).SetText("Clone active").SetIcon(icons.Copy).
+                core.NewFuncButton(m).SetFunc(cv.CloneActiveView).SetText("Clone active").SetIcon(icons.Copy).
                         SetShortcut(KeyBufClone.Chord())
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m, cv.CloseActiveView).SetText("Close file").SetIcon(icons.Close).
+                core.NewFuncButton(m).SetFunc(cv.CloseActiveView).SetText("Close file").SetIcon(icons.Close).
                         SetShortcut(KeyBufClose.Chord())
-                core.NewFuncButton(m, cv.OpenConsoleTab).SetText("Open console").SetIcon(icons.Terminal)
+                core.NewFuncButton(m).SetFunc(cv.OpenConsoleTab).SetText("Open console").SetIcon(icons.Terminal)
         }</span>)
 
         <span class="cov0" title="0">core.NewButton(m).SetText("Command").SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
-                core.NewFuncButton(m, cv.DebugAttach).SetText("Debug attach").SetIcon(icons.Debug)
-                core.NewFuncButton(m, cv.VCSUpdateAll).SetText("VCS update all").SetIcon(icons.Update)
+                core.NewFuncButton(m).SetFunc(cv.DebugAttach).SetText("Debug attach").SetIcon(icons.Debug)
+                core.NewFuncButton(m).SetFunc(cv.VCSUpdateAll).SetText("VCS update all").SetIcon(icons.Update)
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m, cv.CountWords).SetText("Count words all").SetIcon(icons.Counter5)
-                core.NewFuncButton(m, cv.CountWordsRegion).SetText("Count words region").SetIcon(icons.Counter3)
+                core.NewFuncButton(m).SetFunc(cv.CountWords).SetText("Count words all").SetIcon(icons.Counter5)
+                core.NewFuncButton(m).SetFunc(cv.CountWordsRegion).SetText("Count words region").SetIcon(icons.Counter3)
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m, cv.HelpWiki).SetText("Help").SetIcon(icons.Help)
+                core.NewFuncButton(m).SetFunc(cv.HelpWiki).SetText("Help").SetIcon(icons.Help)
         }</span>)
 
         <span class="cov0" title="0">core.NewSeparator(m)</span>
@@ -7252,7 +7252,7 @@ func (cv *Code) ConfigActiveFilename(fb *core.FuncButton) *core.FuncButton <span
 }</span>
 
 func (cv *Code) CallSaveActiveViewAs(ctx core.Widget) <span class="cov0" title="0">{
-        cv.ConfigActiveFilename(core.NewSoloFuncButton(ctx, cv.SaveActiveViewAs)).CallFunc()
+        cv.ConfigActiveFilename(core.NewSoloFuncButton(ctx).SetFunc(cv.SaveActiveViewAs)).CallFunc()
 }</span>
 
 // SaveActiveViewAs save with specified filename the contents of the
@@ -7474,7 +7474,7 @@ func (cv *Code) NextViewFile(fnm core.Filename) (*TextEditor, int, bool) <span c
 
 // CallViewFile calls ViewFile with ActiveFilename set as arg
 func (cv *Code) CallViewFile(ctx core.Widget) <span class="cov0" title="0">{
-        cv.ConfigActiveFilename(core.NewSoloFuncButton(ctx, cv.ViewFile)).CallFunc()
+        cv.ConfigActiveFilename(core.NewSoloFuncButton(ctx).SetFunc(cv.ViewFile)).CallFunc()
 }</span>
 
 // ViewFile views file in an existing TextEditor if it is already viewing that
@@ -7827,11 +7827,11 @@ func (fn *FileNode) ContextMenu(m *core.Scene) <span class="cov0" title="0">{
                 SetMenu(CommandMenu(&amp;fn.Node)).Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetState(!fn.HasSelection(), states.Disabled)
         }</span>)
-        <span class="cov0" title="0">core.NewFuncButton(m, fn.EditFiles).SetText("Edit").SetIcon(icons.Edit).
+        <span class="cov0" title="0">core.NewFuncButton(m).SetFunc(fn.EditFiles).SetText("Edit").SetIcon(icons.Edit).
                 Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetState(!fn.HasSelection(), states.Disabled)
                 }</span>)
-        <span class="cov0" title="0">core.NewFuncButton(m, fn.SetRunExecs).SetText("Set Run Exec").SetIcon(icons.PlayArrow).
+        <span class="cov0" title="0">core.NewFuncButton(m).SetFunc(fn.SetRunExecs).SetText("Set Run Exec").SetIcon(icons.PlayArrow).
                 Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetState(!fn.HasSelection() || !fn.IsExec(), states.Disabled)
                 }</span>)
@@ -7995,7 +7995,7 @@ func (fn *FileNode) RenameFiles() <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">ge.CloseOpenNodes(nodes) // close before rename because we are async after this
                 for _, sn := range nodes </span><span class="cov0" title="0">{
-                        fb := core.NewSoloFuncButton(sn, sn.RenameFile)
+                        fb := core.NewSoloFuncButton(sn).SetFunc(sn.RenameFile)
                         fb.Args[0].SetValue(sn.Name)
                         fb.CallFunc()
                 }</span>
@@ -9618,7 +9618,7 @@ func (cv *Code) EditProjectSettings() <span class="cov0" title="0">{ //types:add
 }
 
 func (cv *Code) CallSplitsSetView(ctx core.Widget) <span class="cov0" title="0">{
-        fb := core.NewSoloFuncButton(ctx, cv.SplitsSetView)
+        fb := core.NewSoloFuncButton(ctx).SetFunc(cv.SplitsSetView)
         fb.Args[0].SetValue(cv.Settings.SplitName)
         fb.CallFunc()
 }</span>
@@ -10831,7 +10831,7 @@ func (ed *TextEditor) ContextMenu(m *core.Scene) <span class="cov0" title="0">{
                 }</span>)
 
         <span class="cov0" title="0">core.NewSeparator(m)
-        core.NewFuncButton(m, ed.Lookup).SetIcon(icons.Search)
+        core.NewFuncButton(m).SetFunc(ed.Lookup).SetIcon(icons.Search)
 
         fn := ed.Code.FileNodeForFile(string(ed.Buffer.Filename), false)
         if fn != nil </span><span class="cov0" title="0">{
@@ -11613,7 +11613,7 @@ func (cv *Code) ConfigFindButton(fb *core.FuncButton) *core.FuncButton <span cla
 }</span>
 
 func (cv *Code) CallFind(ctx core.Widget) <span class="cov0" title="0">{
-        cv.ConfigFindButton(core.NewSoloFuncButton(ctx, cv.Find)).CallFunc()
+        cv.ConfigFindButton(core.NewSoloFuncButton(ctx).SetFunc(cv.Find)).CallFunc()
 }</span>
 
 // Find does Find / Replace in files, using given options and filters -- opens up a
@@ -12485,7 +12485,7 @@ func (a *App) UpdateMessageList() <span class="cov0" title="0">{
                 }</span>)
                 <span class="cov0" title="0">fr.AddContextMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
                         a.ReadMessage = cd
-                        core.NewFuncButton(m, a.MoveMessage).SetIcon(icons.Move).SetText("Move")
+                        core.NewFuncButton(m).SetFunc(a.MoveMessage).SetIcon(icons.Move).SetText("Move")
                 }</span>)
 
                 <span class="cov0" title="0">ftxt := ""
@@ -13701,15 +13701,15 @@ func IsTableFile(fname string) bool <span class="cov0" title="0">{
 }</span>
 
 func (fn *FileNode) ContextMenu(m *core.Scene) <span class="cov0" title="0">{
-        core.NewFuncButton(m, fn.EditFiles).SetText("Edit").SetIcon(icons.Edit).
+        core.NewFuncButton(m).SetFunc(fn.EditFiles).SetText("Edit").SetIcon(icons.Edit).
                 Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetState(!fn.HasSelection(), states.Disabled)
                 }</span>)
-        <span class="cov0" title="0">core.NewFuncButton(m, fn.PlotFiles).SetText("Plot").SetIcon(icons.Edit).
+        <span class="cov0" title="0">core.NewFuncButton(m).SetFunc(fn.PlotFiles).SetText("Plot").SetIcon(icons.Edit).
                 Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetState(!fn.HasSelection() || fn.Info.Cat != fileinfo.Data, states.Disabled)
                 }</span>)
-        <span class="cov0" title="0">core.NewFuncButton(m, fn.DiffDirs).SetText("Diff Dirs").SetIcon(icons.Edit).
+        <span class="cov0" title="0">core.NewFuncButton(m).SetFunc(fn.DiffDirs).SetText("Diff Dirs").SetIcon(icons.Edit).
                 Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetState(!fn.HasSelection() || !fn.IsDir(), states.Disabled)
                 }</span>)
@@ -14235,9 +14235,9 @@ func init() <span class="cov0" title="0">{
                 "KeyMapButton":           reflect.ValueOf((*core.KeyMapButton)(nil)),
                 "KeyedList":              reflect.ValueOf((*core.KeyedList)(nil)),
                 "KeyedListButton":        reflect.ValueOf((*core.KeyedListButton)(nil)),
-                "LayCell":                reflect.ValueOf((*core.LayCell)(nil)),
-                "LayCells":               reflect.ValueOf((*core.LayCells)(nil)),
-                "LayImplState":           reflect.ValueOf((*core.LayImplState)(nil)),
+                "LayoutCell":                reflect.ValueOf((*core.LayoutCell)(nil)),
+                "LayoutCells":               reflect.ValueOf((*core.LayoutCells)(nil)),
+                "LayoutState":           reflect.ValueOf((*core.LayoutState)(nil)),
                 "LayoutPasses":           reflect.ValueOf((*core.LayoutPasses)(nil)),
                 "Layouter":               reflect.ValueOf((*core.Layouter)(nil)),
                 "List":                   reflect.ValueOf((*core.List)(nil)),
@@ -22091,7 +22091,7 @@ func (gv *Vector) ConfigSelectToolbar() <span class="cov0" title="0">{
 // NewSelectFuncButton returns a new func button that is only enabled when
 // there is an item selected.
 func (gv *Vector) NewSelectFuncButton(parent tree.Node, fun any) *core.FuncButton <span class="cov0" title="0">{
-        bt := core.NewFuncButton(parent, fun)
+        bt := core.NewFuncButton(parent).SetFunc(fun)
         bt.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetEnabled(gv.EditState.HasSelected())
         }</span>)
@@ -23493,8 +23493,8 @@ func (sv *SVG) SSVG() *svg.SVG <span class="cov0" title="0">{
         return sv.SVG.SVG
 }</span>
 
-// Root returns the root [svg.SVGNode].
-func (sv *SVG) Root() *svg.SVGNode <span class="cov0" title="0">{
+// Root returns the root [svg.Root].
+func (sv *SVG) Root() *svg.Root <span class="cov0" title="0">{
         return sv.SVG.SVG.Root
 }</span>
 
@@ -23820,10 +23820,10 @@ func (sv *SVG) MakeNodeContextMenu(m *core.Scene, kn tree.Node) <span class="cov
 
         <span class="cov0" title="0">core.NewSeparator(m)
 
-        core.NewFuncButton(m, sv.Vector.DuplicateSelected).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate)
-        core.NewFuncButton(m, sv.Vector.CopySelected).SetText("Copy").SetIcon(icons.Copy).SetKey(keymap.Copy)
-        core.NewFuncButton(m, sv.Vector.CutSelected).SetText("Cut").SetIcon(icons.Cut).SetKey(keymap.Cut)
-        core.NewFuncButton(m, sv.Vector.PasteClip).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste)</span>
+        core.NewFuncButton(m).SetFunc(sv.Vector.DuplicateSelected).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate)
+        core.NewFuncButton(m).SetFunc(sv.Vector.CopySelected).SetText("Copy").SetIcon(icons.Copy).SetKey(keymap.Copy)
+        core.NewFuncButton(m).SetFunc(sv.Vector.CutSelected).SetText("Cut").SetIcon(icons.Cut).SetKey(keymap.Cut)
+        core.NewFuncButton(m).SetFunc(sv.Vector.PasteClip).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste)</span>
 }
 
 // ContextMenuPos returns position to use for context menu, based on input position
@@ -25537,7 +25537,7 @@ func (vv *Vector) PasteAvailFunc(bt *core.Button) <span class="cov0" title="0">{
 
 func (vv *Vector) MakeToolbar(tb *core.Toolbar) <span class="cov0" title="0">{ // TODO(config)
         // TODO(kai): remove Update
-        core.NewFuncButton(tb, vv.UpdateAll).SetText("Update").SetIcon(icons.Update)
+        core.NewFuncButton(tb).SetFunc(vv.UpdateAll).SetText("Update").SetIcon(icons.Update)
         core.NewButton(tb).SetText("New").SetIcon(icons.Add).
                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         ndr := vv.NewDrawing(Settings.Size)
@@ -25545,38 +25545,38 @@ func (vv *Vector) MakeToolbar(tb *core.Toolbar) <span class="cov0" title="0">{ /
                 }</span>)
 
         <span class="cov0" title="0">core.NewButton(tb).SetText("Size").SetIcon(icons.FormatSize).SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
-                core.NewFuncButton(m, vv.PromptPhysSize).SetText("Set size").
+                core.NewFuncButton(m).SetFunc(vv.PromptPhysSize).SetText("Set size").
                         SetIcon(icons.FormatSize)
-                core.NewFuncButton(m, vv.ResizeToContents).SetIcon(icons.Resize)
+                core.NewFuncButton(m).SetFunc(vv.ResizeToContents).SetIcon(icons.Resize)
         }</span>)
 
-        <span class="cov0" title="0">core.NewFuncButton(tb, vv.OpenDrawing).SetText("Open").SetIcon(icons.Open)
-        core.NewFuncButton(tb, vv.SaveDrawing).SetText("Save").SetIcon(icons.Save)
-        core.NewFuncButton(tb, vv.SaveDrawingAs).SetText("Save as").SetIcon(icons.SaveAs)
+        <span class="cov0" title="0">core.NewFuncButton(tb).SetFunc(vv.OpenDrawing).SetText("Open").SetIcon(icons.Open)
+        core.NewFuncButton(tb).SetFunc(vv.SaveDrawing).SetText("Save").SetIcon(icons.Save)
+        core.NewFuncButton(tb).SetFunc(vv.SaveDrawingAs).SetText("Save as").SetIcon(icons.SaveAs)
 
         core.NewButton(tb).SetText("Export").SetIcon(icons.ExportNotes).SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
-                core.NewFuncButton(m, vv.ExportPNG).SetIcon(icons.Image)
-                core.NewFuncButton(m, vv.ExportPDF).SetIcon(icons.PictureAsPdf)
+                core.NewFuncButton(m).SetFunc(vv.ExportPNG).SetIcon(icons.Image)
+                core.NewFuncButton(m).SetFunc(vv.ExportPDF).SetIcon(icons.PictureAsPdf)
         }</span>)
 
         <span class="cov0" title="0">core.NewSeparator(tb)
 
-        core.NewFuncButton(tb, vv.Undo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
+        core.NewFuncButton(tb).SetFunc(vv.Undo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetEnabled(vv.EditState.Undos.HasUndoAvail())
         }</span>)
-        <span class="cov0" title="0">core.NewFuncButton(tb, vv.Redo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">core.NewFuncButton(tb).SetFunc(vv.Redo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetEnabled(vv.EditState.Undos.HasRedoAvail())
         }</span>)
 
         <span class="cov0" title="0">core.NewSeparator(tb)
 
-        core.NewFuncButton(tb, vv.DuplicateSelected).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate)
-        core.NewFuncButton(tb, vv.CopySelected).SetText("Copy").SetIcon(icons.Copy).SetKey(keymap.Copy)
-        core.NewFuncButton(tb, vv.CutSelected).SetText("Cut").SetIcon(icons.Cut).SetKey(keymap.Cut)
-        core.NewFuncButton(tb, vv.PasteClip).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste)
+        core.NewFuncButton(tb).SetFunc(vv.DuplicateSelected).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate)
+        core.NewFuncButton(tb).SetFunc(vv.CopySelected).SetText("Copy").SetIcon(icons.Copy).SetKey(keymap.Copy)
+        core.NewFuncButton(tb).SetFunc(vv.CutSelected).SetText("Cut").SetIcon(icons.Cut).SetKey(keymap.Cut)
+        core.NewFuncButton(tb).SetFunc(vv.PasteClip).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste)
 
         core.NewSeparator(tb)
-        core.NewFuncButton(tb, vv.AddImage).SetIcon(icons.Image)
+        core.NewFuncButton(tb).SetFunc(vv.AddImage).SetIcon(icons.Image)
         core.NewSeparator(tb)
 
         core.NewButton(tb).SetText("Zoom page").SetIcon(icons.ZoomOut).
