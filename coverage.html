@@ -25175,6 +25175,13 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                         }</span>)
                         <span class="cov0" title="0">core.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                                 w.SetType(core.FunctionalTabs)
+                                pt := w.NewTab("Paint")
+                                NewPaintView(pt).SetVector(vc)
+                                at := w.NewTab("Align")
+                                NewAlignView(at).SetVector(vc)
+                                vc.EditState.Text.Defaults()
+                                tt := w.NewTab("Text")
+                                core.NewForm(tt).SetStruct(&amp;vc.EditState.Text)
                         }</span>)
                 })
         })
@@ -25656,27 +25663,9 @@ func NewVectorWindow(fnm string) *Vector <span class="cov0" title="0">{
 /////////////////////////////////////////////////////////////////////////
 //   Controls
 
-// RecycleTab returns the tab with given the name, first by looking for
-// an existing one, and if not found, making a new one.
-// If sel, then select it.
-func (gv *Vector) RecycleTab(name string, sel bool) *core.Frame <span class="cov0" title="0">{
-        tv := gv.Tabs()
-        return tv.RecycleTab(name, sel)
-}</span>
-
 // Tab returns the tab with the given name
 func (gv *Vector) Tab(name string) *core.Frame <span class="cov0" title="0">{
         return gv.Tabs().TabByName(name)
-}</span>
-
-func (vv *Vector) ConfigTabs() <span class="cov0" title="0">{
-        pt := vv.RecycleTab("Paint", false)
-        NewPaintView(pt).SetVector(vv)
-        at := vv.RecycleTab("Align", false)
-        NewAlignView(at).SetVector(vv)
-        vv.EditState.Text.Defaults()
-        tt := vv.RecycleTab("Text", false)
-        core.NewForm(tt).SetStruct(&amp;vv.EditState.Text)
 }</span>
 
 func (vv *Vector) PaintView() *PaintView <span class="cov0" title="0">{
