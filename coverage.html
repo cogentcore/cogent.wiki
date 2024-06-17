@@ -733,10 +733,8 @@ func (cv *Code) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types
         core.AddInit(p, "app-chooser", func(w *core.Chooser) </span><span class="cov0" title="0">{
                 cv.AddChooserFiles(w)
                 cv.AddChooserSymbols(w)
-                if tb := core.ParentToolbar(w); tb != nil </span><span class="cov0" title="0">{
-                        tb.AddOverflowMenu(cv.OverflowMenu)
-                }</span>
-                <span class="cov0" title="0">w.OnFirst(events.KeyChord, func(e events.Event) </span><span class="cov0" title="0">{
+                p.Widget.(*core.Toolbar).AddOverflowMenu(cv.OverflowMenu)
+                w.OnFirst(events.KeyChord, func(e events.Event) </span><span class="cov0" title="0">{
                         kf := keymap.Of(e.KeyChord())
                         if kf == keymap.Abort </span><span class="cov0" title="0">{
                                 w.ClearError()
@@ -3375,6 +3373,7 @@ import (
 func main() <span class="cov0" title="0">{
         pdir := core.TheApp.AppDataDir()
         lfnm := filepath.Join(pdir, "cogentcode.log")
+        _ = lfnm
 
         // we must load the settings before initializing the console
         errors.Log(core.LoadAllSettings())
@@ -9780,7 +9779,7 @@ func (sv *SpellPanel) Init() <span class="cov0" title="0">{
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                         cur := ""
                                         d := core.NewBody().AddTitle("Select a Text File to Add to Corpus")
-                                        fv := core.NewFilePicker(d).SetFilename(cur, ".txt")
+                                        fv := core.NewFilePicker(d).SetFilename(cur).SetExtensions(".txt")
                                         fv.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                                                 cur = fv.SelectedFile()
                                         }</span>).OnDoubleClick(func(e events.Event) <span class="cov0" title="0">{
@@ -13860,8 +13859,6 @@ func init() <span class="cov0" title="0">{
                 "AllRenderWindows":          reflect.ValueOf(&amp;core.AllRenderWindows).Elem(),
                 "AllSettings":               reflect.ValueOf(&amp;core.AllSettings).Elem(),
                 "AppAbout":                  reflect.ValueOf(&amp;core.AppAbout).Elem(),
-                "AppBarBackMaker":           reflect.ValueOf(core.AppBarBackMaker),
-                "AppBarChooserMaker":        reflect.ValueOf(core.AppBarChooserMaker),
                 "AppColor":                  reflect.ValueOf(&amp;core.AppColor).Elem(),
                 "AppIcon":                   reflect.ValueOf(&amp;core.AppIcon).Elem(),
                 "AppIconImages":             reflect.ValueOf(core.AppIconImages),
@@ -13903,7 +13900,6 @@ func init() <span class="cov0" title="0">{
                 "CompleteSignalsValues":     reflect.ValueOf(core.CompleteSignalsValues),
                 "CompleterStage":            reflect.ValueOf(core.CompleterStage),
                 "ConcealDots":               reflect.ValueOf(core.ConcealDots),
-                "ConfigAppChooser":          reflect.ValueOf(core.ConfigAppChooser),
                 "CurrentRenderWindow":       reflect.ValueOf(&amp;core.CurrentRenderWindow).Elem(),
                 "DatePickerType":            reflect.ValueOf(&amp;core.DatePickerType).Elem(),
                 "DebugSettings":             reflect.ValueOf(&amp;core.DebugSettings).Elem(),
@@ -14054,7 +14050,6 @@ func init() <span class="cov0" title="0">{
                 "OpenRecentPaths":           reflect.ValueOf(core.OpenRecentPaths),
                 "OpenSettings":              reflect.ValueOf(core.OpenSettings),
                 "OpenValueDialog":           reflect.ValueOf(core.OpenValueDialog),
-                "ParentToolbar":             reflect.ValueOf(core.ParentToolbar),
                 "ProfileToggle":             reflect.ValueOf(core.ProfileToggle),
                 "RecentPaths":               reflect.ValueOf(&amp;core.RecentPaths).Elem(),
                 "RecycleDialog":             reflect.ValueOf(core.RecycleDialog),
@@ -25908,7 +25903,7 @@ func main() <span class="cov0" title="0">{
         b := core.NewBody("Cogent Web")
         pg := web.NewPage(b)
         pg.OpenURL("https://google.com")
-        b.AddAppBar(pg.AppBar)
+        b.AddAppBar(pg.MakeToolbar)
         b.RunMainWindow()
 }</span>
 </pre>
@@ -25972,8 +25967,7 @@ func (pg *Page) OpenURL(url string) <span class="cov0" title="0">{
         <span class="cov0" title="0">pg.Update()</span>
 }
 
-// AppBar is the default app bar for a [Page]
-func (pg *Page) AppBar(p *core.Plan) <span class="cov0" title="0">{
+func (pg *Page) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
         core.AddInit(p, "back", func(w *core.Button) </span><span class="cov0" title="0">{
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         if len(pg.History) &gt; 1 </span><span class="cov0" title="0">{
