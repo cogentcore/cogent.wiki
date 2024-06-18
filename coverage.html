@@ -511,8 +511,8 @@ import (
         "os"
         "strings"
 
-        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "github.com/aandrew-me/tgpt/v2/structs"
         http "github.com/bogdanfinn/fhttp"
         tls_client "github.com/bogdanfinn/tls-client"
@@ -632,7 +632,7 @@ func NewClient() (tls_client.HttpClient, error) <span class="cov0" title="0">{
                         options = append(options, proxyOption)
                 }</span>
         } else<span class="cov0" title="0"> {
-                if ok := errors.Log1(dirs.FileExists("proxy.txt")); ok </span><span class="cov0" title="0">{
+                if ok := errors.Log1(fsx.FileExists("proxy.txt")); ok </span><span class="cov0" title="0">{
                         proxyConfig, err := os.ReadFile("proxy.txt")
                         if err != nil </span><span class="cov0" title="0">{
                                 return nil, err
@@ -2163,7 +2163,7 @@ import (
         "unicode"
 
         "cogentcore.org/cogent/code/cdebug"
-        "cogentcore.org/core/base/dirs"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/parse/syms"
         "github.com/go-delve/delve/service/api"
@@ -2197,7 +2197,7 @@ func (gd *GiDelve) cvtThread(ds *api.Thread) *cdebug.Thread <span class="cov0" t
         <span class="cov0" title="0">th := &amp;cdebug.Thread{}
         th.ID = ds.ID
         th.PC = ds.PC
-        th.File = dirs.RelFilePath(ds.File, gd.rootPath)
+        th.File = fsx.RelativeFilePath(ds.File, gd.rootPath)
         th.Line = ds.Line
         th.FPath = ds.File
         if ds.Function != nil </span><span class="cov0" title="0">{
@@ -2226,7 +2226,7 @@ func (gd *GiDelve) cvtTask(ds *api.Goroutine) *cdebug.Task <span class="cov0" ti
         <span class="cov0" title="0">gr := &amp;cdebug.Task{}
         gr.ID = int(ds.ID)
         gr.PC = ds.UserCurrentLoc.PC
-        gr.File = dirs.RelFilePath(ds.UserCurrentLoc.File, gd.rootPath)
+        gr.File = fsx.RelativeFilePath(ds.UserCurrentLoc.File, gd.rootPath)
         gr.Line = ds.UserCurrentLoc.Line
         gr.FPath = ds.UserCurrentLoc.File
         if ds.UserCurrentLoc.Function != nil </span><span class="cov0" title="0">{
@@ -2256,7 +2256,7 @@ func (gd *GiDelve) cvtLocation(ds *api.Location) *cdebug.Location <span class="c
         }</span>
         <span class="cov0" title="0">lc := &amp;cdebug.Location{}
         lc.PC = ds.PC
-        lc.File = dirs.RelFilePath(ds.File, gd.rootPath)
+        lc.File = fsx.RelativeFilePath(ds.File, gd.rootPath)
         lc.Line = ds.Line
         lc.FPath = ds.File
         if ds.Function != nil </span><span class="cov0" title="0">{
@@ -2273,7 +2273,7 @@ func (gd *GiDelve) cvtBreak(ds *api.Breakpoint) *cdebug.Break <span class="cov0"
         bp.On = true // if we're converting, it is on..
         bp.ID = ds.ID
         bp.PC = ds.Addr
-        bp.File = dirs.RelFilePath(ds.File, gd.rootPath)
+        bp.File = fsx.RelativeFilePath(ds.File, gd.rootPath)
         bp.FPath = ds.File
         bp.Line = ds.Line
         bp.Func = ds.FunctionName
@@ -2301,7 +2301,7 @@ func (gd *GiDelve) cvtFrame(ds *api.Stackframe, taskID int) *cdebug.Frame <span 
         <span class="cov0" title="0">fr := &amp;cdebug.Frame{}
         fr.ThreadID = taskID
         fr.PC = ds.Location.PC
-        fr.File = dirs.RelFilePath(ds.Location.File, gd.rootPath)
+        fr.File = fsx.RelativeFilePath(ds.Location.File, gd.rootPath)
         fr.Line = ds.Location.Line
         fr.FPath = ds.Location.File
         if ds.Location.Function != nil </span><span class="cov0" title="0">{
@@ -2575,7 +2575,7 @@ import (
         "sort"
         "strings"
 
-        "cogentcore.org/core/base/dirs"
+        "cogentcore.org/core/base/fsx"
 )
 
 // This file contains all the state structs used in communciating with the
@@ -2910,7 +2910,7 @@ func (as *AllState) AddBreak(fpath string, line int) *Break <span class="cov0" t
         <span class="cov0" title="0">br = &amp;Break{}
         br.On = true
         br.FPath = fpath
-        br.File = dirs.DirAndFile(fpath)
+        br.File = fsx.DirAndFile(fpath)
         br.Line = line
         as.Breaks = append(as.Breaks, br)
         return br</span>
@@ -3501,7 +3501,6 @@ package code
 import (
         "embed"
         "fmt"
-        "io/fs"
         "log"
         "log/slog"
         "os"
@@ -3512,6 +3511,7 @@ import (
 
         "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/fileinfo"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/vcs"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
@@ -3529,7 +3529,7 @@ import (
 var Icons embed.FS
 
 func init() <span class="cov8" title="1">{
-        icons.AddFS(errors.Log1(fs.Sub(Icons, "icons")))
+        icons.AddFS(fsx.Sub(Icons, "icons"))
 }</span>
 
 // Code is the core editor and tab viewer widget for the Code system. The
@@ -6498,8 +6498,8 @@ import (
         "path/filepath"
         "strings"
 
-        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/base/fileinfo/mimedata"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/strcase"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
@@ -6823,7 +6823,7 @@ func (cv *Code) CountWords() string <span class="cov0" title="0">{ //types:add
         ll := av.Buffer.NLines - 1
         reg := textbuf.NewRegion(0, 0, ll, len(av.Buffer.Lines[ll]))
         words, lines := textbuf.CountWordsLinesRegion(av.Buffer.Lines, reg)
-        return fmt.Sprintf("File: %s  Words: %d   Lines: %d\n", dirs.DirAndFile(string(av.Buffer.Filename)), words, lines)</span>
+        return fmt.Sprintf("File: %s  Words: %d   Lines: %d\n", fsx.DirAndFile(string(av.Buffer.Filename)), words, lines)</span>
 }
 
 // CountWordsRegion counts number of words (and lines) in selected region in file
@@ -6840,7 +6840,7 @@ func (cv *Code) CountWordsRegion() string <span class="cov0" title="0">{ //types
         defer av.Buffer.LinesMu.RUnlock()
         sel := av.Selection()
         words, lines := textbuf.CountWordsLinesRegion(av.Buffer.Lines, sel.Reg)
-        return fmt.Sprintf("File: %s  Words: %d   Lines: %d\n", dirs.DirAndFile(string(av.Buffer.Filename)), words, lines)</span>
+        return fmt.Sprintf("File: %s  Words: %d   Lines: %d\n", fsx.DirAndFile(string(av.Buffer.Filename)), words, lines)</span>
 }
 
 //////////////////////////////////////////////////////////////////////////////////////
@@ -10025,8 +10025,8 @@ import (
         "path/filepath"
         "slices"
 
-        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
@@ -10126,7 +10126,7 @@ func (lt *Splits) FixLen() <span class="cov8" title="1">{
 
 // Open opens named splits from a json-formatted file.
 func (lt *Splits) Open(filename core.Filename) error <span class="cov0" title="0">{ //types:add
-        if errors.Ignore1(dirs.FileExists(string(filename))) </span><span class="cov0" title="0">{
+        if errors.Ignore1(fsx.FileExists(string(filename))) </span><span class="cov0" title="0">{
                 *lt = make(Splits, 0, 10) // reset
                 err := errors.Log(jsonx.Open(lt, string(filename)))
                 lt.FixLen()
@@ -10872,7 +10872,7 @@ import (
         "net/url"
         "strings"
 
-        "cogentcore.org/core/base/dirs"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/filetree"
@@ -11107,7 +11107,7 @@ func (cv *Code) UpdateTextButtons() <span class="cov0" title="0">{
                 mb := cv.TextEditorButtonByIndex(i)
                 txnm := "&lt;no file&gt;"
                 if tv.Buffer != nil </span><span class="cov0" title="0">{
-                        txnm = dirs.DirAndFile(string(tv.Buffer.Filename))
+                        txnm = fsx.DirAndFile(string(tv.Buffer.Filename))
                         if tv.Buffer.NotSaved </span><span class="cov0" title="0">{
                                 txnm += " &lt;b&gt;*&lt;/b&gt;"
                         }</span> else<span class="cov0" title="0"> {
@@ -12886,8 +12886,8 @@ import (
         "strings"
 
         "cogentcore.org/cogent/numbers/databrowser"
-        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/cli"
         "cogentcore.org/core/core"
         "cogentcore.org/core/shell"
@@ -12936,7 +12936,7 @@ func Run(c *Config) error <span class="cov0" title="0">{ //cli:cmd -root
                 return Interactive(c)
         }</span>
         <span class="cov0" title="0">code := ""
-        if errors.Log1(dirs.FileExists(c.Input)) </span><span class="cov0" title="0">{
+        if errors.Log1(fsx.FileExists(c.Input)) </span><span class="cov0" title="0">{
                 b, err := os.ReadFile(c.Input)
                 if err != nil &amp;&amp; c.Expr == "" </span><span class="cov0" title="0">{
                         return err
@@ -13015,8 +13015,8 @@ import (
         "unicode"
 
         "cogentcore.org/cogent/numbers/numshell"
-        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/logx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
@@ -13193,7 +13193,7 @@ func (br *Browser) UpdateFiles() <span class="cov0" title="0">{ //types:add
 // UpdateScripts updates the Scripts and updates the toolbar.
 func (br *Browser) UpdateScripts() <span class="cov0" title="0">{ //types:add
         redo := (br.Scripts != nil)
-        scr := dirs.ExtFilenames(br.ScriptsDir, ".cosh")
+        scr := fsx.ExtensionFilenames(br.ScriptsDir, ".cosh")
         br.Scripts = make(map[string]string)
         for _, s := range scr </span><span class="cov0" title="0">{
                 snm := strings.TrimSuffix(s, ".cosh")
@@ -13512,8 +13512,8 @@ import (
         "log"
         "strings"
 
-        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/base/fileinfo"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/filetree"
@@ -13560,10 +13560,10 @@ func (fn *FileNode) OnDoubleClick(e events.Event) <span class="cov0" title="0">{
 
 func (br *Browser) FileNodeOpened(fn *filetree.Node) <span class="cov0" title="0">{
         // fmt.Println("opened:", fn.FPath)
-        df := dirs.DirAndFile(string(fn.Filepath))
+        df := fsx.DirAndFile(string(fn.Filepath))
         switch </span>{
         case fn.Info.Cat == fileinfo.Data:<span class="cov0" title="0">
-                df := dirs.DirAndFile(string(fn.Filepath))
+                df := fsx.DirAndFile(string(fn.Filepath))
                 tv := br.NewTabTensorTable(df)
                 dt := tv.Table.Table
                 err := dt.OpenCSV(fn.Filepath, table.Tab) // todo: need more flexible data handling mode
@@ -13627,7 +13627,7 @@ func (fn *FileNode) EditFile() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">br, ok := ParentBrowser(fn.This)
         if ok </span><span class="cov0" title="0">{
-                df := dirs.DirAndFile(string(fn.Filepath))
+                df := fsx.DirAndFile(string(fn.Filepath))
                 br.NewTabEditor(df, string(fn.Filepath))
         }</span>
 }
@@ -13646,7 +13646,7 @@ func (fn *FileNode) PlotFile() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">br, ok := ParentBrowser(fn.This)
         if ok </span><span class="cov0" title="0">{
-                df := dirs.DirAndFile(string(fn.Filepath))
+                df := fsx.DirAndFile(string(fn.Filepath))
                 pl := br.NewTabPlot(df)
 
                 dt := table.NewTable()
@@ -18659,9 +18659,8 @@ package vector
 
 import (
         "embed"
-        "io/fs"
 
-        "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/icons"
 )
 
@@ -18671,7 +18670,7 @@ import (
 var Icons embed.FS
 
 func init() <span class="cov0" title="0">{
-        icons.AddFS(errors.Log1(fs.Sub(Icons, "icons")))
+        icons.AddFS(fsx.Sub(Icons, "icons"))
 }</span>
 </pre>
 		
@@ -22665,8 +22664,8 @@ import (
         "path/filepath"
         "slices"
 
-        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
@@ -22766,7 +22765,7 @@ func (lt *Splits) FixLen() <span class="cov0" title="0">{
 
 // Open opens named splits from a json-formatted file.
 func (lt *Splits) Open(filename core.Filename) error <span class="cov0" title="0">{ //types:add
-        if errors.Ignore1(dirs.FileExists(string(filename))) </span><span class="cov0" title="0">{
+        if errors.Ignore1(fsx.FileExists(string(filename))) </span><span class="cov0" title="0">{
                 *lt = make(Splits, 0, 10) // reset
                 err := errors.Log(jsonx.Open(lt, string(filename)))
                 lt.FixLen()
@@ -25069,8 +25068,8 @@ import (
         "path/filepath"
         "strings"
 
-        "cogentcore.org/core/base/dirs"
         "cogentcore.org/core/base/errors"
+        "cogentcore.org/core/base/fsx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
@@ -25105,7 +25104,7 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                         return false
                 }</span>
                 <span class="cov0" title="0">d.AddTitle("Unsaved changes").
-                        AddText(fmt.Sprintf("There are unsaved changes in %s", dirs.DirAndFile(string(vc.Filename))))
+                        AddText(fmt.Sprintf("There are unsaved changes in %s", fsx.DirAndFile(string(vc.Filename))))
                 d.AddBottomBar(func(parent core.Widget) </span><span class="cov0" title="0">{
                         d.AddOK(parent).SetText("Close without saving").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 vc.Scene.Close()
@@ -25601,7 +25600,7 @@ func (vv *Vector) SetTitle() <span class="cov0" title="0">{
         if win == nil </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">dfnm := dirs.DirAndFile(string(vv.Filename))
+        <span class="cov0" title="0">dfnm := fsx.DirAndFile(string(vv.Filename))
         winm := "Cogent Vector • " + dfnm
         win.SetName(winm)
         win.SetTitle(winm)
@@ -25621,7 +25620,7 @@ func NewVectorWindow(fnm string) *Vector <span class="cov0" title="0">{
         dfnm := "blank"
         if fnm != "" </span><span class="cov0" title="0">{
                 path, _ = filepath.Abs(fnm)
-                dfnm = dirs.DirAndFile(path)
+                dfnm = fsx.DirAndFile(path)
         }</span>
         <span class="cov0" title="0">winm := "Cogent Vector • " + dfnm
 
