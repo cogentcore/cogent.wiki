@@ -23700,7 +23700,7 @@ func (sv *SVG) MetaData(mknew bool) (main, grid *svg.MetaData) <span class="cov0
         }
         <span class="cov0" title="0">if main == nil &amp;&amp; mknew </span><span class="cov0" title="0">{
                 id := sv.SSVG().NewUniqueID()
-                main = sv.InsertNewChild(svg.MetaDataType, 0).(*svg.MetaData)
+                main = sv.Root().InsertNewChild(svg.MetaDataType, 0).(*svg.MetaData)
                 main.SetName(svg.NameID("namedview", id))
         }</span>
         <span class="cov0" title="0">if main == nil </span><span class="cov0" title="0">{
@@ -25173,9 +25173,8 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                         <span class="cov0" title="0">tree.AddChildAt(w, "svg", func(w *SVG) </span><span class="cov0" title="0">{
                                 w.Vector = vc
                                 w.UpdateGradients(vc.EditState.Gradients)
-                                // not added to children yet so does not work:
-                                // vc.SetPhysSize(&amp;Settings.Size)
-                                // vc.SyncLayers()
+                                vc.SetPhysSize(&amp;Settings.Size)
+                                vc.SyncLayers()
                         }</span>)
                         <span class="cov0" title="0">tree.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                                 w.SetType(core.FunctionalTabs)
