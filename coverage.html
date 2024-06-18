@@ -306,6 +306,7 @@ import (
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/tree"
 
         "github.com/aandrew-me/tgpt/v2/structs"
 )
@@ -325,16 +326,16 @@ import (
 
 func main() <span class="cov0" title="0">{ // TODO(config)
         b := core.NewBody("Cogent AI")
-        b.AddAppBar(func(p *core.Plan) </span><span class="cov0" title="0">{
-                core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        b.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Install").SetIcon(icons.Download)
                 }</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Start server").SetIcon(icons.PlayArrow).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 core.ErrorSnackbar(b, exec.Verbose().Run("ollama", "serve"))
                         }</span>)
                 })
-                <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Stop server").SetIcon(icons.Stop)
                 }</span>)
         })
@@ -729,11 +730,11 @@ import (
         "cogentcore.org/core/tree"
 )
 
-func (cv *Code) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types:add
-        core.AddInit(p, "app-chooser", func(w *core.Chooser) </span><span class="cov0" title="0">{
+func (cv *Code) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{ //types:add
+        tree.AddInit(p, "app-chooser", func(w *core.Chooser) </span><span class="cov0" title="0">{
                 cv.AddChooserFiles(w)
                 cv.AddChooserSymbols(w)
-                p.Widget.(*core.Toolbar).AddOverflowMenu(cv.OverflowMenu)
+                p.Parent.(*core.Toolbar).AddOverflowMenu(cv.OverflowMenu)
                 w.OnFirst(events.KeyChord, func(e events.Event) </span><span class="cov0" title="0">{
                         kf := keymap.Of(e.KeyChord())
                         if kf == keymap.Abort </span><span class="cov0" title="0">{
@@ -742,10 +743,10 @@ func (cv *Code) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types
                         }</span>
                 })
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.UpdateFiles).SetText("").SetIcon(icons.Refresh).SetShortcut("Command+U")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
                 w.SetText("Go mod").SetTooltip("Toggles the use of go modules -- saved with project -- if off, uses old school GOPATH mode")
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         w.SetChecked(cv.Settings.GoMod) // todo: update
@@ -756,9 +757,9 @@ func (cv *Code) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types
                 }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Open recent").SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
                         for _, rp := range RecentPaths </span><span class="cov0" title="0">{
                                 core.NewButton(m).SetText(rp).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -774,77 +775,77 @@ func (cv *Code) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types
                         }</span>)
                 })
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.OpenPath).
                         SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
                 cv.ConfigActiveFilename(w)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.SaveActiveView).SetText("Save").
                         SetIcon(icons.Save).SetKey(keymap.Save)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.SaveAll).SetIcon(icons.Save)
         }</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.CursorToHistPrev).SetText("").SetKey(keymap.HistPrev).
                         SetIcon(icons.KeyboardArrowLeft)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.CursorToHistNext).SetText("").SetKey(keymap.HistNext).
                         SetIcon(icons.KeyboardArrowRight)
         }</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
         // todo: this does not work to apply project defaults!
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.Find).SetIcon(icons.FindReplace)
                 cv.ConfigFindButton(w)
         }</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.Symbols).SetIcon(icons.List)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.Spell).SetIcon(icons.Spellcheck)
         }</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.RunBuild).SetText("Build").SetIcon(icons.Build).
                         SetShortcut(KeyBuildProject.Chord())
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.Run).SetIcon(icons.PlayArrow).
                         SetShortcut(KeyRunProject.Chord())
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.Debug).SetIcon(icons.Debug)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.DebugTest).SetIcon(icons.Debug)
         }</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.Commit).SetIcon(icons.Star)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.VCSLog).SetText("VCS Log").SetIcon(icons.List)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.EditProjectSettings).SetText("Settings").SetIcon(icons.Edit)
         }</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Command").
                         SetShortcut(KeyExecCmd.Chord()).
                         SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
@@ -867,9 +868,9 @@ func (cv *Code) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{ //types
                         })
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Splits").SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
                         core.NewButton(m).SetText("Set View").
                                 SetMenu(func(mm *core.Scene) </span><span class="cov0" title="0">{
@@ -3625,14 +3626,14 @@ func (cv *Code) Init() <span class="cov0" title="0">{
                 cv.UpdateFiles()
         }</span>)
 
-        <span class="cov0" title="0">core.AddChildAt(cv, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(cv, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
                 w.SetSplits(cv.Settings.Splits...)
-                core.AddChildAt(w, "filetree", func(w *core.Frame) </span><span class="cov0" title="0">{
+                tree.AddChildAt(w, "filetree", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                                 s.Overflow.Set(styles.OverflowAuto)
                         }</span>)
-                        <span class="cov0" title="0">core.AddChildAt(w, "filetree", func(w *filetree.Tree) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChildAt(w, "filetree", func(w *filetree.Tree) </span><span class="cov0" title="0">{
                                 w.OpenDepth = 4
                                 cv.Files = w
                                 w.FileNodeType = FileNodeType
@@ -3646,25 +3647,25 @@ func (cv *Code) Init() <span class="cov0" title="0">{
                                 })
                         })
                 })
-                <span class="cov0" title="0">w.Maker(func(p *core.Plan) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">w.Maker(func(p *tree.Plan) </span><span class="cov0" title="0">{
                         for i := 0; i &lt; NTextEditors; i++ </span><span class="cov0" title="0">{
                                 cv.makeTextEditor(p, i)
                         }</span>
                 })
-                <span class="cov0" title="0">core.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                         w.SetType(core.FunctionalTabs)
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Grow.Set(1, 1)
                         }</span>)
                 })
         })
-        <span class="cov0" title="0">core.AddChildAt(cv, "statusbar", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(cv, "statusbar", func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Grow.Set(1, 0)
                         s.Min.Y.Em(1.0)
                         s.Padding.Set(units.Dp(4))
                 }</span>)
-                <span class="cov0" title="0">core.AddChildAt(w, "sb-text", func(w *core.Text) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "sb-text", func(w *core.Text) </span><span class="cov0" title="0">{
                         w.SetText("Welcome to Cogent Code!" + strings.Repeat(" ", 80))
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Min.X.Ch(100)
@@ -3683,14 +3684,14 @@ func (cv *Code) Init() <span class="cov0" title="0">{
         // })
 }
 
-func (cv *Code) makeTextEditor(p *core.Plan, i int) <span class="cov0" title="0">{
+func (cv *Code) makeTextEditor(p *tree.Plan, i int) <span class="cov0" title="0">{
         txnm := fmt.Sprintf("%d", i)
-        core.AddAt(p, "textframe-"+txnm, func(w *core.Frame) </span><span class="cov0" title="0">{
+        tree.AddAt(p, "textframe-"+txnm, func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Direction = styles.Column
                         s.Grow.Set(1, 1)
                 }</span>)
-                <span class="cov0" title="0">core.AddChildAt(w, "textbut-"+txnm, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "textbut-"+txnm, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("texteditor: " + txnm)
                         w.Type = core.ButtonAction
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -3705,7 +3706,7 @@ func (cv *Code) makeTextEditor(p *core.Plan, i int) <span class="cov0" title="0"
                         // todo: update
                         // ge.UpdateTextButtons()
                 })
-                <span class="cov0" title="0">core.AddChildAt(w, "texteditor-"+txnm, func(w *TextEditor) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "texteditor-"+txnm, func(w *TextEditor) </span><span class="cov0" title="0">{
                         w.Code = cv
                         ConfigEditorTextEditor(&amp;w.Editor)
                         w.OnFocus(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5436,6 +5437,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor"
+        "cogentcore.org/core/tree"
 )
 
 // DebugBreakStatus represents the status of a certain breakpoint.
@@ -5544,11 +5546,11 @@ func (dv *DebugPanel) Init() <span class="cov0" title="0">{
                 s.Direction = styles.Column
                 s.Grow.Set(1, 1)
         }</span>)
-        <span class="cov0" title="0">core.AddChildAt(dv, "toolbar", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(dv, "toolbar", func(w *core.Frame) </span><span class="cov0" title="0">{
                 core.ToolbarStyles(w)
                 w.Maker(dv.MakeToolbar)
         }</span>)
-        <span class="cov0" title="0">core.AddChildAt(dv, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(dv, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                 dv.Updater(dv.InitTabs) // note: this is necessary to allow config to happen first
         }</span>)
 }
@@ -5569,7 +5571,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         ctv.SetBuffer(dv.OutputBuffer)
 
         bv := w.NewTab(DebugTabBreaks)
-        core.AddChild(bv, func(w *core.Table) </span><span class="cov0" title="0">{
+        tree.AddChild(bv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetSlice(&amp;dv.State.Breaks)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                         idx := w.SelectedIndex
@@ -5590,7 +5592,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         })
 
         <span class="cov0" title="0">sv := w.NewTab(DebugTabStack)
-        core.AddChild(sv, func(w *core.Table) </span><span class="cov0" title="0">{
+        tree.AddChild(sv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.Stack)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5603,7 +5605,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">if dv.Sup == fileinfo.Go </span><span class="cov0" title="0">{ // dv.Dbg.HasTasks() { // todo: not avail here yet
                 tv := w.NewTab(DebugTabTasks)
-                core.AddChild(tv, func(w *core.Table) </span><span class="cov0" title="0">{
+                tree.AddChild(tv, func(w *core.Table) </span><span class="cov0" title="0">{
                         w.SetReadOnly(true)
                         w.SetSlice(&amp;dv.State.Tasks)
                         w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5621,7 +5623,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         }
 
         <span class="cov0" title="0">tv := w.NewTab(DebugTabThreads)
-        core.AddChild(tv, func(w *core.Table) </span><span class="cov0" title="0">{
+        tree.AddChild(tv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.Threads)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5638,7 +5640,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         })
 
         <span class="cov0" title="0">vv := w.NewTab(DebugTabVars)
-        core.AddChild(vv, func(w *core.Table) </span><span class="cov0" title="0">{
+        tree.AddChild(vv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.Vars)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5648,7 +5650,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         })
 
         <span class="cov0" title="0">ff := w.NewTab(DebugTabFrames)
-        core.AddChild(ff, func(w *core.Table) </span><span class="cov0" title="0">{
+        tree.AddChild(ff, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.FindFrames)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -5661,7 +5663,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         })
 
         <span class="cov0" title="0">gv := w.NewTab(DebugTabGlobals)
-        core.AddChild(gv, func(w *core.Table) </span><span class="cov0" title="0">{
+        tree.AddChild(gv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.GlobalVars)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -6273,8 +6275,8 @@ func (dv *DebugPanel) ConsoleText() *texteditor.Editor <span class="cov0" title=
         return cv
 }</span>
 
-func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.AddAt(p, "status", func(w *core.Text) </span><span class="cov0" title="0">{
+func (dv *DebugPanel) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.AddAt(p, "status", func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Building").Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         color := DebugStatusColors[dv.State.Status]
                         s.Background = colors.C(color)
@@ -6282,7 +6284,7 @@ func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                 }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.Refresh).
                         SetTooltip("(re)start the debugger on exe:" + dv.ExePath + "; automatically rebuilds exe if any source files have changed").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -6290,7 +6292,7 @@ func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Cont").SetIcon(icons.PlayArrow).SetShortcut("Control+Alt+R")
                 w.SetTooltip("continue execution from current point").
                         FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
@@ -6299,11 +6301,11 @@ func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Step: ")
         }</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Over").SetIcon(icons.StepOver).SetShortcut("F6")
                 w.SetTooltip("continues to the next source line, not entering function calls").
                         FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
@@ -6312,7 +6314,7 @@ func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Into").SetIcon(icons.StepInto).SetShortcut("F7")
                 w.SetTooltip("continues to the next source line, entering into function calls").
                         FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
@@ -6321,7 +6323,7 @@ func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Out").SetIcon(icons.StepOut).SetShortcut("F8")
                 w.SetTooltip("continues to the return point of the current function").
                         FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
@@ -6330,7 +6332,7 @@ func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Single").SetIcon(icons.Step).
                         SetTooltip("steps a single CPU instruction").
                         FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
@@ -6339,7 +6341,7 @@ func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Stop").SetIcon(icons.Stop).
                         SetTooltip("stop execution").
                         FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(!dv.DbgIsAvail()) }</span>).
@@ -6348,9 +6350,9 @@ func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Global Vars").SetIcon(icons.Search).
                         SetTooltip("list variables at global scope, subject to filter (name contains)").
                         FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
@@ -6359,7 +6361,7 @@ func (dv *DebugPanel) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Params").SetIcon(icons.Edit).
                         SetTooltip("edit the debugger parameters (e.g., for passing args: use -- (double dash) to separate args passed to program vs. those passed to the debugger itself)").
                         FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
@@ -6406,13 +6408,13 @@ func (vv *VarView) Init() <span class="cov0" title="0">{
                 s.Grow.Set(1, 1)
         }</span>)
 
-        <span class="cov0" title="0">core.AddChildAt(vv, "frame-info", func(w *core.Text) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(vv, "frame-info", func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText(vv.FrameInfo)
         }</span>)
-        <span class="cov0" title="0">core.AddChildAt(vv, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(vv, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
                 w.SetSplits(0.3, 0.7)
-                core.AddChild(w, func(w *core.Frame) </span><span class="cov0" title="0">{
-                        core.AddChild(w, func(w *core.Tree) </span><span class="cov0" title="0">{
+                tree.AddChild(w, func(w *core.Frame) </span><span class="cov0" title="0">{
+                        tree.AddChild(w, func(w *core.Tree) </span><span class="cov0" title="0">{
                                 w.SyncTree(vv.Var)
                                 w.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                                         if len(w.SelectedNodes) &gt; 0 </span><span class="cov0" title="0">{
@@ -6427,7 +6429,7 @@ func (vv *VarView) Init() <span class="cov0" title="0">{
                                 })
                         })
                 })
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Form) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Form) </span><span class="cov0" title="0">{
                         w.SetStruct(vv.Var)
                 }</span>)
         })
@@ -6448,8 +6450,8 @@ func (vv *VarView) Form() *core.Form <span class="cov0" title="0">{
         return vv.Splits().Child(1).(*core.Form)
 }</span>
 
-func (vv *VarView) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+func (vv *VarView) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Follow pointer").SetIcon(icons.ArrowForward).
                         SetTooltip("FollowPtr loads additional debug state information for pointer variables, so you can continue clicking through the tree to see what it points to.").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -8028,6 +8030,7 @@ import (
         "cogentcore.org/core/styles/states"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/texteditor/textbuf"
+        "cogentcore.org/core/tree"
 )
 
 // FindParams are parameters for find / replace
@@ -8080,13 +8083,13 @@ func (fv *FindPanel) Init() <span class="cov0" title="0">{
                 s.Grow.Set(1, 1)
         }</span>)
 
-        <span class="cov0" title="0">core.AddChildAt(fv, "findbar", func(w *core.BasicBar) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(fv, "findbar", func(w *core.BasicBar) </span><span class="cov0" title="0">{
                 w.Maker(fv.makeFindToolbar)
         }</span>)
-        <span class="cov0" title="0">core.AddChildAt(fv, "replbar", func(w *core.BasicBar) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(fv, "replbar", func(w *core.BasicBar) </span><span class="cov0" title="0">{
                 w.Maker(fv.makeReplToolbar)
         }</span>)
-        <span class="cov0" title="0">core.AddChildAt(fv, "findtext", func(w *texteditor.Editor) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(fv, "findtext", func(w *texteditor.Editor) </span><span class="cov0" title="0">{
                 ConfigOutputTextEditor(w)
                 w.LinkHandler = func(tl *paint.TextLink) </span><span class="cov0" title="0">{
                         fv.OpenFindURL(tl.URL, w)
@@ -8378,14 +8381,14 @@ func (fv *FindPanel) TextEditor() *texteditor.Editor <span class="cov0" title="0
 }</span>
 
 // makeFindToolbar
-func (fv *FindPanel) makeFindToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+func (fv *FindPanel) makeFindToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Find:").SetTooltip("Find given string in project files. Only open folders in file browser will be searched -- adjust those to scope the search").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 fv.FindAction()
                         }</span>)
         })
-        <span class="cov0" title="0">core.AddAt(p, "find-str", func(w *core.Chooser) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddAt(p, "find-str", func(w *core.Chooser) </span><span class="cov0" title="0">{
                 w.SetEditable(true).SetDefaultNew(true).
                         SetTooltip("String to find -- hit enter or tab to update search -- click for history")
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -8414,7 +8417,7 @@ func (fv *FindPanel) makeFindToolbar(p *core.Plan) <span class="cov0" title="0">
                 }</span>)
         })
 
-        <span class="cov0" title="0">core.AddAt(p, "ignore-case", func(w *core.Switch) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddAt(p, "ignore-case", func(w *core.Switch) </span><span class="cov0" title="0">{
                 w.SetText("Ignore Case")
                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                         fv.Params().IgnoreCase = w.StateIs(states.Checked)
@@ -8423,7 +8426,7 @@ func (fv *FindPanel) makeFindToolbar(p *core.Plan) <span class="cov0" title="0">
                         w.SetChecked(fv.Params().IgnoreCase)
                 }</span>)
         })
-        <span class="cov0" title="0">core.AddAt(p, "regexp", func(w *core.Switch) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddAt(p, "regexp", func(w *core.Switch) </span><span class="cov0" title="0">{
                 w.SetText("Regexp").
                         SetTooltip("use regular expression for search and replace -- see https://github.com/google/re2/wiki/Syntax")
                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -8435,12 +8438,12 @@ func (fv *FindPanel) makeFindToolbar(p *core.Plan) <span class="cov0" title="0">
         })
 
         <span class="cov0" title="0">ttxt := "location to find in: all = all open folders in browser; file = current active file; dir = directory of current active file; nottop = all except the top-level in browser"
-        core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+        tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Loc:").
                         SetTooltip(ttxt)
         }</span>)
 
-        <span class="cov0" title="0">core.AddAt(p, "loc", func(w *core.Chooser) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddAt(p, "loc", func(w *core.Chooser) </span><span class="cov0" title="0">{
                 w.SetTooltip(ttxt)
                 w.SetEnum(fv.Params().Loc)
                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -8454,28 +8457,28 @@ func (fv *FindPanel) makeFindToolbar(p *core.Plan) <span class="cov0" title="0">
         })
 }
 
-func (fv *FindPanel) makeReplToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+func (fv *FindPanel) makeReplToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.KeyboardArrowUp).SetTooltip("go to previous result").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 fv.PrevFind()
                         }</span>)
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.KeyboardArrowDown).SetTooltip("go to next result").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 fv.NextFind()
                         }</span>)
                 <span class="cov0" title="0">w.StartFocus()</span>
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Replace:").SetTooltip("Replace find string with replace string for currently selected find result").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 fv.ReplaceAction()
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.AddAt(p, "repl-str", func(w *core.Chooser) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddAt(p, "repl-str", func(w *core.Chooser) </span><span class="cov0" title="0">{
                 w.SetEditable(true).SetDefaultNew(true).
                         SetTooltip("String to replace find string -- click for history -- use ${n} for regexp submatch where n = 1 for first submatch, etc")
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
@@ -8492,18 +8495,18 @@ func (fv *FindPanel) makeReplToolbar(p *core.Plan) <span class="cov0" title="0">
                 }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("All").SetTooltip("replace all find strings with replace string").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 fv.ReplaceAllAction()
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Lang:").SetTooltip("Language(s) to restrict search / replace to")
         }</span>)
 
-        <span class="cov0" title="0">core.AddAt(p, "langs", func(w *core.InlineList) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddAt(p, "langs", func(w *core.InlineList) </span><span class="cov0" title="0">{
                 w.SetSlice(fv.Params().Langs)
                 w.SetTooltip("Language(s) to restrict search / replace to")
         }</span>)
@@ -9096,6 +9099,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/tree"
 )
 
 // Registers is a list of named strings
@@ -9189,19 +9193,19 @@ func RegistersView(pt *Registers) <span class="cov0" title="0">{
                 AvailableRegistersChanged = true
         }</span>)
 
-        <span class="cov0" title="0">d.AddAppBar(func(p *core.Plan) </span><span class="cov0" title="0">{
-                core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">d.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.SaveSettings).SetText("Save to settings").
                                 SetIcon(icons.Save).SetKey(keymap.Save).
                                 FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                         s.SetEnabled(AvailableRegistersChanged &amp;&amp; pt == &amp;AvailableRegisters)
                                 }</span>)
                 })
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save As").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
@@ -9254,6 +9258,7 @@ import (
         "cogentcore.org/core/events"
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/icons"
+        "cogentcore.org/core/tree"
 )
 
 func init() <span class="cov8" title="1">{
@@ -9380,17 +9385,17 @@ func (se *SettingsData) ApplyEnvVars() <span class="cov0" title="0">{
         }</span>
 }
 
-func (se *SettingsData) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+func (se *SettingsData) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(se.EditLangOpts).SetIcon(icons.Subtitles)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(se.EditCmds).SetIcon(icons.KeyboardCommandKey)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(se.EditSplits).SetIcon(icons.VerticalSplit)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(se.EditRegisters).SetIcon(icons.Variables)
         }</span>)
 }
@@ -9716,6 +9721,7 @@ import (
         "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/texteditor/textbuf"
+        "cogentcore.org/core/tree"
 
         "cogentcore.org/core/core"
 )
@@ -9761,8 +9767,8 @@ func (sv *SpellPanel) Init() <span class="cov0" title="0">{
         <span class="cov0" title="0">texteditor.InitSpell()
         sv.CheckNext() // todo: on start
 
-        core.AddChildAt(sv, "spellbar", func(w *core.Toolbar) </span><span class="cov0" title="0">{
-                core.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
+        tree.AddChildAt(sv, "spellbar", func(w *core.Toolbar) </span><span class="cov0" title="0">{
+                tree.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Check Current File").
                                 SetTooltip("spell check the current file").
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -9773,7 +9779,7 @@ func (sv *SpellPanel) Init() <span class="cov0" title="0">{
                                         sv.Code.Spell()
                                 }</span>)
                 })
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Train").
                                 SetTooltip("add additional text to the training corpus").
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -9796,25 +9802,25 @@ func (sv *SpellPanel) Init() <span class="cov0" title="0">{
                                 })
                 })
         })
-        <span class="cov0" title="0">core.AddChildAt(sv, "unknownbar", func(w *core.Toolbar) </span><span class="cov0" title="0">{
-                core.AddChildAt(w, "unknown-str", func(w *core.TextField) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(sv, "unknownbar", func(w *core.Toolbar) </span><span class="cov0" title="0">{
+                tree.AddChildAt(w, "unknown-str", func(w *core.TextField) </span><span class="cov0" title="0">{
                         w.SetTooltip("Unknown word")
                         w.SetReadOnly(true)
                 }</span>)
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Skip").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 sv.LastAction = w
                                 sv.CheckNext()
                         }</span>)
                 })
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Ignore").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 spell.IgnoreWord(sv.UnkWord)
                                 sv.LastAction = w
                                 sv.CheckNext()
                         }</span>)
                 })
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Learn").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 nw := strings.ToLower(sv.UnkWord)
                                 spell.LearnWord(nw)
@@ -9823,18 +9829,18 @@ func (sv *SpellPanel) Init() <span class="cov0" title="0">{
                         }</span>)
                 })
         })
-        <span class="cov0" title="0">core.AddChildAt(sv, "changebar", func(w *core.Toolbar) </span><span class="cov0" title="0">{
-                core.AddChildAt(w, "change-str", func(w *core.TextField) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(sv, "changebar", func(w *core.Toolbar) </span><span class="cov0" title="0">{
+                tree.AddChildAt(w, "change-str", func(w *core.TextField) </span><span class="cov0" title="0">{
                         w.SetTooltip("This string will replace the unknown word in text")
                 }</span>)
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Change").SetTooltip("change the unknown word to the selected suggestion").
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                         sv.LastAction = w
                                         sv.Change()
                                 }</span>)
                 })
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Change All").SetTooltip("change all instances of the unknown word in this document").
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                         tv := sv.Text
@@ -9849,7 +9855,7 @@ func (sv *SpellPanel) Init() <span class="cov0" title="0">{
                                 })
                 })
         })
-        <span class="cov0" title="0">core.AddChildAt(sv, "suggest", func(w *core.List) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(sv, "suggest", func(w *core.List) </span><span class="cov0" title="0">{
                 sv.Suggest = []string{"                                              "}
                 w.SetReadOnly(true)
                 w.SetProperty("index", false)
@@ -10033,6 +10039,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/tree"
 )
 
 // Split is a named splitter configuration
@@ -10198,19 +10205,19 @@ func SplitsView(pt *Splits) <span class="cov0" title="0">{
                 AvailableSplitsChanged = true
         }</span>)
 
-        <span class="cov0" title="0">d.AddAppBar(func(p *core.Plan) </span><span class="cov0" title="0">{
-                core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">d.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.SaveSettings).SetText("Save to settings").
                                 SetIcon(icons.Save).SetKey(keymap.Save).
                                 FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                         s.SetEnabled(AvailableSplitsChanged &amp;&amp; pt == &amp;StandardSplits)
                                 }</span>)
                 })
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save As").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
@@ -10286,15 +10293,15 @@ func (sv *SymbolsPanel) Init() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">scope := sv.SymParams.Scope
 
-        core.AddChildAt(sv, "sym-toolbar", func(w *core.Toolbar) </span><span class="cov0" title="0">{
+        tree.AddChildAt(sv, "sym-toolbar", func(w *core.Toolbar) </span><span class="cov0" title="0">{
                 w.Maker(sv.makeToolbar)
         }</span>)
-        <span class="cov0" title="0">core.AddChildAt(sv, "sym-frame", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(sv, "sym-frame", func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Grow.Set(1, 1)
                         s.Overflow.Set(styles.OverflowAuto)
                 }</span>)
-                <span class="cov0" title="0">core.AddChildAt(w, "syms", func(w *SymTree) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "syms", func(w *SymTree) </span><span class="cov0" title="0">{
                         sv.Syms = NewSymNode()
                         sv.Syms.SetName("syms")
                         if scope == SymScopePackage </span><span class="cov0" title="0">{
@@ -10354,8 +10361,8 @@ func (sv *SymbolsPanel) SearchText() *core.TextField <span class="cov0" title="0
 }</span>
 
 // makeToolbar adds toolbar.
-func (sv *SymbolsPanel) makeToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+func (sv *SymbolsPanel) makeToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Refresh").SetIcon(icons.Update).
                         SetTooltip("refresh symbols for current file and scope").
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -10363,11 +10370,11 @@ func (sv *SymbolsPanel) makeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Scope:").SetTooltip("scope symbols to:")
         }</span>)
 
-        <span class="cov0" title="0">core.AddAt(p, "scope-chooser", func(w *core.Chooser) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddAt(p, "scope-chooser", func(w *core.Chooser) </span><span class="cov0" title="0">{
                 w.SetEnum(sv.Params().Scope)
                 w.SetTooltip("scope symbols to:")
                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -10378,12 +10385,12 @@ func (sv *SymbolsPanel) makeToolbar(p *core.Plan) <span class="cov0" title="0">{
                 <span class="cov0" title="0">w.SetCurrentValue(sv.Params().Scope)</span> // todo: also update?
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Search:").
                         SetTooltip("narrow symbols list to symbols containing text you enter here")
         }</span>)
 
-        <span class="cov0" title="0">core.AddAt(p, "search-str", func(w *core.TextField) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddAt(p, "search-str", func(w *core.TextField) </span><span class="cov0" title="0">{
                 w.SetTooltip("narrow symbols list by entering a search string -- case is ignored if string is all lowercase -- otherwise case is matched")
                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                         sv.Match = w.Text()
@@ -10596,10 +10603,10 @@ func (st *SymTree) Init() <span class="cov0" title="0">{
         st.Parts.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Gap.X.Em(0.4)
         }</span>)
-        <span class="cov0" title="0">core.AddChildInit(st.Parts, "branch", func(w *core.Switch) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildInit(st.Parts, "branch", func(w *core.Switch) </span><span class="cov0" title="0">{
                 w.SetIcons(st.IconOpen, st.IconClosed, st.SymNode().GetIcon())
-                core.AddChildInit(w, "stack", func(w *core.Frame) </span><span class="cov0" title="0">{
-                        core.AddChildInit(w, "icon-indeterminate", func(w *core.Icon) </span><span class="cov0" title="0">{
+                tree.AddChildInit(w, "stack", func(w *core.Frame) </span><span class="cov0" title="0">{
+                        tree.AddChildInit(w, "icon-indeterminate", func(w *core.Icon) </span><span class="cov0" title="0">{
                                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                         s.Min.Set(units.Em(1))
                                 }</span>)
@@ -11438,6 +11445,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/tree"
 )
 
 // ProjectSettingsEditor opens a view of project settings,
@@ -11482,27 +11490,27 @@ func LangsView(pt *Langs) <span class="cov0" title="0">{
                 AvailableLangsChanged = true
         }</span>)
 
-        <span class="cov0" title="0">d.AddAppBar(func(p *core.Plan) </span><span class="cov0" title="0">{
-                core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">d.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.SaveSettings).
                                 SetText("Save to settings").SetIcon(icons.Save).SetKey(keymap.Save).
                                 FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(AvailableLangsChanged &amp;&amp; pt == &amp;AvailableLangs) }</span>)
                 })
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save As").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.ViewStandard).SetConfirm(true).
                                 SetText("View standard").SetIcon(icons.Visibility).
                                 FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(pt != &amp;StandardLangs) }</span>)
                 })
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.RevertToStandard).SetConfirm(true).
                                 SetText("Revert to standard").SetIcon(icons.DeviceReset).
                                 FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(pt != &amp;StandardLangs) }</span>)
@@ -11522,22 +11530,22 @@ func CmdsView(pt *Commands) <span class="cov0" title="0">{
         tv.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                 CustomCommandsChanged = true
         }</span>)
-        <span class="cov0" title="0">d.AddAppBar(func(p *core.Plan) </span><span class="cov0" title="0">{
-                core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">d.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.SaveSettings).SetText("Save to settings").
                                 SetIcon(icons.Save).SetKey(keymap.Save).
                                 FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(CustomCommandsChanged &amp;&amp; pt == &amp;CustomCommands) }</span>)
                 })
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save As").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.ViewStandard).SetConfirm(true).
                                 SetText("View standard").SetIcon(icons.Visibility).
                                 FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(pt != &amp;StandardCommands) }</span>)
@@ -11993,23 +12001,23 @@ func (a *App) Init() <span class="cov0" title="0">{
                 s.Grow.Set(1, 1)
         }</span>)
 
-        <span class="cov0" title="0">core.AddChildAt(a, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
-                core.AddChildAt(w, "mbox", func(w *core.Tree) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(a, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
+                tree.AddChildAt(w, "mbox", func(w *core.Tree) </span><span class="cov0" title="0">{
                         w.SetText("Mailboxes")
                 }</span>)
-                <span class="cov0" title="0">core.AddChildAt(w, "list", func(w *core.Frame) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "list", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                         }</span>)
                 })
-                <span class="cov0" title="0">core.AddChildAt(w, "mail", func(w *core.Frame) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "mail", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                         }</span>)
-                        <span class="cov0" title="0">core.AddChildAt(w, "msv", func(w *core.Form) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChildAt(w, "msv", func(w *core.Form) </span><span class="cov0" title="0">{
                                 w.SetReadOnly(true)
                         }</span>)
-                        <span class="cov0" title="0">core.AddChildAt(w, "mb", func(w *core.Frame) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChildAt(w, "mb", func(w *core.Frame) </span><span class="cov0" title="0">{
                                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                         s.Direction = styles.Column
                                 }</span>)
@@ -12022,8 +12030,8 @@ func (a *App) Init() <span class="cov0" title="0">{
         }</span>)
 }
 
-func (a *App) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+func (a *App) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(a.Compose).SetIcon(icons.Send)
         }</span>)
 }
@@ -13077,15 +13085,15 @@ func (br *Browser) Init() <span class="cov0" title="0">{
                 br.UpdateFiles()
         }</span>)
 
-        <span class="cov0" title="0">core.AddChildAt(br, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(br, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
                 w.SetSplits(.15, .85)
-                core.AddChildAt(w, "fileframe", func(w *core.Frame) </span><span class="cov0" title="0">{
+                tree.AddChildAt(w, "fileframe", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                                 s.Overflow.Set(styles.OverflowAuto)
                                 s.Grow.Set(1, 1)
                         }</span>)
-                        <span class="cov0" title="0">core.AddChildAt(w, "filetree", func(w *filetree.Tree) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChildAt(w, "filetree", func(w *filetree.Tree) </span><span class="cov0" title="0">{
                                 w.FileNodeType = FileNodeType
                                 // w.OnSelect(func(e events.Event) {
                                 //         e.SetHandled()
@@ -13096,7 +13104,7 @@ func (br *Browser) Init() <span class="cov0" title="0">{
                                 // })
                         }</span>)
                 })
-                <span class="cov0" title="0">core.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                         w.Type = core.FunctionalTabs
                 }</span>)
         })
@@ -13192,7 +13200,7 @@ func (br *Browser) UpdateFiles() <span class="cov0" title="0">{ //types:add
 // UpdateScripts updates the Scripts and updates the toolbar.
 func (br *Browser) UpdateScripts() <span class="cov0" title="0">{ //types:add
         redo := (br.Scripts != nil)
-        scr := fsx.ExtensionFilenames(br.ScriptsDir, ".cosh")
+        scr := fsx.Filenames(br.ScriptsDir, ".cosh")
         br.Scripts = make(map[string]string)
         for _, s := range scr </span><span class="cov0" title="0">{
                 snm := strings.TrimSuffix(s, ".cosh")
@@ -13217,18 +13225,18 @@ func (br *Browser) UpdateScripts() <span class="cov0" title="0">{ //types:add
         }</span>
 }
 
-func (br *Browser) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+func (br *Browser) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(br.UpdateFiles).SetText("").SetIcon(icons.Refresh).SetShortcut("Command+U")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(br.UpdateScripts).SetText("").SetIcon(icons.Code)
         }</span>)
         <span class="cov0" title="0">scr := maps.Keys(br.Scripts)
         slices.Sort(scr)
         for _, s := range scr </span><span class="cov0" title="0">{
                 lbl := TrimOrderPrefix(s)
-                core.AddAt(p, lbl, func(w *core.Button) </span><span class="cov0" title="0">{
+                tree.AddAt(p, lbl, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText(lbl).SetIcon(icons.RunCircle).
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                         br.RunScript(s)
@@ -13932,7 +13940,6 @@ func init() <span class="cov0" title="0">{
                 "IconButtonType":            reflect.ValueOf(&amp;core.IconButtonType).Elem(),
                 "IconType":                  reflect.ValueOf(&amp;core.IconType).Elem(),
                 "ImageType":                 reflect.ValueOf(&amp;core.ImageType).Elem(),
-                "InitParts":                 reflect.ValueOf(core.InitParts),
                 "InitValueButton":           reflect.ValueOf(core.InitValueButton),
                 "InlineListType":            reflect.ValueOf(&amp;core.InlineListType).Elem(),
                 "InspectorType":             reflect.ValueOf(&amp;core.InspectorType).Elem(),
@@ -14244,8 +14251,8 @@ func init() <span class="cov0" title="0">{
                 "MeterTypes":             reflect.ValueOf((*core.MeterTypes)(nil)),
                 "NewItemsData":           reflect.ValueOf((*core.NewItemsData)(nil)),
                 "OnBinder":               reflect.ValueOf((*core.OnBinder)(nil)),
-                "Plan":                   reflect.ValueOf((*core.Plan)(nil)),
-                "PlanItem":               reflect.ValueOf((*core.PlanItem)(nil)),
+                "Plan":                   reflect.ValueOf((*tree.Plan)(nil)),
+                "PlanItem":               reflect.ValueOf((*tree.PlanItem)(nil)),
                 "RenderContext":          reflect.ValueOf((*core.RenderContext)(nil)),
                 "RenderParams":           reflect.ValueOf((*core.RenderParams)(nil)),
                 "RenderScenes":           reflect.ValueOf((*core.RenderScenes)(nil)),
@@ -14513,7 +14520,7 @@ type _cogentcore_org_core_core_Lister struct {
         WDropFinalize     func(de *events.DragDrop)
         WHasStyleFunc     func() bool
         WMakePasteMenu    func(m *core.Scene, md mimedata.Mimes, idx int, mod events.DropMods, fun func())
-        WMakeRow          func(p *core.Plan, i int)
+        WMakeRow          func(p *tree.Plan, i int)
         WMimeDataType     func() string
         WPasteAssign      func(md mimedata.Mimes, idx int)
         WPasteAtIndex     func(md mimedata.Mimes, idx int)
@@ -14554,7 +14561,7 @@ func (W _cogentcore_org_core_core_Lister) HasStyleFunc() bool <span class="cov0"
 func (W _cogentcore_org_core_core_Lister) MakePasteMenu(m *core.Scene, md mimedata.Mimes, idx int, mod events.DropMods, fun func()) <span class="cov0" title="0">{
         W.WMakePasteMenu(m, md, idx, mod, fun)
 }</span>
-func (W _cogentcore_org_core_core_Lister) MakeRow(p *core.Plan, i int) <span class="cov0" title="0">{
+func (W _cogentcore_org_core_core_Lister) MakeRow(p *tree.Plan, i int) <span class="cov0" title="0">{
         W.WMakeRow(p, i)
 }</span>
 func (W _cogentcore_org_core_core_Lister) MimeDataType() string <span class="cov0" title="0">{
@@ -14617,7 +14624,7 @@ type _cogentcore_org_core_core_Settings struct {
         WDefaults    func()
         WFilename    func() string
         WLabel       func() string
-        WMakeToolbar func(p *core.Plan)
+        WMakeToolbar func(p *tree.Plan)
 }
 
 func (W _cogentcore_org_core_core_Settings) Apply() <span class="cov0" title="0">{
@@ -14632,7 +14639,7 @@ func (W _cogentcore_org_core_core_Settings) Filename() string <span class="cov0"
 func (W _cogentcore_org_core_core_Settings) Label() string <span class="cov0" title="0">{
         return W.WLabel()
 }</span>
-func (W _cogentcore_org_core_core_Settings) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
+func (W _cogentcore_org_core_core_Settings) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
         W.WMakeToolbar(p)
 }</span>
 
@@ -14643,7 +14650,7 @@ type _cogentcore_org_core_core_SettingsOpener struct {
         WDefaults    func()
         WFilename    func() string
         WLabel       func() string
-        WMakeToolbar func(p *core.Plan)
+        WMakeToolbar func(p *tree.Plan)
         WOpen        func() error
 }
 
@@ -14659,7 +14666,7 @@ func (W _cogentcore_org_core_core_SettingsOpener) Filename() string <span class=
 func (W _cogentcore_org_core_core_SettingsOpener) Label() string <span class="cov0" title="0">{
         return W.WLabel()
 }</span>
-func (W _cogentcore_org_core_core_SettingsOpener) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
+func (W _cogentcore_org_core_core_SettingsOpener) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
         W.WMakeToolbar(p)
 }</span>
 func (W _cogentcore_org_core_core_SettingsOpener) Open() error <span class="cov0" title="0">{
@@ -14673,7 +14680,7 @@ type _cogentcore_org_core_core_SettingsSaver struct {
         WDefaults    func()
         WFilename    func() string
         WLabel       func() string
-        WMakeToolbar func(p *core.Plan)
+        WMakeToolbar func(p *tree.Plan)
         WSave        func() error
 }
 
@@ -14689,7 +14696,7 @@ func (W _cogentcore_org_core_core_SettingsSaver) Filename() string <span class="
 func (W _cogentcore_org_core_core_SettingsSaver) Label() string <span class="cov0" title="0">{
         return W.WLabel()
 }</span>
-func (W _cogentcore_org_core_core_SettingsSaver) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
+func (W _cogentcore_org_core_core_SettingsSaver) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
         W.WMakeToolbar(p)
 }</span>
 func (W _cogentcore_org_core_core_SettingsSaver) Save() error <span class="cov0" title="0">{
@@ -14719,10 +14726,10 @@ func (W _cogentcore_org_core_core_TextFieldEmbedder) AsTextField() *core.TextFie
 // _cogentcore_org_core_core_ToolbarMaker is an interface wrapper for ToolbarMaker type
 type _cogentcore_org_core_core_ToolbarMaker struct {
         IValue       interface{}
-        WMakeToolbar func(p *core.Plan)
+        WMakeToolbar func(p *tree.Plan)
 }
 
-func (W _cogentcore_org_core_core_ToolbarMaker) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
+func (W _cogentcore_org_core_core_ToolbarMaker) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
         W.WMakeToolbar(p)
 }</span>
 
@@ -16132,6 +16139,7 @@ import (
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
+        "cogentcore.org/core/tree"
         "cogentcore.org/core/xyz"
         _ "cogentcore.org/core/xyz/io/obj"
         "cogentcore.org/core/xyz/xyzcore"
@@ -16169,8 +16177,8 @@ func main() <span class="cov0" title="0">{
 
         errors.Log1(sc.OpenNewObj(curFn, objgp))
 
-        b.AddAppBar(func(p *core.Plan) </span><span class="cov0" title="0">{
-                core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        b.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Open").SetIcon(icons.Open).
                                 SetTooltip("Open a 3D object file for viewing").
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -16209,6 +16217,7 @@ import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
+        "cogentcore.org/core/tree"
 
         "github.com/shirou/gopsutil/v3/process"
 )
@@ -16273,8 +16282,8 @@ func main() <span class="cov0" title="0">{
                 }()
         })
 
-        <span class="cov0" title="0">b.AddAppBar(func(p *core.Plan) </span><span class="cov0" title="0">{
-                core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">b.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("End task").SetIcon(icons.Cancel).
                                 SetTooltip("Stop the currently selected task").
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -16282,7 +16291,7 @@ func main() <span class="cov0" title="0">{
                                         core.ErrorSnackbar(tv, t.Kill(), "Error ending task")
                                 }</span>)
                 })
-                <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("Pause").SetIcon(icons.Pause).
                                 SetTooltip("Stop updating the list of tasks").
                                 OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -16381,32 +16390,32 @@ func (a *App) Init() <span class="cov0" title="0">{
         a.Frame.Init()
         a.Dir = errors.Log1(os.Getwd())
 
-        core.AddChild(a, func(w *core.Form) </span><span class="cov0" title="0">{
+        tree.AddChild(a, func(w *core.Form) </span><span class="cov0" title="0">{
                 st := StructForFlags(a.Cmd.Flags)
                 w.SetStruct(st)
         }</span>)
 
-        <span class="cov0" title="0">core.AddChildAt(a, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(a, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
                 w.SetSplits(0.8, 0.2)
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Direction = styles.Column
                 }</span>)
 
-                <span class="cov0" title="0">core.AddChildAt(w, "commands", func(w *core.Frame) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "commands", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Wrap = true
                                 s.Align.Content = styles.End
                         }</span>)
                 })
 
-                <span class="cov0" title="0">core.AddChildAt(w, "editor-frame", func(w *core.Frame) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "editor-frame", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                         }</span>)
-                        <span class="cov0" title="0">core.AddChildAt(w, "dir", func(w *core.Text) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChildAt(w, "dir", func(w *core.Text) </span><span class="cov0" title="0">{
                                 w.SetText(a.Dir)
                         }</span>)
-                        <span class="cov0" title="0">core.AddChild(w, func(w *texteditor.Editor) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *texteditor.Editor) </span><span class="cov0" title="0">{
                                 w.Buffer.SetLang("go")
                                 w.Buffer.Options.LineNumbers = false
 
@@ -16427,12 +16436,12 @@ func (a *App) Init() <span class="cov0" title="0">{
         })
 }
 
-func (a *App) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
+func (a *App) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
         for _, cmd := range a.Cmd.Cmds </span><span class="cov0" title="0">{
                 cmd := cmd
                 fields := strings.Fields(cmd.Cmd)
                 text := strcase.ToSentence(strings.Join(fields[1:], " "))
-                core.AddAt(p, text, func(w *core.Button) </span><span class="cov0" title="0">{
+                tree.AddAt(p, text, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText(text).SetTooltip(cmd.Doc)
                         w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 d := core.NewBody().AddTitle(text).AddText(cmd.Doc)
@@ -16980,16 +16989,16 @@ func (av *AlignView) Init() <span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>)
 
-        <span class="cov0" title="0">core.AddChild(av, func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChild(av, func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Direction = styles.Row
                 }</span>)
 
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
                         w.SetText("&lt;b&gt;Align:  &lt;/b&gt;")
                 }</span>)
 
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{
                         w.SetEnum(av.Anchor)
                         w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                 if aval, ok := w.CurrentItem.Value.(AlignAnchors); ok </span><span class="cov0" title="0">{
@@ -17002,14 +17011,14 @@ func (av *AlignView) Init() <span class="cov0" title="0">{
                 })
         })
 
-        <span class="cov0" title="0">core.AddChild(av, func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChild(av, func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Display = styles.Grid
                         s.Columns = 6
                 }</span>)
 
                 <span class="cov0" title="0">for _, al := range AlignsValues() </span><span class="cov0" title="0">{
-                        core.AddChildAt(w, al.String(), func(w *core.Button) </span><span class="cov0" title="0">{
+                        tree.AddChildAt(w, al.String(), func(w *core.Button) </span><span class="cov0" title="0">{
                                 w.SetIcon(icons.Icon(al.String())).SetType(core.ButtonTonal).
                                         SetTooltip(al.Desc()).
                                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -20162,6 +20171,7 @@ import (
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/units"
         "cogentcore.org/core/svg"
+        "cogentcore.org/core/tree"
 )
 
 // PaintView provides editing of basic Stroke and Fill painting parameters
@@ -20199,28 +20209,28 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
 
         <span class="cov0" title="0">sty := &amp;Settings.ShapeStyle
 
-        core.AddChildAt(pv, "stroke-lab", func(w *core.Frame) </span><span class="cov0" title="0">{
+        tree.AddChildAt(pv, "stroke-lab", func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Direction = styles.Row
                 }</span>)
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
                         w.SetText("&lt;b&gt;Stroke Paint:  &lt;/b&gt;")
                 }</span>)
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Switches) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Switches) </span><span class="cov0" title="0">{
                         w.SetEnum(pv.StrokeType)
                 }</span>)
         })
 
-        <span class="cov0" title="0">core.AddChildAt(pv, "stroke-width", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(pv, "stroke-width", func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Direction = styles.Row
                 }</span>)
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
                         w.SetText("Width:  ").Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Align.Items = styles.Center
                         }</span>)
                 })
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Spinner) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Spinner) </span><span class="cov0" title="0">{
                         w.SetMin(0).SetStep(0.05).
                                 SetValue(sty.StrokeStyle.Width.Value).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                 if pv.IsStrokeOn() </span><span class="cov0" title="0">{
@@ -20230,7 +20240,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                 })
 
                 // uncb.SetCurrentIndex(int(Settings.Size.Units))
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{
                         w.SetEnum(sty.StrokeStyle.Width.Unit).
                                 OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                         if pv.IsStrokeOn() </span><span class="cov0" title="0">{
@@ -20243,7 +20253,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                 //         s.Min.X.Ch(5)
                 // })
 
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{
                         // dshcb.ItemsFromIconList(AllDashIcons, true, 0)
                         // dshcb.SetProp("width", units.NewCh(15))
                         w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -20253,11 +20263,11 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         })
                 })
 
-                <span class="cov0" title="0">core.AddChildAt(w, "stroke-markers", func(w *core.Frame) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "stroke-markers", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Row
                         }</span>)
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // start
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // start
                                 // mscb.SetProp("width", units.NewCh(20))
                                 // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -20266,7 +20276,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                         }</span>
                                 })
                         })
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // start-color
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // start-color
                                 w.SetEnum(MarkerColorsN)
                                 // mscc.SetProp("width", units.NewCh(5))
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -20276,9 +20286,9 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 })
                         })
 
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // mid
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // mid
                                 // mscb.SetProp("width", units.NewCh(20))
                                 // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -20287,7 +20297,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                         }</span>
                                 })
                         })
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // mid-color
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // mid-color
                                 w.SetEnum(MarkerColorsN)
                                 // mmcc.SetProp("width", units.NewCh(5))
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -20297,9 +20307,9 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 })
                         })
 
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // end
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // end
                                 // mscb.SetProp("width", units.NewCh(20))
                                 // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -20308,7 +20318,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                         }</span>
                                 })
                         })
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // end-color
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // end-color
                                 w.SetEnum(MarkerColorsN)
                                 // mscc.SetProp("width", units.NewCh(5))
                                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
@@ -20322,12 +20332,12 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                 ////////////////////////////////
                 // stroke stack
 
-                <span class="cov0" title="0">core.AddChildAt(w, "stroke-stack", func(w *core.Frame) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "stroke-stack", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styles.Display = styles.Stacked
                         w.StackTop = 1
                         // ss.StackTopOnly = true
 
-                        core.AddChild(w, func(w *core.Frame) </span>{<span class="cov0" title="0">}</span>) // "stroke-blank"
+                        tree.AddChild(w, func(w *core.Frame) </span>{<span class="cov0" title="0">}</span>) // "stroke-blank"
 
                         // spt.ButtonSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
                         //         pvv := recv.Embed(KiT_PaintView).(*PaintView)
@@ -20354,7 +20364,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         //         pvv.Vector.SetStroke(prev, pvv.StrokeType, sp)
                         // })
 
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.ColorPicker) </span>{<span class="cov0" title="0"> // "stroke-clr")
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.ColorPicker) </span>{<span class="cov0" title="0"> // "stroke-clr")
                                 // sc.SetProp("vertical-align", styles.AlignTop)
                                 // sc.SetColor(sty.StrokeStyle.Color)
                                 // sc.ViewSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
@@ -20369,7 +20379,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // })
                         }</span>)
 
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Table) </span><span class="cov0" title="0">{ // "stroke-grad"
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Table) </span><span class="cov0" title="0">{ // "stroke-grad"
                                 // sg.SetProp("index", true)
                                 // sg.SetProp("toolbar", true)
                                 // sg.SelectedIndex = -1
@@ -20386,26 +20396,26 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         }</span>)
                 })
 
-                <span class="cov0" title="0">core.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-                <span class="cov0" title="0">core.AddChildAt(pv, "fill-lab", func(w *core.Frame) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(pv, "fill-lab", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Row
                         }</span>)
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
                                 w.SetText("&lt;b&gt;Fill Paint:  &lt;/b&gt;")
                         }</span>)
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Switches) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Switches) </span><span class="cov0" title="0">{
                                 w.SetEnum(pv.FillType)
                         }</span>)
                 })
 
-                <span class="cov0" title="0">core.AddChildAt(w, "fill-stack", func(w *core.Frame) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "fill-stack", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styles.Display = styles.Stacked
                         w.StackTop = 1
                         // fs.StackTopOnly = true
 
-                        core.AddChild(w, func(w *core.Frame) </span>{<span class="cov0" title="0">}</span>) // "fill-blank"
+                        tree.AddChild(w, func(w *core.Frame) </span>{<span class="cov0" title="0">}</span>) // "fill-blank"
 
                         // fpt.ButtonSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
                         //         pvv := recv.Embed(KiT_PaintView).(*PaintView)
@@ -20432,7 +20442,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         //         pvv.Vector.SetFill(prev, pvv.FillType, fp)
                         // })
 
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.ColorPicker) </span><span class="cov0" title="0">{ // "fill-clr")
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.ColorPicker) </span><span class="cov0" title="0">{ // "fill-clr")
                                 w.SetColor(colors.Scheme.Primary.Base)
                                 // fc.SetProp("vertical-align", styles.AlignTop)
                                 // fc.Config()
@@ -20449,7 +20459,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // })
                         }</span>)
 
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Table) </span><span class="cov0" title="0">{ // "fill-grad"
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Table) </span><span class="cov0" title="0">{ // "fill-grad"
                                 // sg.SetProp("index", true)
                                 // sg.SetProp("toolbar", true)
                                 // sg.SelectedIndex = -1
@@ -20478,7 +20488,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 // })
                         }</span>)
 
-                        <span class="cov0" title="0">core.AddChild(w, func(w *core.Stretch) </span>{<span class="cov0" title="0">}</span>)
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Stretch) </span>{<span class="cov0" title="0">}</span>)
                 })
         })
 }
@@ -21099,12 +21109,12 @@ import (
         "cogentcore.org/core/tree"
 )
 
-func (vv *Vector) MakeNodeToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
+func (vv *Vector) MakeNodeToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
                 core.Bind(&amp;Settings.SnapNodes, w)
                 w.SetText("Snap nodes").SetTooltip("Snap movement and sizing of nodes, using overall snap settings")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
         // tb.AddAction(core.ActOpts{Icon: "sel-group", Tooltip: "Ctrl+G: Group items together", UpdateFunc: gv.NodeEnableFunc},
         //         gv.This, func(recv, send tree.Node, sig int64, data interface{}) {
@@ -21114,7 +21124,7 @@ func (vv *Vector) MakeNodeToolbar(p *core.Plan) <span class="cov0" title="0">{
         //
         // core.NewSeparator(tb, "sep-group")
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("X: ")
         }</span>)
         // px := core.NewSpinner(tb).SetStep(1).SetValue(0).
@@ -21123,7 +21133,7 @@ func (vv *Vector) MakeNodeToolbar(p *core.Plan) <span class="cov0" title="0">{
         //         // vv.NodeSetXPos(px.Value)
         // })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Y: ")
         }</span>)
         // py := core.NewSpinner(tb).SetStep(1).SetValue(0).
@@ -21998,62 +22008,62 @@ func (vc *Vector) InitSelectButton(w core.Widget) <span class="cov0" title="0">{
 }
 
 // MakeSelectToolbar adds the select toolbar to the given plan.
-func (vc *Vector) MakeSelectToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
+func (vc *Vector) MakeSelectToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
                 core.Bind(&amp;Settings.SnapGrid, w)
                 w.SetText("Snap grid")
                 w.SetTooltip("Whether to snap movement and sizing of selection to the grid")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Switch) </span><span class="cov0" title="0">{
                 core.Bind(&amp;Settings.SnapGuide, w)
                 w.SetText("Snap guide")
                 w.SetTooltip("snap movement and sizing of selection to align with other elements in the scene")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectGroup).SetText("Group").SetIcon("sel-group").SetShortcut("Command+G")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectUnGroup).SetText("Ungroup").SetIcon("sel-ungroup").SetShortcut("Command+Shift+G")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectRotateLeft).SetText("").SetIcon("sel-rotate-left").SetShortcut("Command+[")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectRotateRight).SetText("").SetIcon("sel-rotate-right").SetShortcut("Command+]")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectFlipHorizontal).SetText("").SetIcon("sel-flip-horiz")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectFlipVertical).SetText("").SetIcon("sel-flip-vert")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectRaiseTop).SetText("").SetIcon("sel-raise-top")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectRaise).SetText("").SetIcon("sel-raise")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectLowerBottom).SetText("").SetIcon("sel-lower-bottom")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 vc.InitSelectButton(w)
                 w.SetFunc(vc.SelectLower).SetText("").SetIcon("sel-lower")
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("X: ")
         }</span>)
         // TODO(config):
@@ -22061,7 +22071,7 @@ func (vc *Vector) MakeSelectToolbar(p *core.Plan) <span class="cov0" title="0">{
         //         gv.SelectSetXPos(gv.EditState.DragSelectEffectiveBBox.Min.X)
         // })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Y: ")
         }</span>)
         // py := core.NewSpinner(tb).SetStep(1).SetTooltip("Vertical coordinate of selection, in document units")
@@ -22671,6 +22681,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/tree"
 )
 
 // Split is a named splitter configuration
@@ -22836,19 +22847,19 @@ func SplitsView(pt *Splits) <span class="cov0" title="0">{
                 AvailableSplitsChanged = true
         }</span>)
 
-        <span class="cov0" title="0">d.AddAppBar(func(p *core.Plan) </span><span class="cov0" title="0">{
-                core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">d.AddAppBar(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.SaveSettings).SetText("Save to settings").
                                 SetIcon(icons.Save).SetKey(keymap.Save).
                                 FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                         s.SetEnabled(AvailableSplitsChanged &amp;&amp; pt == &amp;StandardSplits)
                                 }</span>)
                 })
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
-                <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save As").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
                         w.Args[0].SetTag(`ext:".toml"`)
                 }</span>)
@@ -24206,6 +24217,7 @@ import (
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/units"
         "cogentcore.org/core/svg"
+        "cogentcore.org/core/tree"
 )
 
 // TextStyle is text styling info -- using Form to do text editor
@@ -24401,12 +24413,12 @@ func (gv *Vector) SetText(txt string) <span class="cov0" title="0">{
 ///////////////////////////////////////////////////////////////////////
 // Toolbar
 
-func (vc *Vector) MakeTextToolbar(p *core.Plan) <span class="cov0" title="0">{
+func (vc *Vector) MakeTextToolbar(p *tree.Plan) <span class="cov0" title="0">{
         es := &amp;vc.EditState
         ts := &amp;es.Text
         ts.Vector = vc
 
-        core.Add(p, func(w *core.TextField) </span><span class="cov0" title="0">{
+        tree.Add(p, func(w *core.TextField) </span><span class="cov0" title="0">{
                 core.Bind(&amp;ts.Text, w)
                 w.SetTooltip("Current text")
         }</span>)
@@ -24465,6 +24477,7 @@ import (
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/svg"
+        "cogentcore.org/core/tree"
 )
 
 // Tools are the drawing tools
@@ -24517,43 +24530,43 @@ func (gv *Vector) SetTool(tl Tools) <span class="cov0" title="0">{
         sv.UpdateSelect()</span>
 }
 
-func (gv *Vector) MakeTools(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+func (gv *Vector) MakeTools(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.ArrowSelectorTool).SetShortcut("S")
                 w.SetTooltip("Select, move, and resize objects")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(SelectTool)
                 }</span>)
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon("tool-node").SetShortcut("N")
                 w.SetTooltip("Select and move node points within paths")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(NodeTool)
                 }</span>)
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.Rectangle).SetShortcut("R")
                 w.SetTooltip("Create rectangles and squares")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(RectTool)
                 }</span>)
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.Circle).SetShortcut("E")
                 w.SetTooltip("Create circles, ellipses, and arcs")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(EllipseTool)
                 }</span>)
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.LineCurve).SetShortcut("B")
                 w.SetTooltip("Create bezier curves (straight lines and curves with control points)")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         gv.SetTool(BezierTool)
                 }</span>)
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon("tool-text").SetShortcut("T")
                 w.SetTooltip("Add and edit text")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -25116,8 +25129,8 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                 <span class="cov0" title="0">return true</span>
         })
 
-        <span class="cov0" title="0">core.AddChildAt(vc, "modal-tb", func(w *core.Toolbar) </span><span class="cov0" title="0">{
-                w.Maker(func(p *core.Plan) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(vc, "modal-tb", func(w *core.Toolbar) </span><span class="cov0" title="0">{
+                w.Maker(func(p *tree.Plan) </span><span class="cov0" title="0">{
                         switch vc.EditState.Tool </span>{
                         case NodeTool:<span class="cov0" title="0">
                                 vc.MakeNodeToolbar(p)</span>
@@ -25129,47 +25142,47 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                 })
         })
 
-        <span class="cov0" title="0">core.AddChildAt(vc, "hbox", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(vc, "hbox", func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Grow.Set(1, 1)
                 }</span>)
-                <span class="cov0" title="0">core.AddChildAt(w, "tools", func(w *core.Toolbar) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "tools", func(w *core.Toolbar) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                         }</span>)
                         <span class="cov0" title="0">w.Maker(vc.MakeTools)</span>
                 })
-                <span class="cov0" title="0">core.AddChildAt(w, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">tree.AddChildAt(w, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
                         w.SetSplits(0.15, 0.60, 0.25)
-                        core.AddChildAt(w, "layer-tree", func(w *core.Frame) </span><span class="cov0" title="0">{
+                        tree.AddChildAt(w, "layer-tree", func(w *core.Frame) </span><span class="cov0" title="0">{
                                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                         s.Direction = styles.Column
                                 }</span>)
-                                <span class="cov0" title="0">core.AddChild(w, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">tree.AddChild(w, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                                         w.SetFunc(vc.AddLayer)
                                 }</span>)
-                                <span class="cov0" title="0">core.AddChildAt(w, "layers", func(w *core.Table) </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">tree.AddChildAt(w, "layers", func(w *core.Table) </span><span class="cov0" title="0">{
                                         w.SetSlice(&amp;vc.EditState.Layers)
                                 }</span>)
-                                <span class="cov0" title="0">core.AddChildAt(w, "tree-frame", func(w *core.Frame) </span><span class="cov0" title="0">{
+                                <span class="cov0" title="0">tree.AddChildAt(w, "tree-frame", func(w *core.Frame) </span><span class="cov0" title="0">{
                                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                                 s.Direction = styles.Column
                                         }</span>)
-                                        <span class="cov0" title="0">core.AddChildAt(w, "tree", func(w *Tree) </span><span class="cov0" title="0">{
+                                        <span class="cov0" title="0">tree.AddChildAt(w, "tree", func(w *Tree) </span><span class="cov0" title="0">{
                                                 w.Vector = vc
                                                 w.OpenDepth = 4
                                                 w.SyncTree(vc.SVG().Root())
                                         }</span>)
                                 })
                         })
-                        <span class="cov0" title="0">core.AddChildAt(w, "svg", func(w *SVG) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChildAt(w, "svg", func(w *SVG) </span><span class="cov0" title="0">{
                                 w.Vector = vc
                                 w.UpdateGradients(vc.EditState.Gradients)
                                 // not added to children yet so does not work:
                                 // vc.SetPhysSize(&amp;Settings.Size)
                                 // vc.SyncLayers()
                         }</span>)
-                        <span class="cov0" title="0">core.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">tree.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                                 w.SetType(core.FunctionalTabs)
                                 pt := w.NewTab("Paint")
                                 NewPaintView(pt).SetVector(vc)
@@ -25181,11 +25194,11 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                         }</span>)
                 })
         })
-        <span class="cov0" title="0">core.AddChildAt(vc, "status-bar", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(vc, "status-bar", func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Grow.Set(1, 0)
                 }</span>)
-                <span class="cov0" title="0">core.AddChildAt(w, "status-text", func(w *core.Text) </span>{<span class="cov0" title="0">}</span>)
+                <span class="cov0" title="0">tree.AddChildAt(w, "status-text", func(w *core.Text) </span>{<span class="cov0" title="0">}</span>)
         })
 
         // tv.TreeSig.Connect(vv.This, func(recv, send tree.Node, sig int64, data any) {
@@ -25485,77 +25498,77 @@ func (vv *Vector) PasteAvailFunc(bt *core.Button) <span class="cov0" title="0">{
         bt.SetEnabled(!vv.Clipboard().IsEmpty())
 }</span>
 
-func (vv *Vector) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+func (vv *Vector) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 // TODO(kai): remove Update
                 w.SetFunc(vv.UpdateAll).SetText("Update").SetIcon(icons.Update)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("New").SetIcon(icons.Add).
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                 ndr := vv.NewDrawing(Settings.Size)
                                 ndr.PromptPhysSize()
                         }</span>)
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Size").SetIcon(icons.FormatSize).SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
                         core.NewFuncButton(m).SetFunc(vv.PromptPhysSize).SetText("Set size").SetIcon(icons.FormatSize)
                         core.NewFuncButton(m).SetFunc(vv.ResizeToContents).SetIcon(icons.Resize)
                 }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.OpenDrawing).SetText("Open").SetIcon(icons.Open)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.SaveDrawing).SetText("Save").SetIcon(icons.Save)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.SaveDrawingAs).SetText("Save as").SetIcon(icons.SaveAs)
         }</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Export").SetIcon(icons.ExportNotes).SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
                         core.NewFuncButton(m).SetFunc(vv.ExportPNG).SetIcon(icons.Image)
                         core.NewFuncButton(m).SetFunc(vv.ExportPDF).SetIcon(icons.PictureAsPdf)
                 }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.Undo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetEnabled(vv.EditState.Undos.HasUndoAvail())
                 }</span>)
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.Redo).FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.SetEnabled(vv.EditState.Undos.HasRedoAvail())
                 }</span>)
         })
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.DuplicateSelected).SetText("Duplicate").SetIcon(icons.Copy).SetKey(keymap.Duplicate)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.CopySelected).SetText("Copy").SetIcon(icons.Copy).SetKey(keymap.Copy)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.CutSelected).SetText("Cut").SetIcon(icons.Cut).SetKey(keymap.Cut)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.PasteClip).SetText("Paste").SetIcon(icons.Paste).SetKey(keymap.Paste)
         }</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(vv.AddImage).SetIcon(icons.Image)
         }</span>)
-        <span class="cov0" title="0">core.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Zoom page").SetIcon(icons.ZoomOut)
                 w.SetTooltip("Zoom to see the entire page size for drawing")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -25564,7 +25577,7 @@ func (vv *Vector) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                         sv.UpdateView(true)
                 }</span>)
         })
-        <span class="cov0" title="0">core.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Zoom all").SetIcon(icons.ZoomOut)
                 w.SetTooltip("Zoom to see all elements")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -25965,8 +25978,8 @@ func (pg *Page) OpenURL(url string) <span class="cov0" title="0">{
         <span class="cov0" title="0">pg.Update()</span>
 }
 
-func (pg *Page) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
-        core.AddInit(p, "back", func(w *core.Button) </span><span class="cov0" title="0">{
+func (pg *Page) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
+        tree.AddInit(p, "back", func(w *core.Button) </span><span class="cov0" title="0">{
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         if len(pg.History) &gt; 1 </span><span class="cov0" title="0">{
                                 pg.OpenURL(pg.History[len(pg.History)-2])
