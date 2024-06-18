@@ -25971,6 +25971,7 @@ func (pg *Page) MakeToolbar(p *core.Plan) <span class="cov0" title="0">{
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                         if len(pg.History) &gt; 1 </span><span class="cov0" title="0">{
                                 pg.OpenURL(pg.History[len(pg.History)-2])
+                                e.SetHandled()
                         }</span>
                 })
         })
