@@ -10592,18 +10592,17 @@ func (st *SymTree) SymNode() *SymNode <span class="cov0" title="0">{
 
 func (st *SymTree) Init() <span class="cov0" title="0">{
         st.Tree.Init()
-        core.AddChildInit(st, "parts", func(w *core.Frame) </span><span class="cov0" title="0">{
-                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                        s.Gap.X.Em(0.4)
-                }</span>)
-                <span class="cov0" title="0">core.AddChildInit(w, "branch", func(w *core.Switch) </span><span class="cov0" title="0">{
-                        w.SetIcons(st.IconOpen, st.IconClosed, st.SymNode().GetIcon())
-                        core.AddChildInit(w, "stack", func(w *core.Frame) </span><span class="cov0" title="0">{
-                                core.AddChildInit(w, "icon-indeterminate", func(w *core.Icon) </span><span class="cov0" title="0">{
-                                        w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                                s.Min.Set(units.Em(1))
-                                        }</span>)
-                                })
+
+        st.Parts.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Gap.X.Em(0.4)
+        }</span>)
+        <span class="cov0" title="0">core.AddChildInit(st.Parts, "branch", func(w *core.Switch) </span><span class="cov0" title="0">{
+                w.SetIcons(st.IconOpen, st.IconClosed, st.SymNode().GetIcon())
+                core.AddChildInit(w, "stack", func(w *core.Frame) </span><span class="cov0" title="0">{
+                        core.AddChildInit(w, "icon-indeterminate", func(w *core.Icon) </span><span class="cov0" title="0">{
+                                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                        s.Min.Set(units.Em(1))
+                                }</span>)
                         })
                 })
         })
