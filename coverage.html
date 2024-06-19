@@ -1383,6 +1383,8 @@ const (
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
+//go:build !js
+
 package cdelve
 
 import (
@@ -1396,12 +1398,19 @@ import (
         "time"
 
         "cogentcore.org/cogent/code/cdebug"
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/base/num"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/texteditor"
         "github.com/go-delve/delve/service/api"
         "github.com/go-delve/delve/service/rpc2"
 )
+
+func init() <span class="cov0" title="0">{
+        cdebug.Debuggers[fileinfo.Go] = func(path, rootPath string, outbuf *texteditor.Buffer, pars *cdebug.Params) (cdebug.GiDebug, error) </span><span class="cov0" title="0">{
+                return NewGiDelve(path, rootPath, outbuf, pars)
+        }</span>
+}
 
 // GiDelve is the Delve implementation of the GiDebug interface
 type GiDelve struct {
@@ -2154,6 +2163,8 @@ func (gd *GiDelve) AttachedToExistingProcess() bool <span class="cov0" title="0"
 		<pre class="file" id="file6" style="display: none">// Copyright (c) 2020, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
+
+//go:build !js
 
 package cdelve
 
@@ -5428,7 +5439,6 @@ import (
         "time"
 
         "cogentcore.org/cogent/code/cdebug"
-        "cogentcore.org/cogent/code/cdebug/cdelve"
         "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/colors/cam/hct"
@@ -5477,18 +5487,11 @@ var (
                 DebugBreakCurrent:  colors.C(colors.Scheme.Success.Base),
                 DebugPCCurrent:     colors.C(colors.Scheme.Primary.Base),
         }
-
-        // Debuggers is the list of supported debuggers
-        Debuggers = map[fileinfo.Known]func(path, rootPath string, outbuf *texteditor.Buffer, pars *cdebug.Params) (cdebug.GiDebug, error){
-                fileinfo.Go: func(path, rootPath string, outbuf *texteditor.Buffer, pars *cdebug.Params) (cdebug.GiDebug, error) <span class="cov0" title="0">{
-                        return cdelve.NewGiDelve(path, rootPath, outbuf, pars)
-                }</span>,
-        }
 )
 
 // NewDebugger returns a new debugger for given supported file type
 func NewDebugger(sup fileinfo.Known, path, rootPath string, outbuf *texteditor.Buffer, pars *cdebug.Params) (cdebug.GiDebug, error) <span class="cov0" title="0">{
-        df, ok := Debuggers[sup]
+        df, ok := cdebug.Debuggers[sup]
         if !ok </span><span class="cov0" title="0">{
                 err := fmt.Errorf("Code Debug: File type %v not supported -- change the MainLang in File/Project Settings.. to a supported language (Go only option so far)", sup)
                 log.Println(err)
@@ -12979,13 +12982,14 @@ func Interactive(c *Config) error <span class="cov0" title="0">{
         in.Interp.Use(databrowser.Symbols)
         in.Config()
 
+        w := b.RunWindow()
         go func() </span><span class="cov0" title="0">{
                 if c.Expr != "" </span><span class="cov0" title="0">{
                         in.Eval(c.Expr)
                 }</span>
                 <span class="cov0" title="0">in.Interactive()</span>
         }()
-        <span class="cov0" title="0">b.RunMainWindow()
+        <span class="cov0" title="0">w.Wait()
         return nil</span>
 }
 
