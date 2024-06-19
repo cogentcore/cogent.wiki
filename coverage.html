@@ -13427,7 +13427,7 @@ func (br *Browser) NewTabTensorTable(label string) *tensorcore.Table <span class
         tv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetReadOnly(true) // todo: not taking effect
         }</span>)
-        <span class="cov0" title="0">tb.Makers = append(tb.Makers, tv.MakeToolbar)
+        <span class="cov0" title="0">tb.Maker(tv.MakeToolbar)
         tv.SetTable(dt)
         br.Update()
         return tv</span>
