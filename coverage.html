@@ -681,7 +681,8 @@ func main() <span class="cov0" title="0">{
 }</span>
 
 func clock(ts *core.Tabs) <span class="cov0" title="0">{
-        cl := ts.NewTab("Clock").Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+        cl := ts.NewTab("Clock")
+        cl.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.CenterAll()
         }</span>)
         <span class="cov0" title="0">core.NewText(cl).SetType(core.TextHeadlineMedium).
@@ -728,7 +729,6 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/styles"
-        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/tree"
 )
 
@@ -754,7 +754,7 @@ func (cv *Code) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{ //types
                         w.SetChecked(cv.Settings.GoMod) // todo: update
                 }</span>)
                 <span class="cov0" title="0">w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                        cv.Settings.GoMod = w.StateIs(states.Checked)
+                        cv.Settings.GoMod = w.IsChecked()
                         SetGoMod(cv.Settings.GoMod)
                 }</span>)
         })
@@ -841,7 +841,7 @@ func (cv *Code) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{ //types
                 w.SetFunc(cv.Commit).SetIcon(icons.Star)
         }</span>)
         <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
-                w.SetFunc(cv.VCSLog).SetText("VCS Log").SetIcon(icons.List)
+                w.SetFunc(cv.VCSLog).SetText("VCS log").SetIcon(icons.List)
         }</span>)
         <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                 w.SetFunc(cv.EditProjectSettings).SetText("Settings").SetIcon(icons.Edit)
@@ -874,11 +874,12 @@ func (cv *Code) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{ //types
 
         <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetText("Splits").SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
-                        core.NewButton(m).SetText("Set View").
+                        core.NewButton(m).SetText("Set view").
                                 SetMenu(func(mm *core.Scene) </span><span class="cov0" title="0">{
                                         for _, sp := range AvailableSplitNames </span><span class="cov0" title="0">{
                                                 sn := SplitName(sp)
-                                                mb := core.NewButton(mm).SetText(sp).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                                mb := core.NewButton(mm).SetText(sp)
+                                                mb.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                                         cv.SplitsSetView(sn)
                                                 }</span>)
                                                 <span class="cov0" title="0">if sn == cv.Settings.SplitName </span><span class="cov0" title="0">{
@@ -886,12 +887,13 @@ func (cv *Code) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{ //types
                                                 }</span>
                                         }
                                 })
-                        <span class="cov0" title="0">core.NewFuncButton(m).SetFunc(cv.SplitsSaveAs).SetText("Save As")
+                        <span class="cov0" title="0">core.NewFuncButton(m).SetFunc(cv.SplitsSaveAs).SetText("Save as")
                         core.NewButton(m).SetText("Save").
                                 SetMenu(func(mm *core.Scene) </span><span class="cov0" title="0">{
                                         for _, sp := range AvailableSplitNames </span><span class="cov0" title="0">{
                                                 sn := SplitName(sp)
-                                                mb := core.NewButton(mm).SetText(sp).OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                                mb := core.NewButton(mm).SetText(sp)
+                                                mb.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                                         cv.SplitsSave(sn)
                                                 }</span>)
                                                 <span class="cov0" title="0">if sn == cv.Settings.SplitName </span><span class="cov0" title="0">{
@@ -907,7 +909,7 @@ func (cv *Code) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{ //types
 func (cv *Code) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
         core.NewButton(m).SetText("File").SetMenu(func(m *core.Scene) </span><span class="cov0" title="0">{
                 core.NewFuncButton(m).SetFunc(cv.NewProject).SetIcon(icons.NewWindow).SetKey(keymap.New)
-                core.NewFuncButton(m).SetFunc(cv.NewFile).SetText("New File").SetIcon(icons.NewWindow)
+                core.NewFuncButton(m).SetFunc(cv.NewFile).SetText("New file").SetIcon(icons.NewWindow)
 
                 core.NewSeparator(m)
 
@@ -921,7 +923,7 @@ func (cv *Code) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m).SetFunc(cv.RevertActiveView).SetText("Revert File").
+                core.NewFuncButton(m).SetFunc(cv.RevertActiveView).SetText("Revert file").
                         SetIcon(icons.Undo)
 
                 cv.ConfigActiveFilename(core.NewFuncButton(m).SetFunc(cv.SaveActiveViewAs)).
@@ -954,7 +956,7 @@ func (cv *Code) OverflowMenu(m *core.Scene) <span class="cov0" title="0">{
 
                 core.NewSeparator(m)
 
-                core.NewFuncButton(m).SetFunc(cv.ReplaceInActive).SetText("Replace in File").
+                core.NewFuncButton(m).SetFunc(cv.ReplaceInActive).SetText("Replace in file").
                         SetIcon(icons.FindReplace)
 
                 core.NewButton(m).SetText("Show completions").SetIcon(icons.CheckCircle).SetKey(keymap.Complete)
@@ -5299,17 +5301,17 @@ func CommandMenu(fn *filetree.Node) func(mm *core.Scene) <span class="cov0" titl
                                         ii := ii
                                         it := cc[ii]
                                         cmdNm := CommandName(cmdCat, it)
-                                        b := core.NewButton(m).SetText(it).SetIcon(ic).
-                                                OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                                        // e.SetHandled() // note: this allows menu to stay open :)
-                                                        cmd := CmdName(cmdNm)
-                                                        cv.CmdHistory.Add(cmd)         // only save commands executed via chooser
-                                                        cv.SaveAllCheck(true, func() </span><span class="cov0" title="0">{ // true = cancel option
-                                                                cv.ExecCmdNameFileNode(fn, cmd, true, true) // sel, clear
-                                                        }</span>)
-                                                })
+                                        bt := core.NewButton(m).SetText(it).SetIcon(ic)
+                                        bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                                                // e.SetHandled() // note: this allows menu to stay open :)
+                                                cmd := CmdName(cmdNm)
+                                                cv.CmdHistory.Add(cmd)         // only save commands executed via chooser
+                                                cv.SaveAllCheck(true, func() </span><span class="cov0" title="0">{ // true = cancel option
+                                                        cv.ExecCmdNameFileNode(fn, cmd, true, true) // sel, clear
+                                                }</span>)
+                                        })
                                         <span class="cov0" title="0">if cmdNm == lastCmd </span><span class="cov0" title="0">{
-                                                b.SetSelected(true)
+                                                bt.SetSelected(true)
                                         }</span>
                                 }
                         })
@@ -5835,7 +5837,7 @@ func (dv *DebugPanel) Continue() <span class="cov0" title="0">{
 }
 
 // StepOver continues to the next source line, not entering function calls.
-func (dv *DebugPanel) StepOver() <span class="cov0" title="0">{
+func (dv *DebugPanel) StepOver() <span class="cov0" title="0">{ //types:add
         if !dv.DbgCanStep() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5848,7 +5850,7 @@ func (dv *DebugPanel) StepOver() <span class="cov0" title="0">{
 }
 
 // StepInto continues to the next source line, entering function calls.
-func (dv *DebugPanel) StepInto() <span class="cov0" title="0">{
+func (dv *DebugPanel) StepInto() <span class="cov0" title="0">{ //types:add
         if !dv.DbgCanStep() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5860,8 +5862,8 @@ func (dv *DebugPanel) StepInto() <span class="cov0" title="0">{
         <span class="cov0" title="0">dv.InitState(ds)</span>
 }
 
-// StepOut continues to the return point of the current function
-func (dv *DebugPanel) StepOut() <span class="cov0" title="0">{
+// StepOut continues to the return point of the current function.
+func (dv *DebugPanel) StepOut() <span class="cov0" title="0">{ //types:add
         if !dv.DbgCanStep() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5873,8 +5875,8 @@ func (dv *DebugPanel) StepOut() <span class="cov0" title="0">{
         <span class="cov0" title="0">dv.InitState(ds)</span>
 }
 
-// StepSingle steps a single cpu instruction.
-func (dv *DebugPanel) SingleStep() <span class="cov0" title="0">{
+// StepSingle steps a single CPU instruction.
+func (dv *DebugPanel) SingleStep() <span class="cov0" title="0">{ //types:add
         if !dv.DbgCanStep() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -5886,8 +5888,8 @@ func (dv *DebugPanel) SingleStep() <span class="cov0" title="0">{
         <span class="cov0" title="0">dv.InitState(ds)</span>
 }
 
-// Stop stops a running process
-func (dv *DebugPanel) Stop() <span class="cov0" title="0">{
+// Stop stops a running process.
+func (dv *DebugPanel) Stop() <span class="cov0" title="0">{ //types:add
         // if !dv.DbgIsActive() || dv.DbgIsAvail() {
         //         return
         // }
@@ -6141,8 +6143,8 @@ func (dv *DebugPanel) FindFrames(fpath string, line int) <span class="cov0" titl
         dv.ShowTab(DebugTabFrames)</span>
 }
 
-// ListGlobalVars lists global vars matching given optional filter in Global Vars tab
-func (dv *DebugPanel) ListGlobalVars(filter string) <span class="cov0" title="0">{
+// ListGlobalVars lists global vars matching the given optional filter.
+func (dv *DebugPanel) ListGlobalVars(filter string) <span class="cov0" title="0">{ //types:add
         if !dv.DbgIsAvail() </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -6317,81 +6319,56 @@ func (dv *DebugPanel) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
         })
 
         <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
-                w.SetText("Cont").SetIcon(icons.PlayArrow).SetShortcut("Control+Alt+R")
-                w.SetTooltip("continue execution from current point").
-                        FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
-                        OnClick(func(e events.Event) <span class="cov0" title="0">{
-                                go dv.Continue()
-                        }</span>)
+                w.SetText("Continue").SetIcon(icons.PlayArrow).SetShortcut("Control+Alt+R")
+                w.SetTooltip("continue execution from current point")
+                w.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>)
+                <span class="cov0" title="0">w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        go dv.Continue()
+                }</span>)
         })
 
         <span class="cov0" title="0">tree.Add(p, func(w *core.Text) </span><span class="cov0" title="0">{
                 w.SetText("Step: ")
         }</span>)
 
-        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
-                w.SetText("Over").SetIcon(icons.StepOver).SetShortcut("F6")
-                w.SetTooltip("continues to the next source line, not entering function calls").
-                        FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
-                        OnClick(func(e events.Event) <span class="cov0" title="0">{
-                                dv.StepOver()
-                        }</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(dv.StepOver).SetText("Over").SetShortcut("F6")
+                w.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>)
         })
 
-        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
-                w.SetText("Into").SetIcon(icons.StepInto).SetShortcut("F7")
-                w.SetTooltip("continues to the next source line, entering into function calls").
-                        FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
-                        OnClick(func(e events.Event) <span class="cov0" title="0">{
-                                dv.StepInto()
-                        }</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(dv.StepInto).SetText("Into").SetShortcut("F7")
+                w.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>)
         })
 
-        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
-                w.SetText("Out").SetIcon(icons.StepOut).SetShortcut("F8")
-                w.SetTooltip("continues to the return point of the current function").
-                        FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
-                        OnClick(func(e events.Event) <span class="cov0" title="0">{
-                                dv.StepOut()
-                        }</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(dv.StepOut).SetText("Out").SetShortcut("F8")
+                w.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>)
         })
 
-        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
-                w.SetText("Single").SetIcon(icons.Step).
-                        SetTooltip("steps a single CPU instruction").
-                        FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
-                        OnClick(func(e events.Event) <span class="cov0" title="0">{
-                                dv.StepOut()
-                        }</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(dv.SingleStep).SetText("Single").SetIcon(icons.Step)
+                w.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>)
         })
 
-        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
-                w.SetText("Stop").SetIcon(icons.Stop).
-                        SetTooltip("stop execution").
-                        FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(!dv.DbgIsAvail()) }</span>).
-                        OnClick(func(e events.Event) <span class="cov0" title="0">{
-                                dv.Stop()
-                        }</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(dv.Stop)
+                w.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(!dv.DbgIsAvail()) }</span>)
         })
 
         <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-        <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
-                w.SetText("Global Vars").SetIcon(icons.Search).
-                        SetTooltip("list variables at global scope, subject to filter (name contains)").
-                        FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
-                        OnClick(func(e events.Event) <span class="cov0" title="0">{
-                                core.CallFunc(dv, dv.ListGlobalVars)
-                        }</span>)
+        <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                w.SetFunc(dv.ListGlobalVars).SetText("Global vars").SetIcon(icons.Search)
+                w.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>)
         })
 
         <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
-                w.SetText("Params").SetIcon(icons.Edit).
-                        SetTooltip("edit the debugger parameters (e.g., for passing args: use -- (double dash) to separate args passed to program vs. those passed to the debugger itself)").
-                        FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>).
-                        OnClick(func(e events.Event) <span class="cov0" title="0">{
-                                DebugSettingsEditor(&amp;dv.Code.Settings.Debug)
-                        }</span>)
+                w.SetText("Params").SetIcon(icons.Edit).SetTooltip("edit the debugger parameters (e.g., for passing args: use -- (double dash) to separate args passed to program vs. those passed to the debugger itself)")
+                w.FirstStyler(func(s *styles.Style) </span><span class="cov0" title="0">{ s.SetEnabled(dv.DbgIsAvail()) }</span>)
+                <span class="cov0" title="0">w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        DebugSettingsEditor(&amp;dv.Code.Settings.Debug)
+                }</span>)
         })
 
 }
@@ -9812,7 +9789,8 @@ func (sv *SpellPanel) Init() <span class="cov0" title="0">{
                                         fv := core.NewFilePicker(d).SetFilename(cur).SetExtensions(".txt")
                                         fv.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                                                 cur = fv.SelectedFile()
-                                        }</span>).OnDoubleClick(func(e events.Event) <span class="cov0" title="0">{
+                                        }</span>)
+                                        <span class="cov0" title="0">fv.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
                                                 cur = fv.SelectedFile()
                                                 d.Close()
                                         }</span>)
@@ -11229,7 +11207,7 @@ func (t *Code) SetStatusMessage(v string) *Code <span class="cov0" title="0">{ t
 func (t *Code) SetOpenNodes(v OpenNodes) *Code <span class="cov0" title="0">{ t.OpenNodes = v; return t }</span>
 
 // DebugPanelType is the [types.Type] for [DebugPanel]
-var DebugPanelType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.DebugPanel", IDName: "debug-panel", Doc: "DebugPanel is the debugger panel.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Sup", Doc: "supported file type to determine debugger"}, {Name: "ExePath", Doc: "path to executable / dir to debug"}, {Name: "DbgTime", Doc: "time when dbg was last restarted"}, {Name: "Dbg", Doc: "the debugger"}, {Name: "State", Doc: "all relevant debug state info"}, {Name: "CurFileLoc", Doc: "current ShowFile location -- cleared before next one or run"}, {Name: "BBreaks", Doc: "backup breakpoints list -- to track deletes"}, {Name: "OutputBuffer", Doc: "output from the debugger"}, {Name: "Code", Doc: "parent code project"}}, Instance: &amp;DebugPanel{}})
+var DebugPanelType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.DebugPanel", IDName: "debug-panel", Doc: "DebugPanel is the debugger panel.", Methods: []types.Method{{Name: "StepOver", Doc: "StepOver continues to the next source line, not entering function calls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "StepInto", Doc: "StepInto continues to the next source line, entering function calls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "StepOut", Doc: "StepOut continues to the return point of the current function.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SingleStep", Doc: "StepSingle steps a single CPU instruction.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Stop", Doc: "Stop stops a running process.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ListGlobalVars", Doc: "ListGlobalVars lists global vars matching the given optional filter.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filter"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Sup", Doc: "supported file type to determine debugger"}, {Name: "ExePath", Doc: "path to executable / dir to debug"}, {Name: "DbgTime", Doc: "time when dbg was last restarted"}, {Name: "Dbg", Doc: "the debugger"}, {Name: "State", Doc: "all relevant debug state info"}, {Name: "CurFileLoc", Doc: "current ShowFile location -- cleared before next one or run"}, {Name: "BBreaks", Doc: "backup breakpoints list -- to track deletes"}, {Name: "OutputBuffer", Doc: "output from the debugger"}, {Name: "Code", Doc: "parent code project"}}, Instance: &amp;DebugPanel{}})
 
 // NewDebugPanel returns a new [DebugPanel] with the given optional parent:
 // DebugPanel is the debugger panel.
@@ -12488,7 +12466,7 @@ func (a *App) UpdateMessageList() <span class="cov0" title="0">{
                 return
         }</span>
 
-        <span class="cov0" title="0">list.DeleteChildren()
+        <span class="cov0" title="0">list.DeleteChildren() // TODO(config)
 
         slices.SortFunc(cached, func(a, b *CacheData) int </span><span class="cov0" title="0">{
                 return cmp.Compare(b.Date.UnixNano(), a.Date.UnixNano())
@@ -12501,7 +12479,8 @@ func (a *App) UpdateMessageList() <span class="cov0" title="0">{
                         break</span>
                 }
 
-                <span class="cov0" title="0">fr := core.NewFrame(list).Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">fr := core.NewFrame(list)
+                fr.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Direction = styles.Column
                 }</span>)
 
@@ -12527,16 +12506,14 @@ func (a *App) UpdateMessageList() <span class="cov0" title="0">{
                         }</span>
                 }
 
-                <span class="cov0" title="0">core.NewText(fr).SetType(core.TextTitleMedium).SetText(ftxt).
-                        Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.SetNonSelectable()
-                        }</span>).
-                        SetName("from")
-                <span class="cov0" title="0">core.NewText(fr).SetType(core.TextBodyMedium).SetText(cd.Subject).
-                        Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.SetNonSelectable()
-                        }</span>).
-                        SetName("subject")
+                <span class="cov0" title="0">from := core.NewText(fr).SetType(core.TextTitleMedium).SetText(ftxt)
+                from.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetNonSelectable()
+                }</span>)
+                <span class="cov0" title="0">subject := core.NewText(fr).SetType(core.TextBodyMedium).SetText(cd.Subject)
+                subject.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetNonSelectable()
+                }</span>)
         }
 
         <span class="cov0" title="0">list.Update()</span>
@@ -16499,13 +16476,15 @@ func (a *App) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
 func (a *App) RunCmd(cmd string, cmds *core.Frame, dir *core.Text) error <span class="cov0" title="0">{
         // ctx, cancel := context.WithCancel(context.Background())
 
-        cfr := core.NewFrame(cmds).Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+        cfr := core.NewFrame(cmds)
+        cfr.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Grow.Set(1, 0)
                 s.Direction = styles.Column
                 s.Border.Radius = styles.BorderRadiusLarge
                 s.Background = colors.C(colors.Scheme.SurfaceContainer)
         }</span>)
-        <span class="cov0" title="0">tr := core.NewFrame(cfr).Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tr := core.NewFrame(cfr)
+        tr.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Align.Items = styles.Center
                 s.Padding.Set(units.Dp(8)).SetBottom(units.Zero())
         }</span>)
@@ -24691,7 +24670,7 @@ func (gv *Vector) CopySelected() <span class="cov0" title="0">{ //types:add
         }</span>
         <span class="cov0" title="0">tv := gv.Tree()
         tv.SetSelectedViews(tvl)
-        tvl[0].Copy(true) // operates on first element in selection
+        tvl[0].Copy() // operates on first element in selection
         gv.SetStatus("Copied selected items")</span>
 }
 
