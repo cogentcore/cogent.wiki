@@ -1030,7 +1030,7 @@ func (cv *Code) AddChooserFiles(ac *core.Chooser) <span class="cov0" title="0">{
                                                         fn.OpenEmptyDir()
                                                 }</span>
                                                 <span class="cov0" title="0">fn.Open()
-                                                fn.ScrollToMe()
+                                                fn.ScrollToThis()
                                                 ac.CallItemsFuncs()</span> // refresh avail files
                                         },
                                 })
@@ -10983,7 +10983,7 @@ func (cv *Code) SetActiveFileInfo(buf *texteditor.Buffer) <span class="cov0" tit
                                 cv.ActiveVCSInfo = fmt.Sprintf("%s: &lt;i&gt;%s&lt;/i&gt;", repo.Vcs(), cur)
                         }</span>
                 }
-                <span class="cov0" title="0">fn.ScrollToMe()</span>
+                <span class="cov0" title="0">fn.ScrollToThis()</span>
         }
 }
 
@@ -14075,7 +14075,6 @@ func init() <span class="cov0" title="0">{
                 "RecentPaths":               reflect.ValueOf(&amp;core.RecentPaths).Elem(),
                 "RecycleDialog":             reflect.ValueOf(core.RecycleDialog),
                 "RecycleMainWindow":         reflect.ValueOf(core.RecycleMainWindow),
-                "RecycleToolbar":            reflect.ValueOf(core.RecycleToolbar),
                 "RenderWindowGlobalMu":      reflect.ValueOf(&amp;core.RenderWindowGlobalMu).Elem(),
                 "ResetAllSettings":          reflect.ValueOf(core.ResetAllSettings),
                 "ResetSettings":             reflect.ValueOf(core.ResetSettings),
