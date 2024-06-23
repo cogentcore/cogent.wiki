@@ -11910,7 +11910,7 @@ func main() <span class="cov0" title="0">{
         fv := core.NewFilePicker(b)
         fv.Scene.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
                 if keymap.Of(e.KeyChord()) == keymap.Accept </span><span class="cov0" title="0">{
-                        core.TheApp.OpenURL(fv.SelectedFile())
+                        core.TheApp.OpenURL("file://" + fv.SelectedFile())
                 }</span>
         })
 
