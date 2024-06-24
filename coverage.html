@@ -247,9 +247,9 @@
 				
 				<option value="file95">cogentcore.org/cogent/vector/physize.go (0.0%)</option>
 				
-				<option value="file96">cogentcore.org/cogent/vector/prefs.go (0.0%)</option>
+				<option value="file96">cogentcore.org/cogent/vector/select.go (0.0%)</option>
 				
-				<option value="file97">cogentcore.org/cogent/vector/select.go (0.0%)</option>
+				<option value="file97">cogentcore.org/cogent/vector/settings.go (0.0%)</option>
 				
 				<option value="file98">cogentcore.org/cogent/vector/splits.go (0.0%)</option>
 				
@@ -18847,7 +18847,8 @@ func (vv *Vector) UpdateLayerView() <span class="cov0" title="0">{
                 es.CurLayer = (*lys)[ci].Name
         }</span>
         // lyv.ClearSelected() // todo
-        <span class="cov0" title="0">lyv.SelectIndex(ci)</span>
+        <span class="cov0" title="0">lyv.SelectIndex(ci)
+        lyv.Update()</span>
 }
 
 // AddLayer adds a new layer
@@ -19027,7 +19028,7 @@ func (sv *SVG) VectorDots() (float32, math32.Vector2) <span class="cov0" title="
 }
 
 // SnapToPt snaps value to given potential snap point, in screen pixel units.
-// Tolerance is determined by preferences.  Returns true if snapped.
+// Tolerance is determined by settings.  Returns true if snapped.
 func SnapToPt(val, snap float32) (float32, bool) <span class="cov0" title="0">{
         d := math32.Abs(val - snap)
         if d &lt;= float32(Settings.SnapTol) </span><span class="cov0" title="0">{
@@ -19037,7 +19038,7 @@ func SnapToPt(val, snap float32) (float32, bool) <span class="cov0" title="0">{
 }
 
 // SnapToIncr snaps value to given increment, first subtracting given offset.
-// Tolerance is determined by preferences, which is in screen pixels.
+// Tolerance is determined by settings, which is in screen pixels.
 // Returns true if snapped.
 func SnapToIncr(val, off, incr float32) (float32, bool) <span class="cov0" title="0">{
         nint := math32.Round((val-off)/incr)*incr + off
@@ -19117,7 +19118,7 @@ func (sv *SVG) SnapPoint(rawpt math32.Vector2) math32.Vector2 <span class="cov0"
         return snpt</span>
 }
 
-// SnapBBox does snapping on given raw bbox according to preferences,
+// SnapBBox does snapping on given raw bbox according to settings,
 // aligning movement of bbox edges / centers relative to other bboxes..
 // returns snapped bbox.
 func (sv *SVG) SnapBBox(rawbb math32.Box2) math32.Box2 <span class="cov0" title="0">{
@@ -20181,7 +20182,6 @@ import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/styles"
-        "cogentcore.org/core/styles/units"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
 )
@@ -20190,6 +20190,9 @@ import (
 // for selected items
 type PaintView struct {
         core.Frame
+
+        // Active styles
+        PaintStyle styles.Paint
 
         // paint type for stroke
         StrokeType PaintTypes
@@ -20205,12 +20208,18 @@ type PaintView struct {
 
         // the parent vector
         Vector *Vector `copier:"-" json:"-" xml:"-" display:"-"`
+
+        curStrokeType PaintTypes
+        curFillType   PaintTypes
 }
 
 func (pv *PaintView) Init() <span class="cov0" title="0">{
         pv.Frame.Init()
         pv.StrokeType = PaintSolid
         pv.FillType = PaintSolid
+        pv.curStrokeType = pv.StrokeType
+        pv.curFillType = pv.FillType
+        pv.PaintStyle = Settings.ShapeStyle
 
         DashIconsInit()
         MarkerIconsInit()
@@ -20219,9 +20228,7 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                 s.Direction = styles.Column
         }</span>)
 
-        <span class="cov0" title="0">sty := &amp;Settings.ShapeStyle
-
-        tree.AddChildAt(pv, "stroke-lab", func(w *core.Frame) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">tree.AddChildAt(pv, "stroke-lab", func(w *core.Frame) </span><span class="cov0" title="0">{
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Direction = styles.Row
                 }</span>)
@@ -20229,8 +20236,19 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         w.SetText("&lt;b&gt;Stroke Paint:  &lt;/b&gt;")
                 }</span>)
                 <span class="cov0" title="0">tree.AddChild(w, func(w *core.Switches) </span><span class="cov0" title="0">{
-                        w.SetEnum(pv.StrokeType)
-                }</span>)
+                        core.Bind(&amp;pv.StrokeType, w)
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.StrokeType == PaintLinear || pv.StrokeType == PaintRadial </span><span class="cov0" title="0">{
+                                        if pv.StrokeStops == "" </span><span class="cov0" title="0">{
+                                                pv.StrokeStops = pv.Vector.DefaultGradient()
+                                        }</span>
+                                        <span class="cov0" title="0">pv.SelectStrokeGrad()</span>
+                                }
+                                <span class="cov0" title="0">pv.Vector.SetStroke(pv.curStrokeType, pv.StrokeType, pv.StrokeStops)
+                                pv.curStrokeType = pv.StrokeType
+                                pv.Update()</span>
+                        })
+                })
         })
 
         <span class="cov0" title="0">tree.AddChildAt(pv, "stroke-width", func(w *core.Frame) </span><span class="cov0" title="0">{
@@ -20243,8 +20261,9 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                         }</span>)
                 })
                 <span class="cov0" title="0">tree.AddChild(w, func(w *core.Spinner) </span><span class="cov0" title="0">{
-                        w.SetMin(0).SetStep(0.05).
-                                SetValue(sty.StrokeStyle.Width.Value).OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                        core.Bind(&amp;pv.PaintStyle.StrokeStyle.Width.Value, w)
+                        w.SetMin(0).SetStep(0.05)
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                                 if pv.IsStrokeOn() </span><span class="cov0" title="0">{
                                         pv.Vector.SetStrokeWidth(pv.StrokeWidthProp(), false)
                                 }</span>
@@ -20253,12 +20272,12 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
 
                 // uncb.SetCurrentIndex(int(Settings.Size.Units))
                 <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{
-                        w.SetEnum(sty.StrokeStyle.Width.Unit).
-                                OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                        if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.Vector.SetStrokeWidth(pv.StrokeWidthProp(), false)
-                                        }</span>
-                                })
+                        core.Bind(&amp;pv.PaintStyle.StrokeStyle.Width.Unit, w)
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.IsStrokeOn() </span><span class="cov0" title="0">{
+                                        pv.Vector.SetStrokeWidth(pv.StrokeWidthProp(), false)
+                                }</span>
+                        })
                 })
 
                 // core.NewSpace(wr, "sp1").Styler(func(s *styles.Style) {
@@ -20274,234 +20293,192 @@ func (pv *PaintView) Init() <span class="cov0" title="0">{
                                 }</span>
                         })
                 })
+        })
 
-                <span class="cov0" title="0">tree.AddChildAt(w, "stroke-markers", func(w *core.Frame) </span><span class="cov0" title="0">{
-                        w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Direction = styles.Row
-                        }</span>)
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // start
-                                // mscb.SetProp("width", units.NewCh(20))
-                                // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
-                                w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                        if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
-                                        }</span>
-                                })
-                        })
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // start-color
-                                w.SetEnum(MarkerColorsN)
-                                // mscc.SetProp("width", units.NewCh(5))
-                                w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                        if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
-                                        }</span>
-                                })
-                        })
-
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
-
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // mid
-                                // mscb.SetProp("width", units.NewCh(20))
-                                // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
-                                w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                        if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
-                                        }</span>
-                                })
-                        })
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // mid-color
-                                w.SetEnum(MarkerColorsN)
-                                // mmcc.SetProp("width", units.NewCh(5))
-                                w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                        if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
-                                        }</span>
-                                })
-                        })
-
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
-
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // end
-                                // mscb.SetProp("width", units.NewCh(20))
-                                // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
-                                w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                        if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
-                                        }</span>
-                                })
-                        })
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // end-color
-                                w.SetEnum(MarkerColorsN)
-                                // mscc.SetProp("width", units.NewCh(5))
-                                w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                                        if pv.IsStrokeOn() </span><span class="cov0" title="0">{
-                                                pv.Vector.SetMarkerProperties(pv.MarkerProperties())
-                                        }</span>
-                                })
+        <span class="cov0" title="0">tree.AddChildAt(pv, "stroke-markers", func(w *core.Frame) </span><span class="cov0" title="0">{
+                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Direction = styles.Row
+                }</span>)
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // start
+                        // mscb.SetProp("width", units.NewCh(20))
+                        // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.IsStrokeOn() </span><span class="cov0" title="0">{
+                                        pv.Vector.SetMarkerProperties(pv.MarkerProperties())
+                                }</span>
                         })
                 })
-
-                ////////////////////////////////
-                // stroke stack
-
-                <span class="cov0" title="0">tree.AddChildAt(w, "stroke-stack", func(w *core.Frame) </span><span class="cov0" title="0">{
-                        w.Styles.Display = styles.Stacked
-                        w.StackTop = 1
-                        // ss.StackTopOnly = true
-
-                        tree.AddChild(w, func(w *core.Frame) </span>{<span class="cov0" title="0">}</span>) // "stroke-blank"
-
-                        // spt.ButtonSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                        //         pvv := recv.Embed(KiT_PaintView).(*PaintView)
-                        //         sss := pvv.StrokeStack()
-                        //         prev := pv.StrokeType
-                        //         pvv.StrokeType = PaintTypes(sig)
-                        //         update := pvv.UpdateStart()
-                        //         pvv.SetFullReRender()
-                        //         sp := pvv.StrokeProp()
-                        //         switch pvv.StrokeType {
-                        //         case PaintOff, PaintInherit:
-                        //                 sss.StackTop = 0
-                        //         case PaintSolid:
-                        //                 sss.StackTop = 1
-                        //         case PaintLinear, PaintRadial:
-                        //                 if pvv.StrokeStops == "" {
-                        //                         pvv.StrokeStops = pvv.Vector.DefaultGradient()
-                        //                 }
-                        //                 sp = pvv.StrokeStops
-                        //                 sss.StackTop = 2
-                        //                 pvv.SelectStrokeGrad()
-                        //         }
-                        //         pvv.UpdateEnd(update)
-                        //         pvv.Vector.SetStroke(prev, pvv.StrokeType, sp)
-                        // })
-
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.ColorPicker) </span>{<span class="cov0" title="0"> // "stroke-clr")
-                                // sc.SetProp("vertical-align", styles.AlignTop)
-                                // sc.SetColor(sty.StrokeStyle.Color)
-                                // sc.ViewSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                                //         if pv.StrokeType == PaintSolid {
-                                //                 pv.Vector.SetStrokeColor(pv.StrokeProp(), false) // not manip
-                                //         }
-                                // })
-                                // sc.ManipSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                                //         if pv.StrokeType == PaintSolid {
-                                //                 pv.Vector.SetStrokeColor(pv.StrokeProp(), true) // manip
-                                //         }
-                                // })
-                        }</span>)
-
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Table) </span><span class="cov0" title="0">{ // "stroke-grad"
-                                // sg.SetProp("index", true)
-                                // sg.SetProp("toolbar", true)
-                                // sg.SelectedIndex = -1
-                                w.SetSlice(&amp;pv.Vector.EditState.Gradients)
-                                // sg.WidgetSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                                //         if sig == int64(core.WidgetSelected) {
-                                //                 svv, _ := send.(*core.Table)
-                                //                 if svv.SelectedIndex &gt;= 0 {
-                                //                         pv.StrokeStops = pv.Vector.EditState.Gradients[svv.SelectedIndex].Name
-                                //                         pv.Vector.SetStroke(pv.StrokeType, pv.StrokeType, pv.StrokeStops) // handles full updating
-                                //                 }
-                                //         }
-                                // })
-                        }</span>)
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // start-color
+                        w.SetEnum(MarkerColorsN)
+                        // mscc.SetProp("width", units.NewCh(5))
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.IsStrokeOn() </span><span class="cov0" title="0">{
+                                        pv.Vector.SetMarkerProperties(pv.MarkerProperties())
+                                }</span>
+                        })
                 })
 
                 <span class="cov0" title="0">tree.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-                <span class="cov0" title="0">tree.AddChildAt(pv, "fill-lab", func(w *core.Frame) </span><span class="cov0" title="0">{
-                        w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                s.Direction = styles.Row
-                        }</span>)
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
-                                w.SetText("&lt;b&gt;Fill Paint:  &lt;/b&gt;")
-                        }</span>)
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Switches) </span><span class="cov0" title="0">{
-                                w.SetEnum(pv.FillType)
-                        }</span>)
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // mid
+                        // mscb.SetProp("width", units.NewCh(20))
+                        // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.IsStrokeOn() </span><span class="cov0" title="0">{
+                                        pv.Vector.SetMarkerProperties(pv.MarkerProperties())
+                                }</span>
+                        })
+                })
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // mid-color
+                        w.SetEnum(MarkerColorsN)
+                        // mmcc.SetProp("width", units.NewCh(5))
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.IsStrokeOn() </span><span class="cov0" title="0">{
+                                        pv.Vector.SetMarkerProperties(pv.MarkerProperties())
+                                }</span>
+                        })
                 })
 
-                <span class="cov0" title="0">tree.AddChildAt(w, "fill-stack", func(w *core.Frame) </span><span class="cov0" title="0">{
-                        w.Styles.Display = styles.Stacked
-                        w.StackTop = 1
-                        // fs.StackTopOnly = true
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-                        tree.AddChild(w, func(w *core.Frame) </span>{<span class="cov0" title="0">}</span>) // "fill-blank"
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // end
+                        // mscb.SetProp("width", units.NewCh(20))
+                        // mscb.ItemsFromIconList(AllMarkerIcons, true, 0)
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.IsStrokeOn() </span><span class="cov0" title="0">{
+                                        pv.Vector.SetMarkerProperties(pv.MarkerProperties())
+                                }</span>
+                        })
+                })
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Chooser) </span><span class="cov0" title="0">{ // end-color
+                        w.SetEnum(MarkerColorsN)
+                        // mscc.SetProp("width", units.NewCh(5))
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.IsStrokeOn() </span><span class="cov0" title="0">{
+                                        pv.Vector.SetMarkerProperties(pv.MarkerProperties())
+                                }</span>
+                        })
+                })
+        })
 
-                        // fpt.ButtonSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                        //         pvv := recv.Embed(KiT_PaintView).(*PaintView)
-                        //         fss := pvv.FillStack()
-                        //         prev := pvv.FillType
-                        //         pvv.FillType = PaintTypes(sig)
-                        //         update := fss.UpdateStart()
-                        //         fss.SetFullReRender()
-                        //         fp := pvv.FillProp()
-                        //         switch pvv.FillType {
-                        //         case PaintOff, PaintInherit:
-                        //                 fss.StackTop = 0
-                        //         case PaintSolid:
-                        //                 fss.StackTop = 1
-                        //         case PaintLinear, PaintRadial:
-                        //                 if pvv.FillStops == "" {
-                        //                         pvv.FillStops = pvv.Vector.DefaultGradient()
+        ////////////////////////////////
+        // stroke stack
+
+        <span class="cov0" title="0">tree.AddChildAt(pv, "stroke-stack", func(w *core.Frame) </span><span class="cov0" title="0">{
+                w.StackTop = 1
+                // ss.StackTopOnly = true
+                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Display = styles.Stacked
+                }</span>)
+                // ss.StackTopOnly = true
+                <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
+                        w.StackTop = int(pv.StrokeType)
+                }</span>)
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Frame) </span>{<span class="cov0" title="0">}</span>) // "stroke-blank"
+
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.ColorPicker) </span><span class="cov0" title="0">{ // "stroke-clr")
+                        // core.Bind(&amp;pv.PaintStyle.StrokeStyle.Color, w)
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.StrokeType == PaintSolid </span><span class="cov0" title="0">{
+                                        pv.Vector.SetStrokeColor(pv.StrokeProp(), false) // not manip
+                                }</span>
+                        })
+                })
+
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Table) </span><span class="cov0" title="0">{ // "stroke-grad"
+                        // sg.SetProp("index", true)
+                        // sg.SetProp("toolbar", true)
+                        // sg.SelectedIndex = -1
+                        w.SetSlice(&amp;pv.Vector.EditState.Gradients)
+                        // todo: bindselect
+                        // sg.WidgetSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
+                        //         if sig == int64(core.WidgetSelected) {
+                        //                 svv, _ := send.(*core.Table)
+                        //                 if svv.SelectedIndex &gt;= 0 {
+                        //                         pv.StrokeStops = pv.Vector.EditState.Gradients[svv.SelectedIndex].Name
+                        //                         pv.Vector.SetStroke(pv.StrokeType, pv.StrokeType, pv.StrokeStops) // handles full updating
                         //                 }
-                        //                 fp = pvv.FillStops
-                        //                 fss.StackTop = 2
-                        //                 pvv.SelectFillGrad()
                         //         }
-                        //         pvv.UpdateEnd(update)
-                        //         pvv.Vector.SetFill(prev, pvv.FillType, fp)
                         // })
+                }</span>)
+        })
 
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.ColorPicker) </span><span class="cov0" title="0">{ // "fill-clr")
-                                w.SetColor(colors.Scheme.Primary.Base)
-                                // fc.SetProp("vertical-align", styles.AlignTop)
-                                // fc.Config()
-                                // fc.SetColor(sty.FillStyle.Color.Color)
-                                // fc.ViewSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                                //         if pv.FillType == PaintSolid {
-                                //                 pv.Vector.SetFillColor(pv.FillProp(), false)
-                                //         }
-                                // })
-                                // fc.ManipSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                                //         if pv.FillType == PaintSolid {
-                                //                 pv.Vector.SetFillColor(pv.FillProp(), true) // manip
-                                //         }
-                                // })
-                        }</span>)
+        <span class="cov0" title="0">tree.AddChild(pv, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
 
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Table) </span><span class="cov0" title="0">{ // "fill-grad"
-                                // sg.SetProp("index", true)
-                                // sg.SetProp("toolbar", true)
-                                // sg.SelectedIndex = -1
-                                w.SetSlice(&amp;pv.Vector.EditState.Gradients)
-                                // fg.WidgetSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                                //         if sig == int64(core.WidgetSelected) {
-                                //                 svv, _ := send.(*core.Table)
-                                //                 if svv.SelectedIndex &gt;= 0 {
-                                //                         pv.FillStops = pv.Vector.EditState.Gradients[svv.SelectedIndex].Name
-                                //                         pv.Vector.SetFill(pv.FillType, pv.FillType, pv.FillStops) // this handles updating gradients etc to use stops
-                                //                 }
-                                //         }
-                                // })
-                                // fg.ListSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                                //         // fmt.Printf("svs: %v   %v\n", sig, data)
-                                //         // svv, _ := send.(*core.Table)
-                                //         if sig == int64(core.ListDeleted) { // not clear what we can do here
-                                //         } else {
-                                //                 pv.Vector.UpdateGradients()
-                                //         }
-                                // })
-                                // fg.ViewSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
-                                //         // fmt.Printf("vs: %v   %v\n", sig, data)
-                                //         // svv, _ := send.(*core.Table)
-                                //         pv.Vector.UpdateGradients()
-                                // })
-                        }</span>)
-
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Stretch) </span>{<span class="cov0" title="0">}</span>)
+        <span class="cov0" title="0">tree.AddChildAt(pv, "fill-lab", func(w *core.Frame) </span><span class="cov0" title="0">{
+                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Direction = styles.Row
+                }</span>)
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
+                        w.SetText("&lt;b&gt;Fill Paint:  &lt;/b&gt;")
+                }</span>)
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Switches) </span><span class="cov0" title="0">{
+                        core.Bind(&amp;pv.FillType, w)
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.FillType == PaintLinear || pv.FillType == PaintRadial </span><span class="cov0" title="0">{
+                                        if pv.FillStops == "" </span><span class="cov0" title="0">{
+                                                pv.FillStops = pv.Vector.DefaultGradient()
+                                        }</span>
+                                        <span class="cov0" title="0">pv.SelectFillGrad()</span>
+                                }
+                                <span class="cov0" title="0">pv.Vector.SetFill(pv.curFillType, pv.FillType, pv.FillStops)
+                                pv.curFillType = pv.FillType
+                                pv.Update()</span>
+                        })
                 })
+        })
+
+        <span class="cov0" title="0">tree.AddChildAt(pv, "fill-stack", func(w *core.Frame) </span><span class="cov0" title="0">{
+                w.StackTop = 1
+                // fs.StackTopOnly = true
+                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Display = styles.Stacked
+                }</span>)
+                <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
+                        w.StackTop = int(pv.FillType)
+                }</span>)
+
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Frame) </span>{<span class="cov0" title="0">}</span>) // "fill-blank"
+
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.ColorPicker) </span><span class="cov0" title="0">{ // "fill-clr")
+                        // core.Bind(&amp;pv.PaintStyle.FillStyle.Color, w)
+                        w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                                if pv.FillType == PaintSolid </span><span class="cov0" title="0">{
+                                        pv.Vector.SetFillColor(pv.FillProp(), false) // not manip
+                                }</span>
+                        })
+                })
+
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Table) </span><span class="cov0" title="0">{ // "fill-grad"
+                        // sg.SetProp("index", true)
+                        // sg.SetProp("toolbar", true)
+                        // sg.SelectedIndex = -1
+                        w.SetSlice(&amp;pv.Vector.EditState.Gradients)
+                        // fg.WidgetSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
+                        //         if sig == int64(core.WidgetSelected) {
+                        //                 svv, _ := send.(*core.Table)
+                        //                 if svv.SelectedIndex &gt;= 0 {
+                        //                         pv.FillStops = pv.Vector.EditState.Gradients[svv.SelectedIndex].Name
+                        //                         pv.Vector.SetFill(pv.FillType, pv.FillType, pv.FillStops) // this handles updating gradients etc to use stops
+                        //                 }
+                        //         }
+                        // })
+                        // fg.ListSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
+                        //         // fmt.Printf("svs: %v   %v\n", sig, data)
+                        //         // svv, _ := send.(*core.Table)
+                        //         if sig == int64(core.ListDeleted) { // not clear what we can do here
+                        //         } else {
+                        //                 pv.Vector.UpdateGradients()
+                        //         }
+                        // })
+                        // fg.ViewSig.Connect(pv.This, func(recv, send tree.Node, sig int64, data any) {
+                        //         // fmt.Printf("vs: %v   %v\n", sig, data)
+                        //         // svv, _ := send.(*core.Table)
+                        //         pv.Vector.UpdateGradients()
+                        // })
+                }</span>)
+
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Stretch) </span>{<span class="cov0" title="0">}</span>)
         })
 }
 
@@ -20587,11 +20564,9 @@ func (vv *Vector) SetStroke(prev, pt PaintTypes, sp string) <span class="cov0" t
         es := &amp;vv.EditState
         sv := vv.SVG()
         sv.UndoSave("SetStroke", sp)
-        // update := sv.UpdateStart()
         for itm := range es.Selected </span><span class="cov0" title="0">{
                 vv.SetColorNode(itm, "stroke", prev, pt, sp)
         }</span>
-        // sv.UpdateEnd(update)
         <span class="cov0" title="0">vv.ChangeMade()</span>
 }
 
@@ -20663,12 +20638,9 @@ func (vv *Vector) SetMarkerProperties(start, mid, end string, sc, mc, ec MarkerC
         es := &amp;vv.EditState
         sv := vv.SVG()
         sv.UndoSave("SetMarkerProperties", start+" "+mid+" "+end)
-        // update := sv.UpdateStart()
-        // sv.SetFullReRender()
         for itm := range es.Selected </span><span class="cov0" title="0">{
                 vv.SetMarkerNode(itm, start, mid, end, sc, mc, ec)
         }</span>
-        // sv.UpdateEnd(update)
         <span class="cov0" title="0">vv.ChangeMade()</span>
 }
 
@@ -20942,42 +20914,34 @@ func (pv *PaintView) DecodeType(kn tree.Node, cs *style.ColorSpec, prop string) 
 }
 */
 
-func (pv *PaintView) SelectStrokeGrad() <span class="cov0" title="0">{
-        es := &amp;pv.Vector.EditState
-        grl := &amp;es.Gradients
-        ss := pv.StrokeStack()
-        sg := ss.ChildByName("stroke-grad", 1).(*core.Table)
-        sg.UnselectAllIndexes()
-        for i, g := range *grl </span><span class="cov0" title="0">{
-                if g.Name == pv.StrokeStops </span><span class="cov0" title="0">{
-                        sg.SelectIndex(i)
-                        break</span>
-                }
-        }
-}
-
-func (pv *PaintView) SelectFillGrad() <span class="cov0" title="0">{
-        es := &amp;pv.Vector.EditState
-        grl := &amp;es.Gradients
-        fs := pv.FillStack()
-        fg := fs.ChildByName("fill-grad", 1).(*core.Table)
-        fg.UnselectAllIndexes()
-        for i, g := range *grl </span><span class="cov0" title="0">{
-                if g.Name == pv.FillStops </span><span class="cov0" title="0">{
-                        fg.SelectIndex(i)
-                        break</span>
-                }
-        }
-}
-
-// StrokeStack returns the stroke stack frame
-func (pv *PaintView) StrokeStack() *core.Frame <span class="cov0" title="0">{
-        return pv.ChildByName("stroke-stack", 1).(*core.Frame)
+func (pv *PaintView) SelectStrokeGrad() {<span class="cov0" title="0">
+        // todo:
+        // es := &amp;pv.Vector.EditState
+        // grl := &amp;es.Gradients
+        // ss := pv.StrokeStack()
+        // sg := ss.ChildByName("stroke-grad", 1).(*core.Table)
+        // sg.UnselectAllIndexes()
+        // for i, g := range *grl {
+        //         if g.Name == pv.StrokeStops {
+        //                 sg.SelectIndex(i)
+        //                 break
+        //         }
+        // }
 }</span>
 
-// FillStack returns the fill stack frame
-func (pv *PaintView) FillStack() *core.Frame <span class="cov0" title="0">{
-        return pv.ChildByName("fill-stack", 4).(*core.Frame)
+func (pv *PaintView) SelectFillGrad() {<span class="cov0" title="0">
+        // todo:
+        // es := &amp;pv.Vector.EditState
+        // grl := &amp;es.Gradients
+        // fs := pv.FillStack()
+        // fg := fs.ChildByName("fill-grad", 1).(*core.Table)
+        // fg.UnselectAllIndexes()
+        // for i, g := range *grl {
+        //         if g.Name == pv.FillStops {
+        //                 fg.SelectIndex(i)
+        //                 break
+        //         }
+        // }
 }</span>
 
 // StrokeProp returns the stroke property string according to current settings
@@ -20986,9 +20950,8 @@ func (pv *PaintView) StrokeProp() string <span class="cov0" title="0">{
         switch pv.StrokeType </span>{
         case PaintOff:<span class="cov0" title="0">
                 return "none"</span>
-        case PaintSolid:<span class="cov0" title="0"></span>
-                // sc := ss.ChildByName("stroke-clr", 1).(*core.ColorPicker)
-                // return sc.Color.HexString()
+        case PaintSolid:<span class="cov0" title="0">
+                return colors.AsHex(colors.ToUniform(pv.PaintStyle.StrokeStyle.Color))</span>
         case PaintLinear:<span class="cov0" title="0">
                 return pv.StrokeStops</span>
         case PaintRadial:<span class="cov0" title="0">
@@ -21029,35 +20992,30 @@ func (pv *PaintView) IsStrokeOn() bool <span class="cov0" title="0">{
 
 // StrokeWidthProp returns stroke-width property
 func (pv *PaintView) StrokeWidthProp() string <span class="cov0" title="0">{
-        wr := pv.ChildByName("stroke-width", 2)
-        wsb := wr.AsTree().ChildByName("width", 1).(*core.Spinner)
-        uncb := wr.AsTree().ChildByName("width-units", 2).(*core.Chooser)
-        unnm := "px"
-        if uncb.CurrentIndex &gt; 0 </span><span class="cov0" title="0">{
-                unvl := units.Units(uncb.CurrentIndex)
-                unnm = unvl.String()
-        }</span>
-        <span class="cov0" title="0">return fmt.Sprintf("%g%s", wsb.Value, unnm)</span>
-}
+        unnm := pv.PaintStyle.StrokeStyle.Width.Unit.String()
+        return fmt.Sprintf("%g%s", pv.PaintStyle.StrokeStyle.Width.Value, unnm)
+}</span>
 
 // StrokeDashProp returns stroke-dasharray property as an array (nil = none)
 // these values need to be multiplied by line widths for each item.
 func (pv *PaintView) StrokeDashProp() []float64 <span class="cov0" title="0">{
-        wr := pv.ChildByName("stroke-width", 2)
-        dshcb := wr.AsTree().ChildByName("dashes", 3).(*core.Chooser)
-        if dshcb.CurrentIndex == 0 </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-        <span class="cov0" title="0">dnm := reflectx.ToString(dshcb.CurrentItem.Value)
-        if dnm == "" </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-        <span class="cov0" title="0">dary, ok := AllDashesMap[dnm]
-        if !ok </span><span class="cov0" title="0">{
-                return nil
-        }</span>
-        <span class="cov0" title="0">return dary</span>
-}
+        // todo: need type for dashes
+        // wr := pv.ChildByName("stroke-width", 2)
+        // dshcb := wr.AsTree().ChildByName("dashes", 3).(*core.Chooser)
+        // if dshcb.CurrentIndex == 0 {
+        //         return nil
+        // }
+        // dnm := reflectx.ToString(dshcb.CurrentItem.Value)
+        // if dnm == "" {
+        //         return nil
+        // }
+        // dary, ok := AllDashesMap[dnm]
+        // if !ok {
+        //         return nil
+        // }
+        // return dary
+        return nil
+}</span>
 
 // IsFillOn returns true if Fill is active
 func (pv *PaintView) IsFillOn() bool <span class="cov0" title="0">{
@@ -21066,13 +21024,11 @@ func (pv *PaintView) IsFillOn() bool <span class="cov0" title="0">{
 
 // FillProp returns the fill property string according to current settings
 func (pv *PaintView) FillProp() string <span class="cov0" title="0">{
-        fs := pv.FillStack()
         switch pv.FillType </span>{
         case PaintOff:<span class="cov0" title="0">
                 return "none"</span>
         case PaintSolid:<span class="cov0" title="0">
-                sc := fs.ChildByName("fill-clr", 1).(*core.ColorPicker)
-                return colors.AsHex(sc.Color)</span>
+                return colors.AsHex(colors.ToUniform(pv.PaintStyle.FillStyle.Color))</span>
         case PaintLinear:<span class="cov0" title="0">
                 return pv.FillStops</span>
         case PaintRadial:<span class="cov0" title="0">
@@ -21616,382 +21572,6 @@ var StandardSizesMap = map[StandardSizes]*StandardSizeValues{
 </pre>
 		
 		<pre class="file" id="file96" style="display: none">// Copyright (c) 2021, Cogent Core. All rights reserved.
-// Use of this source code is governed by a BSD-style
-// license that can be found in the LICENSE file.
-
-package vector
-
-import (
-        "encoding/json"
-        "image/color"
-        "io/ioutil"
-        "log"
-        "os"
-        "path/filepath"
-
-        "cogentcore.org/core/colors"
-        "cogentcore.org/core/core"
-        "cogentcore.org/core/styles"
-        "cogentcore.org/core/system"
-)
-
-// Preferences is the overall Vector preferences
-type Preferences struct { //types:add
-
-        // default physical size, when app is started without opening a file
-        Size PhysSize
-
-        // active color preferences
-        Colors ColorSettings
-
-        // named color schemes -- has Light and Dark schemes by default
-        ColorSchemes map[string]*ColorSettings
-
-        // default shape styles
-        ShapeStyle styles.Paint
-
-        // default text styles
-        TextStyle styles.Paint
-
-        // default line styles
-        PathStyle styles.Paint
-
-        // default line styles
-        LineStyle styles.Paint
-
-        // turns on the grid display
-        VectorDisp bool
-
-        // snap positions and sizes to underlying grid
-        SnapGrid bool
-
-        // snap positions and sizes to line up with other elements
-        SnapGuide bool
-
-        // snap node movements to align with guides
-        SnapNodes bool
-
-        // number of screen pixels around target point (in either direction) to snap
-        SnapTol int `min:"1"`
-
-        // named-split config in use for configuring the splitters
-        SplitName SplitName
-
-        // environment variables to set for this app -- if run from the command line, standard shell environment variables are inherited, but on some OS's (Mac), they are not set when run as a gui app
-        EnvVars map[string]string
-
-        // flag that is set by Form by virtue of changeflag tag, whenever an edit is made.  Used to drive save menus etc.
-        Changed bool `display:"-" changeflag:"+" json:"-" xml:"-"`
-}
-
-func (pf *Preferences) Defaults() <span class="cov0" title="0">{
-        pf.Size.Defaults()
-        pf.Colors.Defaults()
-        pf.ColorSchemes = DefaultColorSchemes()
-        pf.ShapeStyle.Defaults()
-        pf.ShapeStyle.FontStyle.Family = "Arial"
-        pf.ShapeStyle.FontStyle.Size.Px(12)
-        // pf.ShapeStyle.FillStyle.Color.SetName("blue")
-        // pf.ShapeStyle.StrokeStyle.On = true // todo: image
-        // pf.ShapeStyle.FillStyle.On = true
-        pf.TextStyle.Defaults()
-        pf.TextStyle.FontStyle.Family = "Arial"
-        pf.TextStyle.FontStyle.Size.Px(12)
-        // pf.TextStyle.StrokeStyle.On = false
-        // pf.TextStyle.FillStyle.On = true
-        pf.PathStyle.Defaults()
-        pf.PathStyle.FontStyle.Family = "Arial"
-        pf.PathStyle.FontStyle.Size.Px(12)
-        // pf.PathStyle.StrokeStyle.On = true
-        // pf.PathStyle.FillStyle.On = false
-        pf.LineStyle.Defaults()
-        pf.LineStyle.FontStyle.Family = "Arial"
-        pf.LineStyle.FontStyle.Size.Px(12)
-        // pf.LineStyle.StrokeStyle.On = true
-        // pf.LineStyle.FillStyle.On = false
-        pf.VectorDisp = true
-        pf.SnapTol = 3
-        pf.SnapGrid = true
-        pf.SnapGuide = true
-        pf.SnapNodes = true
-        home := core.SystemSettings.User.HomeDir
-        pf.EnvVars = map[string]string{
-                "PATH": home + "/bin:" + home + "/go/bin:/usr/local/bin:/opt/homebrew/bin:/opt/homebrew/shbin:/Library/TeX/texbin:/usr/bin:/bin:/usr/sbin:/sbin",
-        }
-}</span>
-
-func (pf *Preferences) Update() <span class="cov0" title="0">{
-        pf.Size.Update()
-}</span>
-
-// Settings are the overall Vector preferences
-var Settings = Preferences{}
-
-// InitSettings must be called at startup in mainrun()
-func InitSettings() <span class="cov0" title="0">{
-        core.TheApp.SetName("Cogent Vector")
-        Settings.Defaults()
-        Settings.Open()
-        // OpenPaths() // todo
-}</span>
-
-// SettingsFileName is the name of the preferences file in app settings directory
-var SettingsFileName = "grid_prefs.json"
-
-// Open preferences from app standard prefs directory, and applies them
-func (pf *Preferences) Open() error <span class="cov0" title="0">{
-        pdir := system.TheApp.AppDataDir()
-        pnm := filepath.Join(pdir, SettingsFileName)
-        b, err := ioutil.ReadFile(pnm)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-        <span class="cov0" title="0">err = json.Unmarshal(b, pf)
-        // AvailSplits.OpenSettings() // todo
-        pf.ApplyEnvVars()
-        pf.Changed = false
-        return err</span>
-}
-
-// Save Preferences to app standard prefs directory
-func (pf *Preferences) Save() error <span class="cov0" title="0">{
-        pdir := system.TheApp.AppDataDir()
-        pnm := filepath.Join(pdir, SettingsFileName)
-        b, err := json.MarshalIndent(pf, "", "  ")
-        if err != nil </span><span class="cov0" title="0">{
-                log.Println(err)
-                return err
-        }</span>
-        <span class="cov0" title="0">err = ioutil.WriteFile(pnm, b, 0644)
-        if err != nil </span><span class="cov0" title="0">{
-                log.Println(err)
-        }</span>
-        <span class="cov0" title="0">AvailableSplits.SaveSettings()
-        pf.Changed = false
-        return err</span>
-}
-
-// ApplyEnvVars applies environment variables set in EnvVars
-func (pf *Preferences) ApplyEnvVars() <span class="cov0" title="0">{
-        for k, v := range pf.EnvVars </span><span class="cov0" title="0">{
-                os.Setenv(k, v)
-        }</span>
-}
-
-// LightMode sets colors to light mode
-func (pf *Preferences) LightMode() <span class="cov0" title="0">{
-        lc, ok := pf.ColorSchemes["Light"]
-        if !ok </span><span class="cov0" title="0">{
-                log.Printf("Light ColorScheme not found\n")
-                return
-        }</span>
-        <span class="cov0" title="0">pf.Colors = *lc
-        pf.Save()
-        pf.UpdateAll()</span>
-}
-
-// DarkMode sets colors to dark mode
-func (pf *Preferences) DarkMode() <span class="cov0" title="0">{
-        lc, ok := pf.ColorSchemes["Dark"]
-        if !ok </span><span class="cov0" title="0">{
-                log.Printf("Dark ColorScheme not found\n")
-                return
-        }</span>
-        <span class="cov0" title="0">pf.Colors = *lc
-        pf.Save()
-        pf.UpdateAll()</span>
-}
-
-// EditSplits opens the SplitsView editor to customize saved splitter settings
-func (pf *Preferences) EditSplits() <span class="cov0" title="0">{
-        SplitsView(&amp;AvailableSplits)
-}</span>
-
-// UpdateAll updates all open windows with current preferences -- triggers
-// rebuild of default styles.
-func (pf *Preferences) UpdateAll() {<span class="cov0" title="0">
-        // gist.RebuildDefaultStyles = true
-        // color.ColorSpecCache = nil
-        // gist.StyleTemplates = nil
-        // for _, w := range core.AllWindows {  // no need and just messes stuff up!
-        //         w.SetSize(w.OSWin.Size())
-        // }
-        // // needs another pass through to get it right..
-        // for _, w := range core.AllWindows {
-        //         w.FullReRender()
-        // }
-        // gist.RebuildDefaultStyles = false
-        // // and another without rebuilding?  yep all are required
-        // for _, w := range core.AllWindows {
-        //         w.FullReRender()
-        // }
-}</span>
-
-/*
-// PreferencesProperties define the Toolbar and MenuBar for Form, e.g., core.SettingsEditor
-var PreferencesProperties = tree.Properties{
-        "MainMenu": tree.Propertieslice{
-                {"AppMenu", tree.BlankProp{}},
-                {"File", tree.Propertieslice{
-                        {"Open", tree.Properties{
-                                "shortcut": "Command+O",
-                        }},
-                        {"Save", tree.Properties{
-                                "shortcut": "Command+S",
-                                "updatefunc": core.ActionUpdateFunc(func(pfi any, act *core.Button) {
-                                        pf := pfi.(*Preferences)
-                                        act.SetActiveState(pf.Changed)
-                                }),
-                        }},
-                        {"sep-color", tree.BlankProp{}},
-                        {"LightMode", tree.Properties{}},
-                        {"DarkMode", tree.Properties{}},
-                        {"sep-close", tree.BlankProp{}},
-                        {"Close Window", tree.BlankProp{}},
-                }},
-                {"Edit", "Copy Cut Paste"},
-                {"Window", "Windows"},
-        },
-        "Toolbar": tree.Propertieslice{
-                {"Save", tree.Properties{
-                        "desc": "Saves current preferences to standard prefs.json file, which is auto-loaded at startup.",
-                        "icon": "file-save",
-                        "updatefunc": core.ActionUpdateFunc(func(pfi any, act *core.Button) {
-                                pf := pfi.(*Preferences)
-                                act.SetActiveStateUpdate(pf.Changed)
-                        }),
-                }},
-                {"sep-color", tree.BlankProp{}},
-                {"LightMode", tree.Properties{
-                        "desc": "Set color mode to Light mode as defined in ColorSchemes -- automatically does Save and UpdateAll ",
-                        "icon": "color",
-                }},
-                {"DarkMode", tree.Properties{
-                        "desc": "Set color mode to Dark mode as defined in ColorSchemes -- automatically does Save and UpdateAll",
-                        "icon": "color",
-                }},
-                {"sep-misc", tree.BlankProp{}},
-                {"VersionInfo", tree.Properties{
-                        "desc":        "shows current Vector version information",
-                        "icon":        "info",
-                        "show-return": true,
-                }},
-                {"sep-key", tree.BlankProp{}},
-                {"EditSplits", tree.Properties{
-                        "icon": "file-binary",
-                        "desc": "opens the SplitsView editor of saved named splitter settings.  Current customized settings are saved and loaded with preferences automatically.",
-                }},
-        },
-}
-*/
-
-/////////////////////////////////////////////////////////////////////////////////
-//   ColorSettings
-
-// ColorSettings for
-type ColorSettings struct { //types:add
-
-        // drawing background color
-        Background color.Color
-
-        // border color of the drawing
-        Border color.Color
-
-        // grid line color
-        Vector color.Color
-}
-
-func (pf *ColorSettings) Defaults() <span class="cov0" title="0">{
-        pf.Background = colors.White
-        pf.Border = colors.Black
-        pf.Vector = color.RGBA{220, 220, 220, 255}
-}</span>
-
-func (pf *ColorSettings) DarkDefaults() <span class="cov0" title="0">{
-        pf.Background = colors.Black
-        pf.Border = color.RGBA{102, 102, 102, 255}
-        pf.Vector = color.RGBA{40, 40, 40, 255}
-}</span>
-
-func DefaultColorSchemes() map[string]*ColorSettings <span class="cov0" title="0">{
-        cs := map[string]*ColorSettings{}
-        lc := &amp;ColorSettings{}
-        lc.Defaults()
-        cs["Light"] = lc
-        dc := &amp;ColorSettings{}
-        dc.DarkDefaults()
-        cs["Dark"] = dc
-        return cs
-}</span>
-
-// OpenJSON opens colors from a JSON-formatted file.
-func (pf *ColorSettings) OpenJSON(filename core.Filename) error <span class="cov0" title="0">{
-        b, err := ioutil.ReadFile(string(filename))
-        if err != nil </span><span class="cov0" title="0">{
-                core.ErrorDialog(nil, err, "File Not Found")
-                log.Println(err)
-                return err
-        }</span>
-        <span class="cov0" title="0">return json.Unmarshal(b, pf)</span>
-}
-
-// SaveJSON saves colors to a JSON-formatted file.
-func (pf *ColorSettings) SaveJSON(filename core.Filename) error <span class="cov0" title="0">{
-        b, err := json.MarshalIndent(pf, "", "  ")
-        if err != nil </span><span class="cov0" title="0">{
-                log.Println(err) // unlikely
-                return err
-        }</span>
-        <span class="cov0" title="0">err = ioutil.WriteFile(string(filename), b, 0644)
-        if err != nil </span><span class="cov0" title="0">{
-                core.ErrorDialog(nil, err, "Could not Save to File")
-                log.Println(err)
-        }</span>
-        <span class="cov0" title="0">return err</span>
-}
-
-// SetToSettings sets this color scheme as the current active setting in overall
-// default prefs.
-func (pf *ColorSettings) SetToSettings() <span class="cov0" title="0">{
-        Settings.Colors = *pf
-        Settings.UpdateAll()
-}</span>
-
-/*
-// ColorSettingsProperties defines the Toolbar
-var ColorSettingsProperties = tree.Properties{
-        "Toolbar": tree.Propertieslice{
-                {"OpenJSON", tree.Properties{
-                        "label": "Open...",
-                        "icon":  "file-open",
-                        "desc":  "open set of colors from a json-formatted file",
-                        "Args": tree.Propertieslice{
-                                {"Color File Name", tree.Properties{
-                                        "ext": ".json",
-                                }},
-                        },
-                }},
-                {"SaveJSON", tree.Properties{
-                        "label": "Save As...",
-                        "desc":  "Saves colors to JSON formatted file.",
-                        "icon":  "file-save",
-                        "Args": tree.Propertieslice{
-                                {"Color File Name", tree.Properties{
-                                        "ext": ".json",
-                                }},
-                        },
-                }},
-                {"SetToSettings", tree.Properties{
-                        "desc": "Sets this color scheme as the current active color scheme in Settings.",
-                        "icon": "reset",
-                }},
-        },
-}
-
-*/
-</pre>
-		
-		<pre class="file" id="file97" style="display: none">// Copyright (c) 2021, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -22671,6 +22251,382 @@ func (sv *SVG) SelectContainsPoint(pt image.Point, leavesOnly, excludeSel bool) 
         })
         <span class="cov0" title="0">return rval</span>
 }
+</pre>
+		
+		<pre class="file" id="file97" style="display: none">// Copyright (c) 2021, Cogent Core. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package vector
+
+import (
+        "encoding/json"
+        "image/color"
+        "io/ioutil"
+        "log"
+        "os"
+        "path/filepath"
+
+        "cogentcore.org/core/colors"
+        "cogentcore.org/core/core"
+        "cogentcore.org/core/styles"
+        "cogentcore.org/core/system"
+)
+
+// SettingsData is the overall Vector settings
+type SettingsData struct { //types:add
+
+        // default physical size, when app is started without opening a file
+        Size PhysSize
+
+        // active color settings
+        Colors ColorSettings
+
+        // named color schemes -- has Light and Dark schemes by default
+        ColorSchemes map[string]*ColorSettings
+
+        // default shape styles
+        ShapeStyle styles.Paint
+
+        // default text styles
+        TextStyle styles.Paint
+
+        // default line styles
+        PathStyle styles.Paint
+
+        // default line styles
+        LineStyle styles.Paint
+
+        // turns on the grid display
+        VectorDisp bool
+
+        // snap positions and sizes to underlying grid
+        SnapGrid bool
+
+        // snap positions and sizes to line up with other elements
+        SnapGuide bool
+
+        // snap node movements to align with guides
+        SnapNodes bool
+
+        // number of screen pixels around target point (in either direction) to snap
+        SnapTol int `min:"1"`
+
+        // named-split config in use for configuring the splitters
+        SplitName SplitName
+
+        // environment variables to set for this app -- if run from the command line, standard shell environment variables are inherited, but on some OS's (Mac), they are not set when run as a gui app
+        EnvVars map[string]string
+
+        // flag that is set by Form by virtue of changeflag tag, whenever an edit is made.  Used to drive save menus etc.
+        Changed bool `display:"-" changeflag:"+" json:"-" xml:"-"`
+}
+
+func (pf *SettingsData) Defaults() <span class="cov0" title="0">{
+        pf.Size.Defaults()
+        pf.Colors.Defaults()
+        pf.ColorSchemes = DefaultColorSchemes()
+        pf.ShapeStyle.Defaults()
+        pf.ShapeStyle.FontStyle.Family = "Arial"
+        pf.ShapeStyle.FontStyle.Size.Px(12)
+        // pf.ShapeStyle.FillStyle.Color.SetName("blue")
+        // pf.ShapeStyle.StrokeStyle.On = true // todo: image
+        // pf.ShapeStyle.FillStyle.On = true
+        pf.TextStyle.Defaults()
+        pf.TextStyle.FontStyle.Family = "Arial"
+        pf.TextStyle.FontStyle.Size.Px(12)
+        // pf.TextStyle.StrokeStyle.On = false
+        // pf.TextStyle.FillStyle.On = true
+        pf.PathStyle.Defaults()
+        pf.PathStyle.FontStyle.Family = "Arial"
+        pf.PathStyle.FontStyle.Size.Px(12)
+        // pf.PathStyle.StrokeStyle.On = true
+        // pf.PathStyle.FillStyle.On = false
+        pf.LineStyle.Defaults()
+        pf.LineStyle.FontStyle.Family = "Arial"
+        pf.LineStyle.FontStyle.Size.Px(12)
+        // pf.LineStyle.StrokeStyle.On = true
+        // pf.LineStyle.FillStyle.On = false
+        pf.VectorDisp = true
+        pf.SnapTol = 3
+        pf.SnapGrid = true
+        pf.SnapGuide = true
+        pf.SnapNodes = true
+        home := core.SystemSettings.User.HomeDir
+        pf.EnvVars = map[string]string{
+                "PATH": home + "/bin:" + home + "/go/bin:/usr/local/bin:/opt/homebrew/bin:/opt/homebrew/shbin:/Library/TeX/texbin:/usr/bin:/bin:/usr/sbin:/sbin",
+        }
+}</span>
+
+func (pf *SettingsData) Update() <span class="cov0" title="0">{
+        pf.Size.Update()
+}</span>
+
+// Settings are the overall Vector settings
+var Settings = SettingsData{}
+
+// InitSettings must be called at startup in mainrun()
+func InitSettings() <span class="cov0" title="0">{
+        core.TheApp.SetName("Cogent Vector")
+        Settings.Defaults()
+        Settings.Open()
+        // OpenPaths() // todo
+}</span>
+
+// SettingsFileName is the name of the settings file in app settings directory
+var SettingsFileName = "grid_prefs.json"
+
+// Open settings from app standard prefs directory, and applies them
+func (pf *SettingsData) Open() error <span class="cov0" title="0">{
+        pdir := system.TheApp.AppDataDir()
+        pnm := filepath.Join(pdir, SettingsFileName)
+        b, err := ioutil.ReadFile(pnm)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">err = json.Unmarshal(b, pf)
+        // AvailSplits.OpenSettings() // todo
+        pf.ApplyEnvVars()
+        pf.Changed = false
+        return err</span>
+}
+
+// Save Settings to app standard prefs directory
+func (pf *SettingsData) Save() error <span class="cov0" title="0">{
+        pdir := system.TheApp.AppDataDir()
+        pnm := filepath.Join(pdir, SettingsFileName)
+        b, err := json.MarshalIndent(pf, "", "  ")
+        if err != nil </span><span class="cov0" title="0">{
+                log.Println(err)
+                return err
+        }</span>
+        <span class="cov0" title="0">err = ioutil.WriteFile(pnm, b, 0644)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Println(err)
+        }</span>
+        <span class="cov0" title="0">AvailableSplits.SaveSettings()
+        pf.Changed = false
+        return err</span>
+}
+
+// ApplyEnvVars applies environment variables set in EnvVars
+func (pf *SettingsData) ApplyEnvVars() <span class="cov0" title="0">{
+        for k, v := range pf.EnvVars </span><span class="cov0" title="0">{
+                os.Setenv(k, v)
+        }</span>
+}
+
+// LightMode sets colors to light mode
+func (pf *SettingsData) LightMode() <span class="cov0" title="0">{
+        lc, ok := pf.ColorSchemes["Light"]
+        if !ok </span><span class="cov0" title="0">{
+                log.Printf("Light ColorScheme not found\n")
+                return
+        }</span>
+        <span class="cov0" title="0">pf.Colors = *lc
+        pf.Save()
+        pf.UpdateAll()</span>
+}
+
+// DarkMode sets colors to dark mode
+func (pf *SettingsData) DarkMode() <span class="cov0" title="0">{
+        lc, ok := pf.ColorSchemes["Dark"]
+        if !ok </span><span class="cov0" title="0">{
+                log.Printf("Dark ColorScheme not found\n")
+                return
+        }</span>
+        <span class="cov0" title="0">pf.Colors = *lc
+        pf.Save()
+        pf.UpdateAll()</span>
+}
+
+// EditSplits opens the SplitsView editor to customize saved splitter settings
+func (pf *SettingsData) EditSplits() <span class="cov0" title="0">{
+        SplitsView(&amp;AvailableSplits)
+}</span>
+
+// UpdateAll updates all open windows with current settings -- triggers
+// rebuild of default styles.
+func (pf *SettingsData) UpdateAll() {<span class="cov0" title="0">
+        // gist.RebuildDefaultStyles = true
+        // color.ColorSpecCache = nil
+        // gist.StyleTemplates = nil
+        // for _, w := range core.AllWindows {  // no need and just messes stuff up!
+        //         w.SetSize(w.OSWin.Size())
+        // }
+        // // needs another pass through to get it right..
+        // for _, w := range core.AllWindows {
+        //         w.FullReRender()
+        // }
+        // gist.RebuildDefaultStyles = false
+        // // and another without rebuilding?  yep all are required
+        // for _, w := range core.AllWindows {
+        //         w.FullReRender()
+        // }
+}</span>
+
+/*
+// SettingsProperties define the Toolbar and MenuBar for Form, e.g., core.SettingsEditor
+var SettingsProperties = tree.Properties{
+        "MainMenu": tree.Propertieslice{
+                {"AppMenu", tree.BlankProp{}},
+                {"File", tree.Propertieslice{
+                        {"Open", tree.Properties{
+                                "shortcut": "Command+O",
+                        }},
+                        {"Save", tree.Properties{
+                                "shortcut": "Command+S",
+                                "updatefunc": core.ActionUpdateFunc(func(pfi any, act *core.Button) {
+                                        pf := pfi.(*Settings)
+                                        act.SetActiveState(pf.Changed)
+                                }),
+                        }},
+                        {"sep-color", tree.BlankProp{}},
+                        {"LightMode", tree.Properties{}},
+                        {"DarkMode", tree.Properties{}},
+                        {"sep-close", tree.BlankProp{}},
+                        {"Close Window", tree.BlankProp{}},
+                }},
+                {"Edit", "Copy Cut Paste"},
+                {"Window", "Windows"},
+        },
+        "Toolbar": tree.Propertieslice{
+                {"Save", tree.Properties{
+                        "desc": "Saves current settings to standard prefs.json file, which is auto-loaded at startup.",
+                        "icon": "file-save",
+                        "updatefunc": core.ActionUpdateFunc(func(pfi any, act *core.Button) {
+                                pf := pfi.(*Settings)
+                                act.SetActiveStateUpdate(pf.Changed)
+                        }),
+                }},
+                {"sep-color", tree.BlankProp{}},
+                {"LightMode", tree.Properties{
+                        "desc": "Set color mode to Light mode as defined in ColorSchemes -- automatically does Save and UpdateAll ",
+                        "icon": "color",
+                }},
+                {"DarkMode", tree.Properties{
+                        "desc": "Set color mode to Dark mode as defined in ColorSchemes -- automatically does Save and UpdateAll",
+                        "icon": "color",
+                }},
+                {"sep-misc", tree.BlankProp{}},
+                {"VersionInfo", tree.Properties{
+                        "desc":        "shows current Vector version information",
+                        "icon":        "info",
+                        "show-return": true,
+                }},
+                {"sep-key", tree.BlankProp{}},
+                {"EditSplits", tree.Properties{
+                        "icon": "file-binary",
+                        "desc": "opens the SplitsView editor of saved named splitter settings.  Current customized settings are saved and loaded with settings automatically.",
+                }},
+        },
+}
+*/
+
+/////////////////////////////////////////////////////////////////////////////////
+//   ColorSettings
+
+// ColorSettings for
+type ColorSettings struct { //types:add
+
+        // drawing background color
+        Background color.Color
+
+        // border color of the drawing
+        Border color.Color
+
+        // grid line color
+        Vector color.Color
+}
+
+func (pf *ColorSettings) Defaults() <span class="cov0" title="0">{
+        pf.Background = colors.White
+        pf.Border = colors.Black
+        pf.Vector = color.RGBA{220, 220, 220, 255}
+}</span>
+
+func (pf *ColorSettings) DarkDefaults() <span class="cov0" title="0">{
+        pf.Background = colors.Black
+        pf.Border = color.RGBA{102, 102, 102, 255}
+        pf.Vector = color.RGBA{40, 40, 40, 255}
+}</span>
+
+func DefaultColorSchemes() map[string]*ColorSettings <span class="cov0" title="0">{
+        cs := map[string]*ColorSettings{}
+        lc := &amp;ColorSettings{}
+        lc.Defaults()
+        cs["Light"] = lc
+        dc := &amp;ColorSettings{}
+        dc.DarkDefaults()
+        cs["Dark"] = dc
+        return cs
+}</span>
+
+// OpenJSON opens colors from a JSON-formatted file.
+func (pf *ColorSettings) OpenJSON(filename core.Filename) error <span class="cov0" title="0">{
+        b, err := ioutil.ReadFile(string(filename))
+        if err != nil </span><span class="cov0" title="0">{
+                core.ErrorDialog(nil, err, "File Not Found")
+                log.Println(err)
+                return err
+        }</span>
+        <span class="cov0" title="0">return json.Unmarshal(b, pf)</span>
+}
+
+// SaveJSON saves colors to a JSON-formatted file.
+func (pf *ColorSettings) SaveJSON(filename core.Filename) error <span class="cov0" title="0">{
+        b, err := json.MarshalIndent(pf, "", "  ")
+        if err != nil </span><span class="cov0" title="0">{
+                log.Println(err) // unlikely
+                return err
+        }</span>
+        <span class="cov0" title="0">err = ioutil.WriteFile(string(filename), b, 0644)
+        if err != nil </span><span class="cov0" title="0">{
+                core.ErrorDialog(nil, err, "Could not Save to File")
+                log.Println(err)
+        }</span>
+        <span class="cov0" title="0">return err</span>
+}
+
+// SetToSettings sets this color scheme as the current active setting in overall
+// default prefs.
+func (pf *ColorSettings) SetToSettings() <span class="cov0" title="0">{
+        Settings.Colors = *pf
+        Settings.UpdateAll()
+}</span>
+
+/*
+// ColorSettingsProperties defines the Toolbar
+var ColorSettingsProperties = tree.Properties{
+        "Toolbar": tree.Propertieslice{
+                {"OpenJSON", tree.Properties{
+                        "label": "Open...",
+                        "icon":  "file-open",
+                        "desc":  "open set of colors from a json-formatted file",
+                        "Args": tree.Propertieslice{
+                                {"Color File Name", tree.Properties{
+                                        "ext": ".json",
+                                }},
+                        },
+                }},
+                {"SaveJSON", tree.Properties{
+                        "label": "Save As...",
+                        "desc":  "Saves colors to JSON formatted file.",
+                        "icon":  "file-save",
+                        "Args": tree.Propertieslice{
+                                {"Color File Name", tree.Properties{
+                                        "ext": ".json",
+                                }},
+                        },
+                }},
+                {"SetToSettings", tree.Properties{
+                        "desc": "Sets this color scheme as the current active color scheme in Settings.",
+                        "icon": "reset",
+                }},
+        },
+}
+
+*/
 </pre>
 		
 		<pre class="file" id="file98" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
@@ -23812,8 +23768,8 @@ func (sv *SVG) ReadMetaData() <span class="cov0" title="0">{
 //  ContextMenu / Actions
 
 // EditNode opens a form editor on node
-func (sv *SVG) EditNode(kn tree.Node) {<span class="cov0" title="0">
-        // core.FormDialog(sv, kn, "SVG Element View", true) // TODO:
+func (sv *SVG) EditNode(kn tree.Node) <span class="cov0" title="0">{ //types:add
+        core.FormDialog(sv, kn, "SVG Element View", true)
 }</span>
 
 // MakeNodeContextMenu makes the menu of options for context right click
@@ -23971,26 +23927,29 @@ func (sv *SVG) NewElementDrag(typ *types.Type, start, end image.Point) svg.Node 
         minsz := float32(10)
         es := sv.EditState()
         dv := math32.Vector2FromPoint(end.Sub(start))
+        fmt.Println("start, end, dv", start, end, dv)
         if !es.InAction() &amp;&amp; math32.Abs(dv.X) &lt; minsz &amp;&amp; math32.Abs(dv.Y) &lt; minsz </span><span class="cov0" title="0">{
-                return nil
+                fmt.Println("dv under min:", dv, minsz)
+                // return nil
         }</span>
-        // win := sv.Vector.ParentWindow()
         <span class="cov0" title="0">tn := typ.Name
         sv.ManipStart("New"+tn, "")
-        // sv.SetFullReRender()
         nr := sv.NewElement(typ)
         xfi := sv.Root().Paint.Transform.Inverse()
+        fmt.Println(xfi)
+        xfi = math32.Identity2()
         svoff := math32.Vector2FromPoint(sv.Geom.ContentBBox.Min)
         pos := math32.Vector2FromPoint(start).Sub(svoff)
+        fmt.Println(pos, svoff)
         nr.SetNodePos(xfi.MulVector2AsPoint(pos))
         sz := dv.Abs().Max(math32.Vector2Scalar(minsz / 2))
+        fmt.Println(sz, minsz)
         nr.SetNodeSize(xfi.MulVector2AsVector(sz))
         es.SelectAction(nr, events.SelectOne, end)
         sv.ManipDone()
         sv.NeedsRender()
         sv.UpdateSelSprites()
         es.DragSelStart(start)
-        // win.SpriteDragging = SpriteName(SpReshapeBBox, SpBBoxDnR, 0)
         return nr</span>
 }
 
@@ -24488,6 +24447,8 @@ import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
+        "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/states"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
 )
@@ -24510,14 +24471,10 @@ func ToolDoesBasicSelect(tl Tools) bool <span class="cov0" title="0">{
 }</span>
 
 // SetTool sets the current active tool
-func (gv *Vector) SetTool(tl Tools) <span class="cov0" title="0">{
-        es := &amp;gv.EditState
+func (vc *Vector) SetTool(tl Tools) <span class="cov0" title="0">{
+        es := &amp;vc.EditState
         if es.Tool == tl </span><span class="cov0" title="0">{
                 return
-        }</span>
-        <span class="cov0" title="0">tls := gv.Tools()
-        for i, t := range tls.Children </span><span class="cov0" title="0">{
-                t.(core.Widget).AsWidget().SetSelected(i == int(tl))
         }</span>
         <span class="cov0" title="0">fs := es.FirstSelectedNode()
         if fs != nil </span><span class="cov0" title="0">{
@@ -24534,58 +24491,76 @@ func (gv *Vector) SetTool(tl Tools) <span class="cov0" title="0">{
                 }
         }
         <span class="cov0" title="0">es.ResetSelected()
-        gv.EditState.Tool = tl
-        gv.SetDefaultStyle()
-        gv.ModalToolbar().Update()
-        gv.SetStatus("Tool")
-        sv := gv.SVG()
+        vc.EditState.Tool = tl
+        vc.SetDefaultStyle()
+        vc.ModalToolbar().Update()
+        vc.SetStatus("Tool")
+        vc.Restyle()
+        sv := vc.SVG()
         sv.UpdateSelect()</span>
 }
 
-func (gv *Vector) MakeTools(p *tree.Plan) <span class="cov0" title="0">{
+func (vc *Vector) MakeTools(p *tree.Plan) <span class="cov0" title="0">{
         tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.ArrowSelectorTool).SetShortcut("S")
                 w.SetTooltip("Select, move, and resize objects")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        gv.SetTool(SelectTool)
+                        vc.SetTool(SelectTool)
+                }</span>)
+                <span class="cov0" title="0">w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetState(vc.EditState.Tool == SelectTool, states.Selected)
                 }</span>)
         })
         <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon("tool-node").SetShortcut("N")
                 w.SetTooltip("Select and move node points within paths")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        gv.SetTool(NodeTool)
+                        vc.SetTool(NodeTool)
+                }</span>)
+                <span class="cov0" title="0">w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetState(vc.EditState.Tool == NodeTool, states.Selected)
                 }</span>)
         })
         <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.Rectangle).SetShortcut("R")
                 w.SetTooltip("Create rectangles and squares")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        gv.SetTool(RectTool)
+                        vc.SetTool(RectTool)
+                }</span>)
+                <span class="cov0" title="0">w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetState(vc.EditState.Tool == RectTool, states.Selected)
                 }</span>)
         })
         <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.Circle).SetShortcut("E")
                 w.SetTooltip("Create circles, ellipses, and arcs")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        gv.SetTool(EllipseTool)
+                        vc.SetTool(EllipseTool)
+                }</span>)
+                <span class="cov0" title="0">w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetState(vc.EditState.Tool == EllipseTool, states.Selected)
                 }</span>)
         })
         <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon(icons.LineCurve).SetShortcut("B")
                 w.SetTooltip("Create bezier curves (straight lines and curves with control points)")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        gv.SetTool(BezierTool)
+                        vc.SetTool(BezierTool)
+                }</span>)
+                <span class="cov0" title="0">w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetState(vc.EditState.Tool == BezierTool, states.Selected)
                 }</span>)
         })
         <span class="cov0" title="0">tree.Add(p, func(w *core.Button) </span><span class="cov0" title="0">{
                 w.SetIcon("tool-text").SetShortcut("T")
                 w.SetTooltip("Add and edit text")
                 w.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                        gv.SetTool(TextTool)
+                        vc.SetTool(TextTool)
+                }</span>)
+                <span class="cov0" title="0">w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.SetState(vc.EditState.Tool == TextTool, states.Selected)
                 }</span>)
         })
-        <span class="cov0" title="0">gv.SetTool(SelectTool)</span>
 }
 </pre>
 		
@@ -24597,8 +24572,11 @@ package vector
 
 import (
         "cogentcore.org/core/base/fileinfo"
+        "cogentcore.org/core/colors"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
+        "cogentcore.org/core/icons"
+        "cogentcore.org/core/styles"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
 )
@@ -24752,13 +24730,53 @@ var TreeIsLayerFunc = core.ActionUpdateFunc(func(fni any, act *core.Button) {
                 act.SetInactiveState(!NodeIsLayer(sn))
         }
 })
-
-// ParVector returns the parent Vector
-func (tv *Tree) ParVector() *Vector {
-        rtv := tv.RootView.Embed(KiT_Tree).(*Tree)
-        return rtv.Vector
-}
 */
+
+func (tv *Tree) Init() <span class="cov0" title="0">{
+        tv.Tree.Init()
+        tree.AddChildInit(tv.Parts, "text", func(w *core.Text) </span><span class="cov0" title="0">{
+                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        sn := tv.SyncNode
+                        switch </span>{
+                        case NodeIsLayer(sn):<span class="cov0" title="0">
+                                s.Font.Weight = styles.WeightBold</span>
+                        case LayerIsLocked(sn):<span class="cov0" title="0">
+                                s.Color = colors.C(colors.Scheme.Error.Base)</span>
+                        case !LayerIsVisible(sn):<span class="cov0" title="0">
+                                s.Font.Style = styles.Italic</span>
+                        }
+                })
+        })
+        <span class="cov0" title="0">tv.Updater(func() </span><span class="cov0" title="0">{
+                sn := tv.SyncNode
+                tv.Icon = icons.Blank
+                if NodeIsLayer(sn) </span><span class="cov0" title="0">{
+                        switch </span>{
+                        case tv.LayerIsCurrent():<span class="cov0" title="0">
+                                tv.Icon = icons.Check</span>
+                        case LayerIsLocked(sn):<span class="cov0" title="0">
+                                tv.Icon = icons.Lock</span>
+                        case !LayerIsVisible(sn):<span class="cov0" title="0">
+                                tv.Icon = icons.Close</span>
+                        }
+                } else<span class="cov0" title="0"> {
+                        switch sn.(type) </span>{
+                        case *svg.Circle:<span class="cov0" title="0">
+                                tv.Icon = icons.Circle</span>
+                        case *svg.Ellipse:<span class="cov0" title="0">
+                                tv.Icon = icons.Circle</span>
+                        case *svg.Rect:<span class="cov0" title="0">
+                                tv.Icon = icons.Rectangle</span>
+                        case *svg.Path:<span class="cov0" title="0">
+                                tv.Icon = icons.LineCurve</span>
+                        case *svg.Image:<span class="cov0" title="0">
+                                tv.Icon = icons.Image</span>
+                        case *svg.Text:<span class="cov0" title="0">
+                                tv.Icon = "tool-text"</span>
+                        }
+                }
+        })
+}
 
 // SelectSVG
 func (tv *Tree) SelectSVG() <span class="cov0" title="0">{
@@ -24849,55 +24867,9 @@ func (tv *Tree) LayerToggleVis() <span class="cov0" title="0">{
 
 /*
 var TreeProperties = tree.Properties{
-        ".svgnode": tree.Properties{
-                "font-weight": gist.WeightNormal,
-                "font-style":  gist.FontNormal,
-        },
-        ".layer": tree.Properties{
-                "font-weight": gist.WeightBold,
-        },
-        ".invisible": tree.Properties{
-                "font-style": gist.FontItalic,
-        },
-        ".locked": tree.Properties{
-                "color": "#ff4252",
-        },
-        core.TreeSelectors[core.TreeActive]: tree.Properties{},
-        core.TreeSelectors[core.TreeSel]: tree.Properties{
-                "background-color": &amp;core.Settings.Colors.Select,
-        },
-        core.TreeSelectors[core.TreeFocus]: tree.Properties{
-                "background-color": &amp;core.Settings.Colors.Control,
-        },
         "CtxtMenuActive": tree.Propertieslice{
-                {"SrcEdit", tree.Properties{
-                        "label": "Edit",
-                }},
                 {"SelectSVG", tree.Properties{
                         "label": "Select",
-                }},
-                {"sep-edit", tree.BlankProp{}},
-                {"SrcDuplicate", tree.Properties{
-                        "label":    "Duplicate",
-                        "shortcut": keymap.Duplicate,
-                }},
-                {"Copy", tree.Properties{
-                        "shortcut": keymap.Copy,
-                        "Args": tree.Propertieslice{
-                                {"reset", tree.Properties{
-                                        "value": true,
-                                }},
-                        },
-                }},
-                {"Cut", tree.Properties{
-                        "shortcut": keymap.Cut,
-                        "updatefunc": core.ActionUpdateFunc(func(tvi any, act *core.Button) {
-                                tv := tvi.(tree.Node).Embed(KiT_Tree).(*Tree)
-                                act.SetInactiveState(tv.IsRootOrField(""))
-                        }),
-                }},
-                {"Paste", tree.Properties{
-                        "shortcut": keymap.Paste,
                 }},
                 {"sep-layer", tree.BlankProp{}},
                 {"LayerSetCurrent", tree.Properties{
@@ -24912,52 +24884,9 @@ var TreeProperties = tree.Properties{
                         "label":    "Layer: Toggle Visible",
                         "updatefunc": TreeIsLayerFunc,
                 }},
-                {"sep-open", tree.BlankProp{}},
-                {"OpenAll", tree.Properties{}},
-                {"CloseAll", tree.Properties{}},
         },
 }
 
-func (tv *Tree) Style2D() {
-        sn := tv.SrcNode
-        tv.Class = ""
-        if sn != nil {
-                if NodeIsLayer(sn) {
-                        tv.Icon = icons.Icon("blank")
-                        tv.AddClass("layer")
-                        if tv.LayerIsCurrent() {
-                                tv.Icon = icons.Icon("checkmark")
-                        }
-                        if LayerIsLocked(sn) {
-                                tv.AddClass("locked")
-                                tv.Icon = icons.Icon("close")
-                        }
-                        if !LayerIsVisible(sn) {
-                                tv.AddClass("invisible")
-                                tv.Icon = icons.Icon("close")
-                        }
-                        // todo: visibility and locked flags
-                } else {
-                        tv.AddClass("svgnode")
-                        switch sn.(type) {
-                        case *svg.Circle:
-                                tv.Icon = icons.Icon("circlebutton-off")
-                        case *svg.Ellipse:
-                                tv.Icon = icons.Icon("circlebutton-off")
-                        case *svg.Rect:
-                                tv.Icon = icons.Icon("stop")
-                        case *svg.Path:
-                                tv.Icon = icons.Icon("color")
-                        case *svg.Image:
-                                tv.Icon = icons.Icon("file-image") // todo: image
-                        case *svg.Text:
-                                tv.Icon = icons.Icon("file-doc") // todo: A = text
-                        }
-                }
-                tv.StyleTree()
-                tv.LayState.SetFromStyle(&amp;tv.Sty.Layout) // also does reset
-        }
-}
 */
 </pre>
 		
@@ -25027,7 +24956,7 @@ func (t *PaintView) SetVector(v *Vector) *PaintView <span class="cov0" title="0"
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.PhysSize", IDName: "phys-size", Doc: "PhysSize specifies the physical size of the drawing, when making a new one", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "StandardSize", Doc: "select a standard size -- this will set units and size"}, {Name: "Portrait", Doc: "for standard size, use first number as width, second as height"}, {Name: "Units", Doc: "default units to use, e.g., in line widths etc"}, {Name: "Size", Doc: "drawing size, in Units"}, {Name: "Grid", Doc: "grid spacing, in units of ViewBox size"}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Preferences", IDName: "preferences", Doc: "Preferences is the overall Vector preferences", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "Size", Doc: "default physical size, when app is started without opening a file"}, {Name: "Colors", Doc: "active color preferences"}, {Name: "ColorSchemes", Doc: "named color schemes -- has Light and Dark schemes by default"}, {Name: "ShapeStyle", Doc: "default shape styles"}, {Name: "TextStyle", Doc: "default text styles"}, {Name: "PathStyle", Doc: "default line styles"}, {Name: "LineStyle", Doc: "default line styles"}, {Name: "VectorDisp", Doc: "turns on the grid display"}, {Name: "SnapVector", Doc: "snap positions and sizes to underlying grid"}, {Name: "SnapGuide", Doc: "snap positions and sizes to line up with other elements"}, {Name: "SnapNodes", Doc: "snap node movements to align with guides"}, {Name: "SnapTol", Doc: "number of screen pixels around target point (in either direction) to snap"}, {Name: "SplitName", Doc: "named-split config in use for configuring the splitters"}, {Name: "EnvVars", Doc: "environment variables to set for this app -- if run from the command line, standard shell environment variables are inherited, but on some OS's (Mac), they are not set when run as a gui app"}, {Name: "Changed", Doc: "flag that is set by Form by virtue of changeflag tag, whenever an edit is made.  Used to drive save menus etc."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Settings", IDName: "settings", Doc: "Settings is the overall Vector settings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "Size", Doc: "default physical size, when app is started without opening a file"}, {Name: "Colors", Doc: "active color settings"}, {Name: "ColorSchemes", Doc: "named color schemes -- has Light and Dark schemes by default"}, {Name: "ShapeStyle", Doc: "default shape styles"}, {Name: "TextStyle", Doc: "default text styles"}, {Name: "PathStyle", Doc: "default line styles"}, {Name: "LineStyle", Doc: "default line styles"}, {Name: "VectorDisp", Doc: "turns on the grid display"}, {Name: "SnapVector", Doc: "snap positions and sizes to underlying grid"}, {Name: "SnapGuide", Doc: "snap positions and sizes to line up with other elements"}, {Name: "SnapNodes", Doc: "snap node movements to align with guides"}, {Name: "SnapTol", Doc: "number of screen pixels around target point (in either direction) to snap"}, {Name: "SplitName", Doc: "named-split config in use for configuring the splitters"}, {Name: "EnvVars", Doc: "environment variables to set for this app -- if run from the command line, standard shell environment variables are inherited, but on some OS's (Mac), they are not set when run as a gui app"}, {Name: "Changed", Doc: "flag that is set by Form by virtue of changeflag tag, whenever an edit is made.  Used to drive save menus etc."}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.ColorSettings", IDName: "color-settings", Doc: "ColorSettings for", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "Background", Doc: "drawing background color"}, {Name: "Border", Doc: "border color of the drawing"}, {Name: "Vector", Doc: "grid line color"}}})
 
@@ -25174,11 +25103,15 @@ func (vc *Vector) Init() <span class="cov0" title="0">{
                                         w.SetFunc(vc.AddLayer)
                                 }</span>)
                                 <span class="cov0" title="0">tree.AddChildAt(w, "layers", func(w *core.Table) </span><span class="cov0" title="0">{
-                                        w.SetSlice(&amp;vc.EditState.Layers)
-                                }</span>)
+                                        w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                                s.Max.Y.Em(10)
+                                        }</span>)
+                                        <span class="cov0" title="0">w.SetSlice(&amp;vc.EditState.Layers)</span>
+                                })
                                 <span class="cov0" title="0">tree.AddChildAt(w, "tree-frame", func(w *core.Frame) </span><span class="cov0" title="0">{
                                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                                 s.Direction = styles.Column
+                                                s.Grow.Set(0, 1)
                                         }</span>)
                                         <span class="cov0" title="0">tree.AddChildAt(w, "tree", func(w *Tree) </span><span class="cov0" title="0">{
                                                 w.Vector = vc
@@ -25612,7 +25545,9 @@ func (vv *Vector) SetStatus(msg string) <span class="cov0" title="0">{
                 str += "Layer: " + es.CurLayer + "\t\t"
         }</span>
         <span class="cov0" title="0">str += msg
-        text.SetText(str)</span>
+        text.SetText(str)
+        text.UpdateWidget()
+        text.NeedsRender()</span>
 }
 
 func (vv *Vector) SetTitle() <span class="cov0" title="0">{
