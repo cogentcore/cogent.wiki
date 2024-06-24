@@ -113,7 +113,7 @@
 				
 				<option value="file28">cogentcore.org/cogent/code/registers.go (0.0%)</option>
 				
-				<option value="file29">cogentcore.org/cogent/code/settings.go (4.2%)</option>
+				<option value="file29">cogentcore.org/cogent/code/settings.go (4.1%)</option>
 				
 				<option value="file30">cogentcore.org/cogent/code/spellpanel.go (0.0%)</option>
 				
@@ -1026,13 +1026,10 @@ func (cv *Code) AddChooserFiles(ac *core.Chooser) <span class="cov0" title="0">{
                                         Text: nmpath,
                                         Icon: icons.Folder,
                                         Func: func() </span><span class="cov0" title="0">{
-                                                if !fn.HasChildren() </span><span class="cov0" title="0">{
-                                                        fn.OpenEmptyDir()
-                                                }</span>
-                                                <span class="cov0" title="0">fn.Open()
+                                                fn.Open()
                                                 fn.ScrollToThis()
-                                                ac.CallItemsFuncs()</span> // refresh avail files
-                                        },
+                                                ac.CallItemsFuncs() // refresh avail files
+                                        }</span>,
                                 })
                         case fn.IsExec():<span class="cov0" title="0">
                                 ac.Items = append(ac.Items, core.ChooserItem{
@@ -3406,7 +3403,7 @@ func main() <span class="cov0" title="0">{
                 flag.StringVar(&amp;path, "path", "", "path to open -- can be to a directory or a filename within the directory ")
                 flag.StringVar(&amp;proj, "proj", "", "project file to open -- typically has .code extension")
                 // todo: other args?
-                // flag.Parse() // note: this is causing delve to crash all the sudden!
+                flag.Parse() // note: this is causing delve to crash all the sudden!
                 if path == "" &amp;&amp; proj == "" </span><span class="cov0" title="0">{
                         if flag.NArg() &gt; 0 </span><span class="cov0" title="0">{
                                 ext := strings.ToLower(filepath.Ext(flag.Arg(0)))
@@ -3656,7 +3653,7 @@ func (cv *Code) Init() <span class="cov0" title="0">{
         })
         <span class="cov0" title="0">cv.OnShow(func(e events.Event) </span><span class="cov0" title="0">{
                 cv.OpenConsoleTab()
-                cv.UpdateFiles()
+                // cv.UpdateFiles()
         }</span>)
 
         <span class="cov0" title="0">tree.AddChildAt(cv, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
@@ -4196,7 +4193,7 @@ func NewCodeWindow(path, projnm, root string, doPath bool) *Code <span class="co
         <span class="cov0" title="0">b := core.NewBody(winm).SetTitle(winm)
         cv := NewCode(b)
         b.AddAppBar(cv.MakeToolbar)
-        b.RunWindow()
+        cv.Update() // get first pass so settings stick
 
         if doPath </span><span class="cov0" title="0">{
                 cv.OpenPath(core.Filename(path))
@@ -4204,7 +4201,8 @@ func NewCodeWindow(path, projnm, root string, doPath bool) *Code <span class="co
                 cv.OpenProject(core.Filename(path))
         }</span>
 
-        <span class="cov0" title="0">return cv</span>
+        <span class="cov0" title="0">b.RunWindow()
+        return cv</span>
 }
 </pre>
 		
@@ -4609,16 +4607,16 @@ func (cm *CmdAndArgs) PrepCmd(avp *ArgVarVals) (*exec.Cmd, string) <span class="
                 }</span>
                 <span class="cov0" title="0">cmd := exec.Command(cstr, args...)
                 return cmd, cmdstr</span>
-        case "open":<span class="cov0" title="0">
-                cstr = filetree.OSOpenCommand()
-                cmdstr := cstr
-                args := cm.BindArgs(avp)
-                if args != nil </span><span class="cov0" title="0">{
-                        astr := strings.Join(args, " ")
-                        cmdstr += " " + astr
-                }</span>
-                <span class="cov0" title="0">cmd := exec.Command(cstr, args...)
-                return cmd, cmdstr</span>
+        // case "open": // TODO: kai pointlessly broke this, and says it is unimportant
+        //         cstr = filetree.OSOpenCommand()
+        //         cmdstr := cstr
+        //         args := cm.BindArgs(avp)
+        //         if args != nil {
+        //                 astr := strings.Join(args, " ")
+        //                 cmdstr += " " + astr
+        //         }
+        //         cmd := exec.Command(cstr, args...)
+        //         return cmd, cmdstr
         default:<span class="cov0" title="0">
                 cmdstr := cstr
                 args := cm.BindArgs(avp)
@@ -7380,7 +7378,7 @@ func (cv *Code) OpenFileNode(fn *filetree.Node) (bool, error) <span class="cov0"
                 cv.ConfigTextBuffer(fn.Buffer)
                 cv.OpenNodes.Add(fn)
                 fn.Open()
-                fn.UpdateNode()
+                fn.Update()
         }</span>
         <span class="cov0" title="0">return nw, err</span>
 }
@@ -7754,28 +7752,27 @@ type FileNode struct {
 func (fn *FileNode) Init() <span class="cov0" title="0">{
         fn.Node.Init()
         fn.AddContextMenu(fn.ContextMenu)
-}</span>
-
-func (fn *FileNode) OnDoubleClick(e events.Event) <span class="cov0" title="0">{
-        e.SetHandled()
-        ge, ok := ParentCode(fn.This)
-        if !ok </span><span class="cov0" title="0">{
-                return
-        }</span>
-        <span class="cov0" title="0">done := false
-        fn.SelectedFunc(func(sn *filetree.Node) </span><span class="cov0" title="0">{
-                if !done </span><span class="cov0" title="0">{
-                        if sn.IsDir() </span><span class="cov0" title="0">{
-                                if !sn.HasChildren() </span><span class="cov0" title="0">{
-                                        sn.OpenEmptyDir()
-                                }</span> else<span class="cov0" title="0"> {
-                                        sn.ToggleClose()
+        fn.Parts.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
+                e.SetHandled()
+                ge, ok := ParentCode(fn.This)
+                if !ok </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">done := false
+                fn.SelectedFunc(func(sn *filetree.Node) </span><span class="cov0" title="0">{
+                        if !done </span><span class="cov0" title="0">{
+                                if sn.IsDir() </span><span class="cov0" title="0">{
+                                        if !sn.HasChildren() </span><span class="cov0" title="0">{
+                                                sn.Open()
+                                        }</span> else<span class="cov0" title="0"> {
+                                                sn.ToggleClose()
+                                        }</span>
+                                } else<span class="cov0" title="0"> {
+                                        ge.FileNodeOpened(sn)
                                 }</span>
-                        } else<span class="cov0" title="0"> {
-                                ge.FileNodeOpened(sn)
-                        }</span>
-                        <span class="cov0" title="0">done = true</span>
-                }
+                                <span class="cov0" title="0">done = true</span>
+                        }
+                })
         })
 }
 
@@ -9246,6 +9243,7 @@ func RegistersMenu(ctx core.Widget, curVal string, fun func(regNm string)) <span
 package code
 
 import (
+        "fmt"
         "os"
         "path/filepath"
         "slices"
@@ -9683,6 +9681,7 @@ func (cv *Code) LangDefaults() <span class="cov0" title="0">{
                 }
         }
         <span class="cov0" title="0">if cv.Settings.VersionControl == "" </span><span class="cov0" title="0">{
+                fmt.Printf("firstvcs")
                 repo, _ := cv.Files.FirstVCS()
                 if repo != nil </span><span class="cov0" title="0">{
                         cv.Settings.VersionControl = filetree.VersionControlName(repo.Vcs())
@@ -11789,7 +11788,7 @@ func (cv *Code) ClearDebug() <span class="cov0" title="0">{
 // the open tree nodes in FileTree.
 func (cv *Code) VCSUpdateAll() <span class="cov0" title="0">{ //types:add
         cv.Files.UpdateAllVCS()
-        cv.Files.UpdateAll()
+        cv.Files.Update()
 }</span>
 
 // VCSLog shows the VCS log of commits in this project,
