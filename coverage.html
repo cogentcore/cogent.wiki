@@ -16201,6 +16201,7 @@ func (rd *Random) Init() <span class="cov0" title="0">{
         rd.Table = &amp;table.Table{}
         rd.Histogram = &amp;table.Table{}
         rd.ConfigTable(rd.Table)
+        rd.Plot()
 
         rd.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Grow.Set(1, 1)
@@ -16215,7 +16216,6 @@ func (rd *Random) Init() <span class="cov0" title="0">{
                 })
                 <span class="cov0" title="0">tree.AddChild(w, func(w *plotcore.PlotEditor) </span><span class="cov0" title="0">{
                         rd.plot = rd.ConfigPlot(w, rd.Histogram)
-                        rd.Plot()
                 }</span>)
         })
 }
@@ -16250,7 +16250,6 @@ func (rd *Random) ConfigPlot(plt *plotcore.PlotEditor, dt *table.Table) *plotcor
         plt.Params.Type = plotcore.Bar
         plt.Params.XAxisRotation = 45
         plt.SetTable(dt)
-        // order of params: on, fixMin, min, fixMax, max
         plt.SetColParams("Value", plotcore.Off, plotcore.FloatMin, 0, plotcore.FloatMax, 0)
         plt.SetColParams("Count", plotcore.On, plotcore.FixMin, 0, plotcore.FloatMax, 0)
         return plt
