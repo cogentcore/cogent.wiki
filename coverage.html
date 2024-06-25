@@ -19385,6 +19385,7 @@ func (sv *SVG) SpriteReshapeDrag(sp Sprites, e events.Event) <span class="cov0" 
         nsz := es.DragSelectEffectiveBBox.Size()
         svoff := math32.Vector2FromPoint(sv.Geom.ContentBBox.Min)
         pt := es.DragSelectStartBBox.Min.Sub(svoff)
+        fmt.Println("st:", es.DragSelectStartBBox.Min, "off:", svoff, "pt:", pt)
         del := npos.Sub(stpos)
         sc := nsz.Div(stsz)
         for itm, ss := range es.Selected </span><span class="cov0" title="0">{
@@ -23267,6 +23268,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/math32"
+        "cogentcore.org/core/styles"
         "cogentcore.org/core/svg"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/types"
@@ -23312,8 +23314,13 @@ func (sv *SVG) Init() <span class="cov0" title="0">{
         sv.SetReadOnly(false)
         sv.Grid = Settings.Size.Grid
         sv.Scale = 1
+        sv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                root := sv.Root()
+                root.ViewBox.PreserveAspectRatio.Align.Set(svg.AlignMin)
+                sv.SVG.SVG.SetRootTransform()
+        }</span>)
 
-        sv.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">sv.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
                 kc := e.KeyChord()
                 if core.DebugSettings.KeyEventTrace </span><span class="cov0" title="0">{
                         fmt.Printf("SVG KeyInput: %v\n", sv.Path())
