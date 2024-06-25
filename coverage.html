@@ -4607,7 +4607,7 @@ func (cm *CmdAndArgs) PrepCmd(avp *ArgVarVals) (*exec.Cmd, string) <span class="
                 }</span>
                 <span class="cov0" title="0">cmd := exec.Command(cstr, args...)
                 return cmd, cmdstr</span>
-        // case "open": // TODO: kai pointlessly broke this, and says it is unimportant
+        // case "open": // TODO: this doesn't really make sense or seem necessary
         //         cstr = filetree.OSOpenCommand()
         //         cmdstr := cstr
         //         args := cm.BindArgs(avp)
@@ -13192,7 +13192,7 @@ func (br *Browser) UpdateFiles() <span class="cov0" title="0">{ //types:add
         files := br.FileTree()
         fmt.Println(br.DataRoot)
         files.OpenPath(br.DataRoot)
-        files.UpdateAll()
+        // files.UpdateAll() TODO(filetree)
         os.Chdir(br.DataRoot)
         br.Update()
 }</span>
@@ -13569,8 +13569,8 @@ func (fn *FileNode) OnDoubleClick(e events.Event) <span class="cov0" title="0">{
                 sn := filetree.AsNode(sels[len(sels)-1])
                 if sn != nil </span><span class="cov0" title="0">{
                         if sn.IsDir() </span><span class="cov0" title="0">{
-                                if !sn.HasChildren() </span><span class="cov0" title="0">{
-                                        sn.OpenEmptyDir()
+                                if !sn.HasChildren() </span>{<span class="cov0" title="0">
+                                        // sn.OpenEmptyDir() TODO(filetree)
                                 }</span> else<span class="cov0" title="0"> {
                                         sn.ToggleClose()
                                 }</span>
