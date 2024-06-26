@@ -3041,8 +3041,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-// VariableType is the [types.Type] for [Variable]
-var VariableType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code/cdebug.Variable", IDName: "variable", Doc: "Variable describes a variable.  It is a tree type so that full tree\ncan be visualized.", Embeds: []types.Field{{Name: "NodeBase"}}, Fields: []types.Field{{Name: "Value", Doc: "value of variable -- may be truncated if long"}, {Name: "TypeStr", Doc: "type of variable as a string expression (shortened for display)"}, {Name: "FullTypeStr", Doc: "type of variable as a string expression (full length)"}, {Name: "Kind", Doc: "kind of element"}, {Name: "ElementValue", Doc: "own elemental value of variable (blank for composite types)"}, {Name: "Len", Doc: "length of variable (slices, maps, strings etc)"}, {Name: "Cap", Doc: "capacity of vaiable"}, {Name: "Addr", Doc: "address where variable is located in memory"}, {Name: "Heap", Doc: "if true, the variable is stored in the main memory heap, not the stack"}, {Name: "Loc", Doc: "location where the variable was defined in source"}, {Name: "List", Doc: "if kind is a list type (array, slice), and elements are primitive types, this is the contents"}, {Name: "Map", Doc: "if kind is a map, and elements are primitive types, this is the contents"}, {Name: "MapVar", Doc: "if kind is a map, and elements are not primitive types, this is the contents"}, {Name: "Dbg", Doc: "our debugger -- for getting further variable data"}}, Instance: &amp;Variable{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code/cdebug.Variable", IDName: "variable", Doc: "Variable describes a variable.  It is a tree type so that full tree\ncan be visualized.", Embeds: []types.Field{{Name: "NodeBase"}}, Fields: []types.Field{{Name: "Value", Doc: "value of variable -- may be truncated if long"}, {Name: "TypeStr", Doc: "type of variable as a string expression (shortened for display)"}, {Name: "FullTypeStr", Doc: "type of variable as a string expression (full length)"}, {Name: "Kind", Doc: "kind of element"}, {Name: "ElementValue", Doc: "own elemental value of variable (blank for composite types)"}, {Name: "Len", Doc: "length of variable (slices, maps, strings etc)"}, {Name: "Cap", Doc: "capacity of vaiable"}, {Name: "Addr", Doc: "address where variable is located in memory"}, {Name: "Heap", Doc: "if true, the variable is stored in the main memory heap, not the stack"}, {Name: "Loc", Doc: "location where the variable was defined in source"}, {Name: "List", Doc: "if kind is a list type (array, slice), and elements are primitive types, this is the contents"}, {Name: "Map", Doc: "if kind is a map, and elements are primitive types, this is the contents"}, {Name: "MapVar", Doc: "if kind is a map, and elements are not primitive types, this is the contents"}, {Name: "Dbg", Doc: "our debugger -- for getting further variable data"}}, Instance: &amp;Variable{}})
 
 // NewVariable returns a new [Variable] with the given optional parent:
 // Variable describes a variable.  It is a tree type so that full tree
@@ -3552,6 +3551,7 @@ import (
         "cogentcore.org/core/styles/units"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/tree"
+        "cogentcore.org/core/types"
 )
 
 //go:embed icons/*.svg
@@ -3664,7 +3664,7 @@ func (cv *Code) Init() <span class="cov0" title="0">{
                         <span class="cov0" title="0">tree.AddChildAt(w, "filetree", func(w *filetree.Tree) </span><span class="cov0" title="0">{
                                 w.OpenDepth = 4
                                 cv.Files = w
-                                w.FileNodeType = FileNodeType
+                                w.FileNodeType = types.For[FileNode]()
 
                                 w.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                                         e.SetHandled()
@@ -4220,21 +4220,18 @@ import (
 )
 
 // RecycleCmdBuf creates the buffer for command output, or returns
-// existing. If clear is true, then any existing buffer is cleared.
-// Returns true if new buffer created.
-func (cv *Code) RecycleCmdBuf(cmdNm string, clear bool) (*texteditor.Buffer, bool) <span class="cov0" title="0">{
+// existing. Returns true if new buffer created.
+func (cv *Code) RecycleCmdBuf(cmdName string) (*texteditor.Buffer, bool) <span class="cov0" title="0">{
         if cv.CmdBufs == nil </span><span class="cov0" title="0">{
                 cv.CmdBufs = make(map[string]*texteditor.Buffer, 20)
         }</span>
-        <span class="cov0" title="0">if buf, has := cv.CmdBufs[cmdNm]; has </span><span class="cov0" title="0">{
-                if clear </span><span class="cov0" title="0">{
-                        buf.NewBuffer(0)
-                }</span>
-                <span class="cov0" title="0">return buf, false</span>
-        }
+        <span class="cov0" title="0">if buf, has := cv.CmdBufs[cmdName]; has </span><span class="cov0" title="0">{
+                buf.NewBuffer(0)
+                return buf, false
+        }</span>
         <span class="cov0" title="0">buf := texteditor.NewBuffer()
         buf.NewBuffer(0)
-        cv.CmdBufs[cmdNm] = buf
+        cv.CmdBufs[cmdName] = buf
         buf.Autosave = false
         // buf.Info.Known = fileinfo.Bash
         // buf.Info.Mime = fileinfo.MimeString(fileinfo.Bash)
@@ -4243,12 +4240,11 @@ func (cv *Code) RecycleCmdBuf(cmdNm string, clear bool) (*texteditor.Buffer, boo
 }
 
 // RecycleCmdTab creates the tab to show command output, including making a
-// buffer object to save output from the command. returns true if a new buffer
-// was created, false if one already existed. if sel, select tab.  if clearBuf, then any
-// existing buffer is cleared.  Also returns index of tab.
-func (cv *Code) RecycleCmdTab(cmdNm string, sel bool, clearBuf bool) (*texteditor.Buffer, *texteditor.Editor, bool) <span class="cov0" title="0">{
-        buf, nw := cv.RecycleCmdBuf(cmdNm, clearBuf)
-        ctv := cv.RecycleTabTextEditor(cmdNm, sel, buf)
+// buffer object to save output from the command. Returns true if a new buffer
+// was created, false if one already existed.
+func (cv *Code) RecycleCmdTab(cmdName string) (*texteditor.Buffer, *texteditor.Editor, bool) <span class="cov0" title="0">{
+        buf, nw := cv.RecycleCmdBuf(cmdName)
+        ctv := cv.RecycleTabTextEditor(cmdName, buf)
         if ctv == nil </span><span class="cov0" title="0">{
                 return nil, nil, false
         }</span>
@@ -4260,43 +4256,42 @@ func (cv *Code) RecycleCmdTab(cmdNm string, sel bool, clearBuf bool) (*textedito
         <span class="cov0" title="0">return buf, ctv, nw</span>
 }
 
-// TabDeleted is called when a main tab is deleted -- we cancel any running commmands
+// TabDeleted is called when a main tab is deleted -- we cancel any running commands
 func (cv *Code) TabDeleted(tabnm string) <span class="cov0" title="0">{
         cv.RunningCmds.KillByName(tabnm)
 }</span>
 
-// ExecCmdName executes command of given name -- this is the final common
-// pathway for all command invokation except on a node.  if sel, select tab.
-// if clearBuf, clear the buffer prior to command
-func (cv *Code) ExecCmdName(cmdNm CmdName, sel bool, clearBuf bool) <span class="cov0" title="0">{
-        cmd, _, ok := AvailableCommands.CmdByName(cmdNm, true)
+// ExecCmdName executes command of given name; this is the final common
+// pathway for all command invocation except on a node.
+func (cv *Code) ExecCmdName(cmdName CmdName) <span class="cov0" title="0">{
+        cmd, _, ok := AvailableCommands.CmdByName(cmdName, true)
         if !ok </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">cv.SetArgVarVals()
-        cbuf, _, _ := cv.RecycleCmdTab(cmd.Name, sel, clearBuf)
+        cbuf, _, _ := cv.RecycleCmdTab(cmd.Name)
         cmd.Run(cv, cbuf)</span>
 }
 
 // ExecCmdNameFileNode executes command of given name on given node
-func (cv *Code) ExecCmdNameFileNode(fn *filetree.Node, cmdNm CmdName, sel bool, clearBuf bool) <span class="cov0" title="0">{
+func (cv *Code) ExecCmdNameFileNode(fn *filetree.Node, cmdNm CmdName) <span class="cov0" title="0">{
         cmd, _, ok := AvailableCommands.CmdByName(cmdNm, true)
         if !ok || fn == nil || fn.This == nil </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">cv.ArgVals.Set(string(fn.Filepath), &amp;cv.Settings, nil)
-        cbuf, _, _ := cv.RecycleCmdTab(cmd.Name, sel, clearBuf)
+        cbuf, _, _ := cv.RecycleCmdTab(cmd.Name)
         cmd.Run(cv, cbuf)</span>
 }
 
 // ExecCmdNameFilename executes command of given name on given file name
-func (cv *Code) ExecCmdNameFilename(fn string, cmdNm CmdName, sel bool, clearBuf bool) <span class="cov0" title="0">{
+func (cv *Code) ExecCmdNameFilename(fn string, cmdNm CmdName) <span class="cov0" title="0">{
         cmd, _, ok := AvailableCommands.CmdByName(cmdNm, true)
         if !ok </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">cv.ArgVals.Set(fn, &amp;cv.Settings, nil)
-        cbuf, _, _ := cv.RecycleCmdTab(cmd.Name, sel, clearBuf)
+        cbuf, _, _ := cv.RecycleCmdTab(cmd.Name)
         cmd.Run(cv, cbuf)</span>
 }
 
@@ -4318,13 +4313,13 @@ func ExecCmds(cv *Code) [][]string <span class="cov0" title="0">{
 }
 
 // ExecCmdNameActive calls given command on current active texteditor
-func (cv *Code) ExecCmdNameActive(cmdNm string) <span class="cov0" title="0">{ //types:add
+func (cv *Code) ExecCmdNameActive(cmdName string) <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveTextEditor()
         if tv == nil </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">cv.SaveAllCheck(true, func() </span><span class="cov0" title="0">{ // true = cancel option
-                cv.ExecCmdName(CmdName(cmdNm), true, true)
+                cv.ExecCmdName(CmdName(cmdName))
         }</span>)
 }
 
@@ -4363,17 +4358,17 @@ func (cv *Code) SetArgVarVals() <span class="cov0" title="0">{
         }</span>
 }
 
-// ExecCmds executes a sequence of commands, sel = select tab, clearBuf = clear buffer
-func (cv *Code) ExecCmds(cmdNms CmdNames, sel bool, clearBuf bool) <span class="cov0" title="0">{
+// ExecCmds executes a sequence of commands.
+func (cv *Code) ExecCmds(cmdNms CmdNames) <span class="cov0" title="0">{
         for _, cmdNm := range cmdNms </span><span class="cov0" title="0">{
-                cv.ExecCmdName(cmdNm, sel, clearBuf)
+                cv.ExecCmdName(cmdNm)
         }</span>
 }
 
-// ExecCmdsFileNode executes a sequence of commands on file node, sel = select tab, clearBuf = clear buffer
-func (cv *Code) ExecCmdsFileNode(fn *filetree.Node, cmdNms CmdNames, sel bool, clearBuf bool) <span class="cov0" title="0">{
-        for _, cmdNm := range cmdNms </span><span class="cov0" title="0">{
-                cv.ExecCmdNameFileNode(fn, cmdNm, sel, clearBuf)
+// ExecCmdsFileNode executes a sequence of commands on file node
+func (cv *Code) ExecCmdsFileNode(fn *filetree.Node, cmdNames CmdNames) <span class="cov0" title="0">{
+        for _, cmdNm := range cmdNames </span><span class="cov0" title="0">{
+                cv.ExecCmdNameFileNode(fn, cmdNm)
         }</span>
 }
 
@@ -4383,8 +4378,8 @@ func (cv *Code) RunBuild() <span class="cov0" title="0">{ //types:add
                 core.MessageDialog(cv, "You need to set the BuildCmds in the Project Settings", "No BuildCmds Set")
                 return
         }</span>
-        <span class="cov0" title="0">cv.SaveAllCheck(true, func() </span><span class="cov0" title="0">{ // true = cancel option
-                cv.ExecCmds(cv.Settings.BuildCmds, true, true)
+        <span class="cov0" title="0">cv.SaveAllCheck(true, func() </span><span class="cov0" title="0">{
+                cv.ExecCmds(cv.Settings.BuildCmds)
         }</span>)
 }
 
@@ -4398,7 +4393,7 @@ func (cv *Code) Run() <span class="cov0" title="0">{ //types:add
                 core.CallFunc(cv, cv.ChooseRunExec)
                 return
         }</span>
-        <span class="cov0" title="0">cv.ExecCmds(cv.Settings.RunCmds, true, true)</span>
+        <span class="cov0" title="0">cv.ExecCmds(cv.Settings.RunCmds)</span>
 }
 
 // Commit commits the current changes using relevant VCS tool.
@@ -4453,9 +4448,9 @@ func (cv *Code) CommitNoChecks() <span class="cov0" title="0">{
                         val := tf.Text()
                         cv.ArgVals["{PromptString1}"] = val
                         CmdPrompt1Vals["Commit"] = val
-                        CmdNoUserPrompt = true                     // don't re-prompt!
-                        cv.ExecCmdName(CmdName(cmdnm), true, true) // must be wait
-                        cv.SaveProjectIfExists(true)               // saveall
+                        CmdNoUserPrompt = true         // don't re-prompt!
+                        cv.ExecCmdName(CmdName(cmdnm)) // must be wait
+                        cv.SaveProjectIfExists(true)   // saveall
                         cv.UpdateFiles()
                 }</span>)
         })
@@ -5297,9 +5292,9 @@ func CommandMenu(fn *filetree.Node) func(mm *core.Scene) <span class="cov0" titl
                                         bt.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
                                                 // e.SetHandled() // note: this allows menu to stay open :)
                                                 cmd := CmdName(cmdNm)
-                                                cv.CmdHistory.Add(cmd)         // only save commands executed via chooser
-                                                cv.SaveAllCheck(true, func() </span><span class="cov0" title="0">{ // true = cancel option
-                                                        cv.ExecCmdNameFileNode(fn, cmd, true, true) // sel, clear
+                                                cv.CmdHistory.Add(cmd) // only save commands executed via chooser
+                                                cv.SaveAllCheck(true, func() </span><span class="cov0" title="0">{
+                                                        cv.ExecCmdNameFileNode(fn, cmd)
                                                 }</span>)
                                         })
                                         <span class="cov0" title="0">if cmdNm == lastCmd </span><span class="cov0" title="0">{
@@ -6794,7 +6789,7 @@ func (cv *Code) DiffFileNode(fna *filetree.Node, fnmB core.Filename) <span class
                 return
         }</span>
         <span class="cov0" title="0">dif := fna.Buffer.DiffBuffersUnified(fnb.Buffer, 3)
-        cbuf, _, _ := cv.RecycleCmdTab("Diffs", true, true)
+        cbuf, _, _ := cv.RecycleCmdTab("Diffs")
         cbuf.SetText(dif)
         cbuf.AutoScrollViews()
 
@@ -7322,7 +7317,7 @@ func (cv *Code) RunPostCmdsFileNode(fn *filetree.Node) bool <span class="cov0" t
         lang := fn.Info.Known
         if lopt, has := AvailableLangs[lang]; has </span><span class="cov0" title="0">{
                 if len(lopt.PostSaveCmds) &gt; 0 </span><span class="cov0" title="0">{
-                        cv.ExecCmdsFileNode(fn, lopt.PostSaveCmds, false, true) // no select, yes clear
+                        cv.ExecCmdsFileNode(fn, lopt.PostSaveCmds)
                         fn.Buffer.Revert()
                         return true
                 }</span>
@@ -7652,7 +7647,7 @@ func (cv *Code) FileNodeRunExe(fn *filetree.Node) <span class="cov0" title="0">{
         cmd, _, ok := AvailableCommands.CmdByName(CmdName("Build: Run Prompt"), true)
         if ok </span><span class="cov0" title="0">{
                 cv.ArgVals.Set(string(fn.Filepath), &amp;cv.Settings, nil)
-                cbuf, _, _ := cv.RecycleCmdTab(cmd.Name, true, true)
+                cbuf, _, _ := cv.RecycleCmdTab(cmd.Name)
                 cmd.Run(cv, cbuf)
         }</span>
 }
@@ -7668,7 +7663,7 @@ func (cv *Code) FileNodeOpened(fn *filetree.Node) <span class="cov0" title="0">{
                 return</span>
         case fileinfo.Font, fileinfo.Video, fileinfo.Model, fileinfo.Audio, fileinfo.Sheet, fileinfo.Bin,
                 fileinfo.Archive, fileinfo.Image:<span class="cov0" title="0">
-                cv.ExecCmdNameFileNode(fn, CmdName("File: Open"), true, true) // sel, clear
+                cv.ExecCmdNameFileNode(fn, CmdName("File: Open"))
                 return</span>
         }
 
@@ -7684,7 +7679,7 @@ func (cv *Code) FileNodeOpened(fn *filetree.Node) <span class="cov0" title="0">{
                 }</span>
         }
         <span class="cov0" title="0">if !edit </span><span class="cov0" title="0">{
-                cv.ExecCmdNameFileNode(fn, CmdName("File: Open"), true, true) // sel, clear
+                cv.ExecCmdNameFileNode(fn, CmdName("File: Open"))
                 return
         }</span>
         // program, document, data
@@ -7810,7 +7805,7 @@ func (fn *FileNode) ExecCmdFile() <span class="cov0" title="0">{ //types:add
 func (fn *FileNode) ExecCmdNameFile(cmdNm string) <span class="cov0" title="0">{
         ge, ok := ParentCode(fn.This)
         if ok </span><span class="cov0" title="0">{
-                ge.ExecCmdNameFileNode(&amp;fn.Node, CmdName(cmdNm), true, true)
+                ge.ExecCmdNameFileNode(&amp;fn.Node, CmdName(cmdNm))
         }</span>
 }
 
@@ -9047,17 +9042,16 @@ func (cv *Code) SelectTabByName(name string) core.Widget <span class="cov0" titl
         <span class="cov0" title="0">return tv.SelectTabByName(name)</span>
 }
 
-// RecycleTabTextEditor returns a tab with given
-// name, first by looking for an existing one, and if not found, making a new
-// one with a TextEditor in it.  if sel, then select it.
-// returns widget
-func (cv *Code) RecycleTabTextEditor(name string, sel bool, buf *texteditor.Buffer) *texteditor.Editor <span class="cov0" title="0">{
+// RecycleTabTextEditor returns a text editor in a tab with the given name,
+// first by looking for an existing one, and if not found, making a new
+// one with a text editor in it.
+func (cv *Code) RecycleTabTextEditor(name string, buf *texteditor.Buffer) *texteditor.Editor <span class="cov0" title="0">{
         tv := cv.Tabs()
         if tv == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
 
-        <span class="cov0" title="0">fr := tv.RecycleTab(name, sel)
+        <span class="cov0" title="0">fr := tv.RecycleTab(name)
         if fr.HasChildren() </span><span class="cov0" title="0">{
                 return fr.Child(0).(*texteditor.Editor)
         }</span>
@@ -11162,8 +11156,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-// CodeType is the [types.Type] for [Code]
-var CodeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.Code", IDName: "code", Doc: "Code is the core editor and tab viewer widget for the Code system. The\ndefault view has a tree browser of files on the left, editor panels in the\nmiddle, and a tabbed viewer on the right.", Methods: []types.Method{{Name: "MakeToolbar", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"p"}}, {Name: "UpdateFiles", Doc: "UpdateFiles updates the list of files saved in project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenRecent", Doc: "OpenRecent opens a recently used file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "OpenFile", Doc: "OpenFile opens file in an open project if it has the same path as the file\nor in a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}}, {Name: "OpenPath", Doc: "OpenPath creates a new project by opening given path, which can either be a\nspecific file or a folder containing multiple files of interest -- opens in\ncurrent Code object if it is empty, or otherwise opens a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path"}, Returns: []string{"Code"}}, {Name: "OpenProject", Doc: "OpenProject opens .code project file and its settings from given filename, in a standard\ntoml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"Code"}}, {Name: "NewProject", Doc: "NewProject creates a new project at given path, making a new folder in that\npath -- all Code projects are essentially defined by a path to a folder\ncontaining files.  If the folder already exists, then use OpenPath.\nCan also specify main language and version control type", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path", "folder", "mainLang", "VersionControl"}, Returns: []string{"Code"}}, {Name: "NewFile", Doc: "NewFile creates a new file in the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVcs"}}, {Name: "SaveProject", Doc: "SaveProject saves project file containing custom project settings, in a\nstandard toml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveProjectAs", Doc: "SaveProjectAs saves project custom settings to given filename, in a standard\ntoml-formatted file\nsaveAllFiles indicates if user should be prompted for saving all files\nreturns true if the user was prompted, false otherwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"bool"}}, {Name: "ExecCmdNameActive", Doc: "ExecCmdNameActive calls given command on current active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"cmdNm"}}, {Name: "ExecCmd", Doc: "ExecCmd pops up a menu to select a command appropriate for the current\nactive text view, and shows output in Tab with name of command", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RunBuild", Doc: "RunBuild runs the BuildCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Run", Doc: "Run runs the RunCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Commit", Doc: "Commit commits the current changes using relevant VCS tool.\nChecks for VCS setting and for unsaved files.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CursorToHistPrev", Doc: "CursorToHistPrev moves back to the previous history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "CursorToHistNext", Doc: "CursorToHistNext moves forward to the next history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReplaceInActive", Doc: "ReplaceInActive does query-replace in active file only", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutRect", Doc: "CutRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopyRect", Doc: "CopyRect copies rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteRect", Doc: "PasteRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RegisterCopy", Doc: "RegisterCopy saves current selection in active text view\nto register of given name returns true if saved.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"regNm"}}, {Name: "RegisterPaste", Doc: "RegisterPaste prompts user for available registers,\nand pastes selected one into active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"ctx"}}, {Name: "CommentOut", Doc: "CommentOut comments-out selected lines in active text view\nand uncomments if already commented\nIf multiple lines are selected and any line is uncommented all will be commented", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "Indent", Doc: "Indent indents selected lines in active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReCase", Doc: "ReCase replaces currently selected text in current active view with given case", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"c"}, Returns: []string{"string"}}, {Name: "JoinParaLines", Doc: "JoinParaLines merges sequences of lines with hard returns forming paragraphs,\nseparated by blank lines, into a single line per paragraph,\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "TabsToSpaces", Doc: "TabsToSpaces converts tabs to spaces\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SpacesToTabs", Doc: "SpacesToTabs converts spaces to tabs\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffFiles", Doc: "DiffFiles shows the differences between two given files\nin side-by-side DiffEditor and in the console as a context diff.\nIt opens the files as file nodes and uses existing contents if open already.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnmA", "fnmB"}}, {Name: "DiffFileNode", Doc: "DiffFileNode shows the differences between given file node as the A file,\nand another given file as the B file,\nin side-by-side DiffEditor and in the console as a context diff.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fna", "fnmB"}}, {Name: "CountWords", Doc: "CountWords counts number of words (and lines) in active file\nreturns a string report thereof.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "CountWordsRegion", Doc: "CountWordsRegion counts number of words (and lines) in selected region in file\nif no selection, returns numbers for entire file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "SaveActiveView", Doc: "SaveActiveView saves the contents of the currently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveActiveViewAs", Doc: "SaveActiveViewAs save with specified filename the contents of the\ncurrently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "RevertActiveView", Doc: "RevertActiveView revert active view to saved version", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseActiveView", Doc: "CloseActiveView closes the buffer associated with active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "NextViewFile", Doc: "NextViewFile sets the next text view to view given file name -- include as\nmuch of name as possible to disambiguate -- will use the first matching --\nif already being viewed, that is activated -- returns texteditor and its\nindex, false if not found", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "ViewFile", Doc: "ViewFile views file in an existing TextEditor if it is already viewing that\nfile, otherwise opens ViewFileNode in active buffer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "CloneActiveView", Doc: "CloneActiveView sets the next text view to view the same file currently being vieweds\nin the active view. returns text view and index", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"TextEditor", "int"}}, {Name: "SaveAll", Doc: "SaveAll saves all of the open filenodes to their current file names\nand saves the project state if it has been saved before (i.e., the .code file exists)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusNextPanel", Doc: "FocusNextPanel moves the keyboard focus to the next panel to the right", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusPrevPanel", Doc: "FocusPrevPanel moves the keyboard focus to the previous panel to the left", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "EditProjectSettings", Doc: "EditProjectSettings allows editing of project settings (settings specific to this project)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SplitsSetView", Doc: "SplitsSetView sets split view splitters to given named setting", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSave", Doc: "SplitsSave saves current splitter settings to named splitter settings under\nexisting name, and saves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSaveAs", Doc: "SplitsSaveAs saves current splitter settings to new named splitter settings, and\nsaves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name", "desc"}}, {Name: "SplitsEdit", Doc: "SplitsEdit opens the SplitsView editor to customize saved splitter settings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Find", Doc: "Find does Find / Replace in files, using given options and filters -- opens up a\nmain tab with the results and further controls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"find", "repl", "ignoreCase", "regExp", "loc", "langs"}}, {Name: "Spell", Doc: "Spell checks spelling in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Symbols", Doc: "Symbols displays the Symbols of a file or package", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Debug", Doc: "Debug starts the debugger on the RunExec executable.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugTest", Doc: "DebugTest runs the debugger using testing mode in current active texteditor path", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugAttach", Doc: "DebugAttach runs the debugger by attaching to an already-running process.\npid is the process id to attach to.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"pid"}}, {Name: "VCSUpdateAll", Doc: "VCSUpdateAll does an Update (e.g., Pull) on all VCS repositories within\nthe open tree nodes in FileTree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "VCSLog", Doc: "VCSLog shows the VCS log of commits in this project,\nin an interactive browser from which any revisions can be\ncompared and diffs browsed.\nIf since is non-empty, it should be a date-like expression\nthat the VCS will understand, such as 1/1/2020, yesterday,\nlast year, etc.  SVN only understands a number as a maximum\nnumber of items to return.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"since"}, Returns: []string{"Log", "error"}}, {Name: "OpenConsoleTab", Doc: "OpenConsoleTab opens a main tab displaying console output (stdout, stderr)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ChooseRunExec", Doc: "ChooseRunExec selects the executable to run for the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"exePath"}}, {Name: "HelpWiki", Doc: "HelpWiki opens wiki page for code on github", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "ProjectRoot", Doc: "root directory for the project -- all projects must be organized within a top-level root directory, with all the files therein constituting the scope of the project -- by default it is the path for ProjectFilename"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code configuration information in a .code file (optional)"}, {Name: "ActiveFilename", Doc: "filename of the currently active texteditor"}, {Name: "ActiveLang", Doc: "language for current active filename"}, {Name: "ActiveVCS", Doc: "VCS repo for current active filename"}, {Name: "ActiveVCSInfo", Doc: "VCS info for current active filename (typically branch or revision) -- for status"}, {Name: "Changed", Doc: "has the root changed?  we receive update signals from root for changes"}, {Name: "StatusMessage", Doc: "the last status update message"}, {Name: "LastSaveTStamp", Doc: "timestamp for when a file was last saved -- provides dirty state for various updates including rebuilding in debugger"}, {Name: "Files", Doc: "all the files in the project directory and subdirectories"}, {Name: "ActiveTextEditorIndex", Doc: "index of the currently active texteditor -- new files will be viewed in other views if available"}, {Name: "OpenNodes", Doc: "list of open nodes, most recent first"}, {Name: "CmdBufs", Doc: "the command buffers for commands run in this project"}, {Name: "CmdHistory", Doc: "history of commands executed in this session"}, {Name: "RunningCmds", Doc: "currently running commands in this project"}, {Name: "ArgVals", Doc: "current arg var vals"}, {Name: "Settings", Doc: "settings for this project -- this is what is saved in a .code project file"}, {Name: "CurDbg", Doc: "current debug view"}, {Name: "KeySeq1", Doc: "first key in sequence if needs2 key pressed"}, {Name: "UpdateMu", Doc: "mutex for protecting overall updates to Code"}}, Instance: &amp;Code{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.Code", IDName: "code", Doc: "Code is the core editor and tab viewer widget for the Code system. The\ndefault view has a tree browser of files on the left, editor panels in the\nmiddle, and a tabbed viewer on the right.", Methods: []types.Method{{Name: "MakeToolbar", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"p"}}, {Name: "UpdateFiles", Doc: "UpdateFiles updates the list of files saved in project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenRecent", Doc: "OpenRecent opens a recently used file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "OpenFile", Doc: "OpenFile opens file in an open project if it has the same path as the file\nor in a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}}, {Name: "OpenPath", Doc: "OpenPath creates a new project by opening given path, which can either be a\nspecific file or a folder containing multiple files of interest -- opens in\ncurrent Code object if it is empty, or otherwise opens a new window.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path"}, Returns: []string{"Code"}}, {Name: "OpenProject", Doc: "OpenProject opens .code project file and its settings from given filename, in a standard\ntoml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"Code"}}, {Name: "NewProject", Doc: "NewProject creates a new project at given path, making a new folder in that\npath -- all Code projects are essentially defined by a path to a folder\ncontaining files.  If the folder already exists, then use OpenPath.\nCan also specify main language and version control type", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"path", "folder", "mainLang", "VersionControl"}, Returns: []string{"Code"}}, {Name: "NewFile", Doc: "NewFile creates a new file in the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename", "addToVcs"}}, {Name: "SaveProject", Doc: "SaveProject saves project file containing custom project settings, in a\nstandard toml-formatted file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveProjectAs", Doc: "SaveProjectAs saves project custom settings to given filename, in a standard\ntoml-formatted file\nsaveAllFiles indicates if user should be prompted for saving all files\nreturns true if the user was prompted, false otherwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"bool"}}, {Name: "ExecCmdNameActive", Doc: "ExecCmdNameActive calls given command on current active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"cmdNm"}}, {Name: "ExecCmd", Doc: "ExecCmd pops up a menu to select a command appropriate for the current\nactive text view, and shows output in Tab with name of command", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RunBuild", Doc: "RunBuild runs the BuildCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Run", Doc: "Run runs the RunCmds set for this project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Commit", Doc: "Commit commits the current changes using relevant VCS tool.\nChecks for VCS setting and for unsaved files.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CursorToHistPrev", Doc: "CursorToHistPrev moves back to the previous history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "CursorToHistNext", Doc: "CursorToHistNext moves forward to the next history item.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReplaceInActive", Doc: "ReplaceInActive does query-replace in active file only", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutRect", Doc: "CutRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopyRect", Doc: "CopyRect copies rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteRect", Doc: "PasteRect cuts rectangle in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "RegisterCopy", Doc: "RegisterCopy saves current selection in active text view\nto register of given name returns true if saved.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"regNm"}}, {Name: "RegisterPaste", Doc: "RegisterPaste prompts user for available registers,\nand pastes selected one into active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"ctx"}}, {Name: "CommentOut", Doc: "CommentOut comments-out selected lines in active text view\nand uncomments if already commented\nIf multiple lines are selected and any line is uncommented all will be commented", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "Indent", Doc: "Indent indents selected lines in active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"bool"}}, {Name: "ReCase", Doc: "ReCase replaces currently selected text in current active view with given case", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"c"}, Returns: []string{"string"}}, {Name: "JoinParaLines", Doc: "JoinParaLines merges sequences of lines with hard returns forming paragraphs,\nseparated by blank lines, into a single line per paragraph,\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "TabsToSpaces", Doc: "TabsToSpaces converts tabs to spaces\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SpacesToTabs", Doc: "SpacesToTabs converts spaces to tabs\nfor given selected region (full text if no selection)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffFiles", Doc: "DiffFiles shows the differences between two given files\nin side-by-side DiffEditor and in the console as a context diff.\nIt opens the files as file nodes and uses existing contents if open already.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnmA", "fnmB"}}, {Name: "DiffFileNode", Doc: "DiffFileNode shows the differences between given file node as the A file,\nand another given file as the B file,\nin side-by-side DiffEditor and in the console as a context diff.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fna", "fnmB"}}, {Name: "CountWords", Doc: "CountWords counts number of words (and lines) in active file\nreturns a string report thereof.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "CountWordsRegion", Doc: "CountWordsRegion counts number of words (and lines) in selected region in file\nif no selection, returns numbers for entire file.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "SaveActiveView", Doc: "SaveActiveView saves the contents of the currently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveActiveViewAs", Doc: "SaveActiveViewAs save with specified filename the contents of the\ncurrently active texteditor", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}}, {Name: "RevertActiveView", Doc: "RevertActiveView revert active view to saved version", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CloseActiveView", Doc: "CloseActiveView closes the buffer associated with active view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "NextViewFile", Doc: "NextViewFile sets the next text view to view given file name -- include as\nmuch of name as possible to disambiguate -- will use the first matching --\nif already being viewed, that is activated -- returns texteditor and its\nindex, false if not found", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "ViewFile", Doc: "ViewFile views file in an existing TextEditor if it is already viewing that\nfile, otherwise opens ViewFileNode in active buffer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"TextEditor", "int", "bool"}}, {Name: "CloneActiveView", Doc: "CloneActiveView sets the next text view to view the same file currently being vieweds\nin the active view. returns text view and index", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"TextEditor", "int"}}, {Name: "SaveAll", Doc: "SaveAll saves all of the open filenodes to their current file names\nand saves the project state if it has been saved before (i.e., the .code file exists)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusNextPanel", Doc: "FocusNextPanel moves the keyboard focus to the next panel to the right", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "FocusPrevPanel", Doc: "FocusPrevPanel moves the keyboard focus to the previous panel to the left", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "EditProjectSettings", Doc: "EditProjectSettings allows editing of project settings (settings specific to this project)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SplitsSetView", Doc: "SplitsSetView sets split view splitters to given named setting", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSave", Doc: "SplitsSave saves current splitter settings to named splitter settings under\nexisting name, and saves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"split"}}, {Name: "SplitsSaveAs", Doc: "SplitsSaveAs saves current splitter settings to new named splitter settings, and\nsaves to prefs file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"name", "desc"}}, {Name: "SplitsEdit", Doc: "SplitsEdit opens the SplitsView editor to customize saved splitter settings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Find", Doc: "Find does Find / Replace in files, using given options and filters -- opens up a\nmain tab with the results and further controls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"find", "repl", "ignoreCase", "regExp", "loc", "langs"}}, {Name: "Spell", Doc: "Spell checks spelling in active text view", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Symbols", Doc: "Symbols displays the Symbols of a file or package", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Debug", Doc: "Debug starts the debugger on the RunExec executable.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugTest", Doc: "DebugTest runs the debugger using testing mode in current active texteditor path", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DebugAttach", Doc: "DebugAttach runs the debugger by attaching to an already-running process.\npid is the process id to attach to.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"pid"}}, {Name: "VCSUpdateAll", Doc: "VCSUpdateAll does an Update (e.g., Pull) on all VCS repositories within\nthe open tree nodes in FileTree.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "VCSLog", Doc: "VCSLog shows the VCS log of commits in this project,\nin an interactive browser from which any revisions can be\ncompared and diffs browsed.\nIf since is non-empty, it should be a date-like expression\nthat the VCS will understand, such as 1/1/2020, yesterday,\nlast year, etc.  SVN only understands a number as a maximum\nnumber of items to return.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"since"}, Returns: []string{"Log", "error"}}, {Name: "OpenConsoleTab", Doc: "OpenConsoleTab opens a main tab displaying console output (stdout, stderr)", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ChooseRunExec", Doc: "ChooseRunExec selects the executable to run for the project", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"exePath"}}, {Name: "HelpWiki", Doc: "HelpWiki opens wiki page for code on github", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "ProjectRoot", Doc: "root directory for the project -- all projects must be organized within a top-level root directory, with all the files therein constituting the scope of the project -- by default it is the path for ProjectFilename"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code configuration information in a .code file (optional)"}, {Name: "ActiveFilename", Doc: "filename of the currently active texteditor"}, {Name: "ActiveLang", Doc: "language for current active filename"}, {Name: "ActiveVCS", Doc: "VCS repo for current active filename"}, {Name: "ActiveVCSInfo", Doc: "VCS info for current active filename (typically branch or revision) -- for status"}, {Name: "Changed", Doc: "has the root changed?  we receive update signals from root for changes"}, {Name: "StatusMessage", Doc: "the last status update message"}, {Name: "LastSaveTStamp", Doc: "timestamp for when a file was last saved -- provides dirty state for various updates including rebuilding in debugger"}, {Name: "Files", Doc: "all the files in the project directory and subdirectories"}, {Name: "ActiveTextEditorIndex", Doc: "index of the currently active texteditor -- new files will be viewed in other views if available"}, {Name: "OpenNodes", Doc: "list of open nodes, most recent first"}, {Name: "CmdBufs", Doc: "the command buffers for commands run in this project"}, {Name: "CmdHistory", Doc: "history of commands executed in this session"}, {Name: "RunningCmds", Doc: "currently running commands in this project"}, {Name: "ArgVals", Doc: "current arg var vals"}, {Name: "Settings", Doc: "settings for this project -- this is what is saved in a .code project file"}, {Name: "CurDbg", Doc: "current debug view"}, {Name: "KeySeq1", Doc: "first key in sequence if needs2 key pressed"}, {Name: "UpdateMu", Doc: "mutex for protecting overall updates to Code"}}, Instance: &amp;Code{}})
 
 // NewCode returns a new [Code] with the given optional parent:
 // Code is the core editor and tab viewer widget for the Code system. The
@@ -11191,8 +11184,7 @@ func (t *Code) SetStatusMessage(v string) *Code <span class="cov0" title="0">{ t
 // list of open nodes, most recent first
 func (t *Code) SetOpenNodes(v OpenNodes) *Code <span class="cov0" title="0">{ t.OpenNodes = v; return t }</span>
 
-// DebugPanelType is the [types.Type] for [DebugPanel]
-var DebugPanelType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.DebugPanel", IDName: "debug-panel", Doc: "DebugPanel is the debugger panel.", Methods: []types.Method{{Name: "StepOver", Doc: "StepOver continues to the next source line, not entering function calls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "StepInto", Doc: "StepInto continues to the next source line, entering function calls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "StepOut", Doc: "StepOut continues to the return point of the current function.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SingleStep", Doc: "StepSingle steps a single CPU instruction.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Stop", Doc: "Stop stops a running process.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ListGlobalVars", Doc: "ListGlobalVars lists global vars matching the given optional filter.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filter"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Sup", Doc: "supported file type to determine debugger"}, {Name: "ExePath", Doc: "path to executable / dir to debug"}, {Name: "DbgTime", Doc: "time when dbg was last restarted"}, {Name: "Dbg", Doc: "the debugger"}, {Name: "State", Doc: "all relevant debug state info"}, {Name: "CurFileLoc", Doc: "current ShowFile location -- cleared before next one or run"}, {Name: "BBreaks", Doc: "backup breakpoints list -- to track deletes"}, {Name: "OutputBuffer", Doc: "output from the debugger"}, {Name: "Code", Doc: "parent code project"}}, Instance: &amp;DebugPanel{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.DebugPanel", IDName: "debug-panel", Doc: "DebugPanel is the debugger panel.", Methods: []types.Method{{Name: "StepOver", Doc: "StepOver continues to the next source line, not entering function calls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "StepInto", Doc: "StepInto continues to the next source line, entering function calls.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "StepOut", Doc: "StepOut continues to the return point of the current function.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SingleStep", Doc: "StepSingle steps a single CPU instruction.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Stop", Doc: "Stop stops a running process.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ListGlobalVars", Doc: "ListGlobalVars lists global vars matching the given optional filter.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filter"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Sup", Doc: "supported file type to determine debugger"}, {Name: "ExePath", Doc: "path to executable / dir to debug"}, {Name: "DbgTime", Doc: "time when dbg was last restarted"}, {Name: "Dbg", Doc: "the debugger"}, {Name: "State", Doc: "all relevant debug state info"}, {Name: "CurFileLoc", Doc: "current ShowFile location -- cleared before next one or run"}, {Name: "BBreaks", Doc: "backup breakpoints list -- to track deletes"}, {Name: "OutputBuffer", Doc: "output from the debugger"}, {Name: "Code", Doc: "parent code project"}}, Instance: &amp;DebugPanel{}})
 
 // NewDebugPanel returns a new [DebugPanel] with the given optional parent:
 // DebugPanel is the debugger panel.
@@ -11210,8 +11202,7 @@ func (t *DebugPanel) SetExePath(v string) *DebugPanel <span class="cov0" title="
 // time when dbg was last restarted
 func (t *DebugPanel) SetDbgTime(v time.Time) *DebugPanel <span class="cov0" title="0">{ t.DbgTime = v; return t }</span>
 
-// VarViewType is the [types.Type] for [VarView]
-var VarViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.VarView", IDName: "var-view", Doc: "VarView shows a debug variable in an inspector-like framework,\nwith sub-variables in a tree.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Var", Doc: "variable being edited"}, {Name: "SelectVar"}, {Name: "FrameInfo", Doc: "frame info"}, {Name: "DbgView", Doc: "parent DebugPanel"}}, Instance: &amp;VarView{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.VarView", IDName: "var-view", Doc: "VarView shows a debug variable in an inspector-like framework,\nwith sub-variables in a tree.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Var", Doc: "variable being edited"}, {Name: "SelectVar"}, {Name: "FrameInfo", Doc: "frame info"}, {Name: "DbgView", Doc: "parent DebugPanel"}}, Instance: &amp;VarView{}})
 
 // NewVarView returns a new [VarView] with the given optional parent:
 // VarView shows a debug variable in an inspector-like framework,
@@ -11222,15 +11213,13 @@ func NewVarView(parent ...tree.Node) *VarView <span class="cov0" title="0">{ ret
 // parent DebugPanel
 func (t *VarView) SetDbgView(v *DebugPanel) *VarView <span class="cov0" title="0">{ t.DbgView = v; return t }</span>
 
-// FileNodeType is the [types.Type] for [FileNode]
-var FileNodeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.FileNode", IDName: "file-node", Doc: "FileNode is Code version of FileNode for FileTree", Methods: []types.Method{{Name: "ExecCmdFile", Doc: "ExecCmdFile pops up a menu to select a command appropriate for the given node,\nand shows output in MainTab with name of command", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "EditFiles", Doc: "EditFiles calls EditFile on selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SetRunExecs", Doc: "SetRunExecs sets executable as the RunExec executable that will be run with Run / Debug buttons", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Node"}}, Instance: &amp;FileNode{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.FileNode", IDName: "file-node", Doc: "FileNode is Code version of FileNode for FileTree", Methods: []types.Method{{Name: "ExecCmdFile", Doc: "ExecCmdFile pops up a menu to select a command appropriate for the given node,\nand shows output in MainTab with name of command", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "EditFiles", Doc: "EditFiles calls EditFile on selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SetRunExecs", Doc: "SetRunExecs sets executable as the RunExec executable that will be run with Run / Debug buttons", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Node"}}, Instance: &amp;FileNode{}})
 
 // NewFileNode returns a new [FileNode] with the given optional parent:
 // FileNode is Code version of FileNode for FileTree
 func NewFileNode(parent ...tree.Node) *FileNode <span class="cov0" title="0">{ return tree.New[FileNode](parent...) }</span>
 
-// FindPanelType is the [types.Type] for [FindPanel]
-var FindPanelType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.FindPanel", IDName: "find-panel", Doc: "FindPanel is a find / replace widget that displays results in a [TextEditor]\nand has a toolbar for controlling find / replace process.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "Time", Doc: "time of last find"}, {Name: "Re", Doc: "compiled regexp"}}, Instance: &amp;FindPanel{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.FindPanel", IDName: "find-panel", Doc: "FindPanel is a find / replace widget that displays results in a [TextEditor]\nand has a toolbar for controlling find / replace process.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "Time", Doc: "time of last find"}, {Name: "Re", Doc: "compiled regexp"}}, Instance: &amp;FindPanel{}})
 
 // NewFindPanel returns a new [FindPanel] with the given optional parent:
 // FindPanel is a find / replace widget that displays results in a [TextEditor]
@@ -11255,8 +11244,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.FileSett
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.ProjectSettings", IDName: "project-settings", Doc: "ProjectSettings are the settings for saving for a project. This IS the project file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Open", Doc: "Open open from file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Save", Doc: "Save save to file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Fields: []types.Field{{Name: "Files", Doc: "file picker settings"}, {Name: "Editor", Doc: "editor settings"}, {Name: "SplitName", Doc: "current named-split config in use for configuring the splitters"}, {Name: "MainLang", Doc: "the language associated with the most frequently encountered file\nextension in the file tree -- can be manually set here as well"}, {Name: "VersionControl", Doc: "the type of version control system used in this project (git, svn, etc).\nfilters commands available"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code\nconfiguration information in a .code file (optional)"}, {Name: "ProjectRoot", Doc: "root directory for the project. all projects must be organized within\na top-level root directory, with all the files therein constituting\nthe scope of the project. By default it is the path for ProjectFilename"}, {Name: "GoMod", Doc: "if true, use Go modules, otherwise use GOPATH -- this sets your effective GO111MODULE environment variable accordingly, dynamically -- updated by toolbar checkbox, dynamically"}, {Name: "BuildCmds", Doc: "command(s) to run for main Build button"}, {Name: "BuildDir", Doc: "build directory for main Build button -- set this to the directory where you want to build the main target for this project -- avail as {BuildDir} in commands"}, {Name: "BuildTarg", Doc: "build target for main Build button, if relevant for your  BuildCmds"}, {Name: "RunExec", Doc: "executable to run for this project via main Run button -- called by standard Run Project command"}, {Name: "RunCmds", Doc: "command(s) to run for main Run button (typically Run Project)"}, {Name: "Debug", Doc: "custom debugger parameters for this project"}, {Name: "Find", Doc: "saved find params"}, {Name: "Symbols", Doc: "saved structure params"}, {Name: "Dirs", Doc: "directory properties"}, {Name: "Register", Doc: "last register used"}, {Name: "Splits", Doc: "current splitter splits"}}})
 
-// SpellPanelType is the [types.Type] for [SpellPanel]
-var SpellPanelType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SpellPanel", IDName: "spell-panel", Doc: "SpellPanel is a widget that displays results of a spell check.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "Text", Doc: "texteditor that we're spell-checking"}, {Name: "Errs", Doc: "current spelling errors"}, {Name: "CurLn", Doc: "current line in text we're on"}, {Name: "CurIndex", Doc: "current index in Errs we're on"}, {Name: "UnkLex", Doc: "current unknown lex token"}, {Name: "UnkWord", Doc: "current unknown word"}, {Name: "Suggest", Doc: "a list of suggestions from spell checker"}, {Name: "LastAction", Doc: "last user action (ignore, change, learn)"}}, Instance: &amp;SpellPanel{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SpellPanel", IDName: "spell-panel", Doc: "SpellPanel is a widget that displays results of a spell check.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "Text", Doc: "texteditor that we're spell-checking"}, {Name: "Errs", Doc: "current spelling errors"}, {Name: "CurLn", Doc: "current line in text we're on"}, {Name: "CurIndex", Doc: "current index in Errs we're on"}, {Name: "UnkLex", Doc: "current unknown lex token"}, {Name: "UnkWord", Doc: "current unknown word"}, {Name: "Suggest", Doc: "a list of suggestions from spell checker"}, {Name: "LastAction", Doc: "last user action (ignore, change, learn)"}}, Instance: &amp;SpellPanel{}})
 
 // NewSpellPanel returns a new [SpellPanel] with the given optional parent:
 // SpellPanel is a widget that displays results of a spell check.
@@ -11298,8 +11286,7 @@ func (t *SpellPanel) SetSuggest(v ...string) *SpellPanel <span class="cov0" titl
 // last user action (ignore, change, learn)
 func (t *SpellPanel) SetLastAction(v *core.Button) *SpellPanel <span class="cov0" title="0">{ t.LastAction = v; return t }</span>
 
-// SymbolsPanelType is the [types.Type] for [SymbolsPanel]
-var SymbolsPanelType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SymbolsPanel", IDName: "symbols-panel", Doc: "SymbolsPanel is a widget that displays results of a file or package parse of symbols.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "SymParams", Doc: "params for structure display"}, {Name: "Syms", Doc: "all the symbols for the file or package in a tree"}, {Name: "Match", Doc: "only show symbols that match this string"}}, Instance: &amp;SymbolsPanel{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SymbolsPanel", IDName: "symbols-panel", Doc: "SymbolsPanel is a widget that displays results of a file or package parse of symbols.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "SymParams", Doc: "params for structure display"}, {Name: "Syms", Doc: "all the symbols for the file or package in a tree"}, {Name: "Match", Doc: "only show symbols that match this string"}}, Instance: &amp;SymbolsPanel{}})
 
 // NewSymbolsPanel returns a new [SymbolsPanel] with the given optional parent:
 // SymbolsPanel is a widget that displays results of a file or package parse of symbols.
@@ -11321,8 +11308,7 @@ func (t *SymbolsPanel) SetSyms(v *SymNode) *SymbolsPanel <span class="cov0" titl
 // only show symbols that match this string
 func (t *SymbolsPanel) SetMatch(v string) *SymbolsPanel <span class="cov0" title="0">{ t.Match = v; return t }</span>
 
-// SymNodeType is the [types.Type] for [SymNode]
-var SymNodeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SymNode", IDName: "sym-node", Doc: "SymNode represents a language symbol -- the name of the node is\nthe name of the symbol. Some symbols, e.g. type have children", Embeds: []types.Field{{Name: "NodeBase"}}, Fields: []types.Field{{Name: "Symbol", Doc: "the symbol"}}, Instance: &amp;SymNode{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SymNode", IDName: "sym-node", Doc: "SymNode represents a language symbol -- the name of the node is\nthe name of the symbol. Some symbols, e.g. type have children", Embeds: []types.Field{{Name: "NodeBase"}}, Fields: []types.Field{{Name: "Symbol", Doc: "the symbol"}}, Instance: &amp;SymNode{}})
 
 // NewSymNode returns a new [SymNode] with the given optional parent:
 // SymNode represents a language symbol -- the name of the node is
@@ -11333,15 +11319,13 @@ func NewSymNode(parent ...tree.Node) *SymNode <span class="cov0" title="0">{ ret
 // the symbol
 func (t *SymNode) SetSymbol(v syms.Symbol) *SymNode <span class="cov0" title="0">{ t.Symbol = v; return t }</span>
 
-// SymTreeType is the [types.Type] for [SymTree]
-var SymTreeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SymTree", IDName: "sym-tree", Doc: "SymTree is a Tree that knows how to operate on FileNode nodes", Embeds: []types.Field{{Name: "Tree"}}, Instance: &amp;SymTree{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SymTree", IDName: "sym-tree", Doc: "SymTree is a Tree that knows how to operate on FileNode nodes", Embeds: []types.Field{{Name: "Tree"}}, Instance: &amp;SymTree{}})
 
 // NewSymTree returns a new [SymTree] with the given optional parent:
 // SymTree is a Tree that knows how to operate on FileNode nodes
 func NewSymTree(parent ...tree.Node) *SymTree <span class="cov0" title="0">{ return tree.New[SymTree](parent...) }</span>
 
-// TextEditorType is the [types.Type] for [TextEditor]
-var TextEditorType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.TextEditor", IDName: "text-editor", Doc: "TextEditor is the Code-specific version of the TextEditor, with support for\nsetting / clearing breakpoints, etc", Embeds: []types.Field{{Name: "Editor"}}, Fields: []types.Field{{Name: "Code"}}, Instance: &amp;TextEditor{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.TextEditor", IDName: "text-editor", Doc: "TextEditor is the Code-specific version of the TextEditor, with support for\nsetting / clearing breakpoints, etc", Embeds: []types.Field{{Name: "Editor"}}, Fields: []types.Field{{Name: "Code"}}, Instance: &amp;TextEditor{}})
 
 // NewTextEditor returns a new [TextEditor] with the given optional parent:
 // TextEditor is the Code-specific version of the TextEditor, with support for
@@ -11351,8 +11335,7 @@ func NewTextEditor(parent ...tree.Node) *TextEditor <span class="cov0" title="0"
 // SetCode sets the [TextEditor.Code]
 func (t *TextEditor) SetCode(v *Code) *TextEditor <span class="cov0" title="0">{ t.Code = v; return t }</span>
 
-// CmdButtonType is the [types.Type] for [CmdButton]
-var CmdButtonType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.CmdButton", IDName: "cmd-button", Doc: "CmdButton represents a [CmdName] value with a button that opens a [CmdView].", Embeds: []types.Field{{Name: "Button"}}, Instance: &amp;CmdButton{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.CmdButton", IDName: "cmd-button", Doc: "CmdButton represents a [CmdName] value with a button that opens a [CmdView].", Embeds: []types.Field{{Name: "Button"}}, Instance: &amp;CmdButton{}})
 
 // NewCmdButton returns a new [CmdButton] with the given optional parent:
 // CmdButton represents a [CmdName] value with a button that opens a [CmdView].
@@ -11567,8 +11550,8 @@ func (cv *Code) Find(find string, repl string, ignoreCase bool, regExp bool, loc
                 return
         }</span>
 
-        <span class="cov0" title="0">fbuf, _ := cv.RecycleCmdBuf("Find", true)
-        fv := tv.RecycleTabWidget("Find", true, FindPanelType).(*FindPanel)
+        <span class="cov0" title="0">fbuf, _ := cv.RecycleCmdBuf("Find")
+        fv := core.RecycleTabWidget[FindPanel](tv, "Find")
         fv.Time = time.Now()
         fv.UpdateTree()
         ftv := fv.TextEditor()
@@ -11619,7 +11602,7 @@ func (cv *Code) Spell() <span class="cov0" title="0">{ //types:add
                 return
         }</span>
 
-        <span class="cov0" title="0">sv := tv.RecycleTabWidget("Spell", true, SpellPanelType).(*SpellPanel)
+        <span class="cov0" title="0">sv := core.RecycleTabWidget[SpellPanel](tv, "Spell")
         sv.Config(cv, txv)
         sv.Update()
         cv.FocusOnPanel(TabsIndex)</span>
@@ -11636,7 +11619,7 @@ func (cv *Code) Symbols() <span class="cov0" title="0">{ //types:add
                 return
         }</span>
 
-        <span class="cov0" title="0">sv := tv.RecycleTabWidget("Symbols", true, SymbolsPanelType).(*SymbolsPanel)
+        <span class="cov0" title="0">sv := core.RecycleTabWidget[SymbolsPanel](tv, "Symbols")
         sv.Config(cv, cv.Settings.Symbols)
         sv.Update()
         cv.FocusOnPanel(TabsIndex)</span>
@@ -11652,7 +11635,7 @@ func (cv *Code) Debug() <span class="cov0" title="0">{ //types:add
         <span class="cov0" title="0">cv.Settings.Debug.Mode = cdebug.Exec
         exePath := string(cv.Settings.RunExec)
         exe := filepath.Base(exePath)
-        dv := tv.RecycleTabWidget("Debug "+exe, true, DebugPanelType).(*DebugPanel)
+        dv := core.RecycleTabWidget[DebugPanel](tv, "Debug "+exe)
         dv.Config(cv, fileinfo.Go, exePath)
         cv.FocusOnPanel(TabsIndex)
         dv.Update()
@@ -11674,7 +11657,7 @@ func (cv *Code) DebugTest() <span class="cov0" title="0">{ //types:add
         <span class="cov0" title="0">cv.Settings.Debug.Mode = cdebug.Test
         tstPath := string(txv.Buffer.Filename)
         dir := filepath.Base(filepath.Dir(tstPath))
-        dv := tv.RecycleTabWidget("Debug "+dir, true, DebugPanelType).(*DebugPanel)
+        dv := core.RecycleTabWidget[DebugPanel](tv, "Debug "+dir)
         dv.Config(cv, fileinfo.Go, tstPath)
         dv.Update()
         cv.FocusOnPanel(TabsIndex)
@@ -11693,7 +11676,7 @@ func (cv *Code) DebugAttach(pid uint64) <span class="cov0" title="0">{ //types:a
         cv.Settings.Debug.PID = pid
         exePath := string(cv.Settings.RunExec)
         exe := filepath.Base(exePath)
-        dv := tv.RecycleTabWidget("Debug "+exe, true, DebugPanelType).(*DebugPanel)
+        dv := core.RecycleTabWidget[DebugPanel](tv, "Debug "+exe)
         dv.Config(cv, fileinfo.Go, exePath)
         dv.Update()
         cv.FocusOnPanel(TabsIndex)
@@ -11739,7 +11722,7 @@ func (cv *Code) VCSLog(since string) (vcs.Log, error) <span class="cov0" title="
 
 // OpenConsoleTab opens a main tab displaying console output (stdout, stderr)
 func (cv *Code) OpenConsoleTab() <span class="cov0" title="0">{ //types:add
-        ctv := cv.RecycleTabTextEditor("Console", true, nil)
+        ctv := cv.RecycleTabTextEditor("Console", nil)
         if ctv == nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -12671,8 +12654,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-// AppType is the [types.Type] for [App]
-var AppType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.App", IDName: "app", Doc: "App is an email client app.", Methods: []types.Method{{Name: "MoveMessage", Doc: "MoveMessage moves the current message to the given mailbox.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"mailbox"}, Returns: []string{"error"}}, {Name: "Compose", Doc: "Compose pulls up a dialog to send a new message", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SendMessage", Doc: "SendMessage sends the current message", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "AuthToken", Doc: "AuthToken contains the [oauth2.Token] for each account."}, {Name: "AuthClient", Doc: "AuthClient contains the [sasl.Client] authentication for sending messages for each account."}, {Name: "IMAPClient", Doc: "IMAPCLient contains the imap clients for each account."}, {Name: "ComposeMessage", Doc: "ComposeMessage is the current message we are editing"}, {Name: "Cache", Doc: "Cache contains the cache data, keyed by account and then mailbox."}, {Name: "ReadMessage", Doc: "ReadMessage is the current message we are reading"}, {Name: "CurrentEmail", Doc: "The current email account"}, {Name: "CurrentMailbox", Doc: "The current mailbox"}}, Instance: &amp;App{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.App", IDName: "app", Doc: "App is an email client app.", Methods: []types.Method{{Name: "MoveMessage", Doc: "MoveMessage moves the current message to the given mailbox.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"mailbox"}, Returns: []string{"error"}}, {Name: "Compose", Doc: "Compose pulls up a dialog to send a new message", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SendMessage", Doc: "SendMessage sends the current message", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "AuthToken", Doc: "AuthToken contains the [oauth2.Token] for each account."}, {Name: "AuthClient", Doc: "AuthClient contains the [sasl.Client] authentication for sending messages for each account."}, {Name: "IMAPClient", Doc: "IMAPCLient contains the imap clients for each account."}, {Name: "ComposeMessage", Doc: "ComposeMessage is the current message we are editing"}, {Name: "Cache", Doc: "Cache contains the cache data, keyed by account and then mailbox."}, {Name: "ReadMessage", Doc: "ReadMessage is the current message we are reading"}, {Name: "CurrentEmail", Doc: "The current email account"}, {Name: "CurrentMailbox", Doc: "The current mailbox"}}, Instance: &amp;App{}})
 
 // NewApp returns a new [App] with the given optional parent:
 // App is an email client app.
@@ -12680,8 +12662,7 @@ func NewApp(parent ...tree.Node) *App <span class="cov0" title="0">{ return tree
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.SettingsData", IDName: "settings-data", Doc: "SettingsData is the data type for the global Cogent Mail settings.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Embeds: []types.Field{{Name: "SettingsBase"}}, Fields: []types.Field{{Name: "Accounts", Doc: "Accounts are the email accounts the user is signed into."}}})
 
-// AddressTextFieldType is the [types.Type] for [AddressTextField]
-var AddressTextFieldType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.AddressTextField", IDName: "address-text-field", Doc: "AddressTextField represents a [mail.Address] with a [core.TextField].", Embeds: []types.Field{{Name: "TextField"}}, Instance: &amp;AddressTextField{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.AddressTextField", IDName: "address-text-field", Doc: "AddressTextField represents a [mail.Address] with a [core.TextField].", Embeds: []types.Field{{Name: "TextField"}}, Instance: &amp;AddressTextField{}})
 
 // NewAddressTextField returns a new [AddressTextField] with the given optional parent:
 // AddressTextField represents a [mail.Address] with a [core.TextField].
@@ -12952,6 +12933,7 @@ import (
         "cogentcore.org/core/icons"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/tree"
+        "cogentcore.org/core/types"
         "github.com/traefik/yaegi/interp"
         "golang.org/x/exp/maps"
 )
@@ -13015,7 +12997,7 @@ func (br *Browser) Init() <span class="cov0" title="0">{
                                 s.Grow.Set(1, 1)
                         }</span>)
                         <span class="cov0" title="0">tree.AddChildAt(w, "filetree", func(w *filetree.Tree) </span><span class="cov0" title="0">{
-                                w.FileNodeType = FileNodeType
+                                w.FileNodeType = types.For[FileNode]()
                                 // w.OnSelect(func(e events.Event) {
                                 //         e.SetHandled()
                                 //         sels := w.SelectedViews()
@@ -13260,9 +13242,7 @@ import (
 func init() <span class="cov0" title="0">{
         Symbols["cogentcore.org/cogent/numbers/databrowser/databrowser"] = map[string]reflect.Value{
                 // function, constant and variable definitions
-                "BrowserType":        reflect.ValueOf(&amp;BrowserType).Elem(),
                 "CleanCatTSV":        reflect.ValueOf(CleanCatTSV),
-                "FileNodeType":       reflect.ValueOf(&amp;FileNodeType).Elem(),
                 "FirstComment":       reflect.ValueOf(FirstComment),
                 "IsTableFile":        reflect.ValueOf(IsTableFile),
                 "MapTypes":           reflect.ValueOf(&amp;MapTypes).Elem(),
@@ -13314,7 +13294,7 @@ import (
 // all of the rows when done updating the Table, and then call br.Update()
 func (br *Browser) NewTabTensorTable(label string) *tensorcore.Table <span class="cov0" title="0">{
         tabs := br.Tabs()
-        tab := tabs.RecycleTab(label, true)
+        tab := tabs.RecycleTab(label)
         if tab.HasChildren() </span><span class="cov0" title="0">{
                 tv := tab.Child(1).(*tensorcore.Table)
                 return tv
@@ -13336,7 +13316,7 @@ func (br *Browser) NewTabTensorTable(label string) *tensorcore.Table <span class
 // Sets the slice if tab already exists
 func (br *Browser) NewTabTable(label string, slc any) *core.Table <span class="cov0" title="0">{
         tabs := br.Tabs()
-        tab := tabs.RecycleTab(label, true)
+        tab := tabs.RecycleTab(label)
         if tab.HasChildren() </span><span class="cov0" title="0">{
                 tv := tab.Child(0).(*core.Table)
                 tv.SetSlice(slc)
@@ -13356,7 +13336,7 @@ func (br *Browser) NewTabTable(label string, slc any) *core.Table <span class="c
 // Set the table and call br.Update after this.
 func (br *Browser) NewTabPlot(label string) *plotcore.PlotEditor <span class="cov0" title="0">{
         tabs := br.Tabs()
-        tab := tabs.RecycleTab(label, true)
+        tab := tabs.RecycleTab(label)
         if tab.HasChildren() </span><span class="cov0" title="0">{
                 pl := tab.Child(0).AsTree().Child(1).(*plotcore.PlotEditor)
                 return pl
@@ -13368,7 +13348,7 @@ func (br *Browser) NewTabPlot(label string) *plotcore.PlotEditor <span class="co
 // NewTabEditorString opens an editor tab to display given string
 func (br *Browser) NewTabEditorString(label, content string) *texteditor.Editor <span class="cov0" title="0">{
         tabs := br.Tabs()
-        tab := tabs.RecycleTab(label, true)
+        tab := tabs.RecycleTab(label)
         if tab.HasChildren() </span><span class="cov0" title="0">{
                 ed := tab.Child(0).(*texteditor.Editor)
                 ed.Buffer.SetText([]byte(content))
@@ -13546,7 +13526,7 @@ func (br *Browser) FileNodeSelected(fn *filetree.Node) {<span class="cov0" title
 // NewTabEditor opens an editor tab for given file
 func (br *Browser) NewTabEditor(label, filename string) *texteditor.Editor <span class="cov0" title="0">{
         tabs := br.Tabs()
-        tab := tabs.RecycleTab(label, true)
+        tab := tabs.RecycleTab(label)
         if tab.HasChildren() </span><span class="cov0" title="0">{
                 ed := tab.Child(0).(*texteditor.Editor)
                 ed.Buffer.Open(core.Filename(filename))
@@ -13733,8 +13713,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-// BrowserType is the [types.Type] for [Browser]
-var BrowserType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/numbers/databrowser.Browser", IDName: "browser", Doc: "Browser is a data browser, for browsing data typically organized into\nseparate directories, with .cosh Scripts as toolbar actions to perform\nregular tasks on the data.\nScripts are ordered alphabetically and any leading #- prefix is automatically\nremoved from the label, so you can use numbers to specify a custom order.", Methods: []types.Method{{Name: "UpdateFiles", Doc: "UpdateFiles Updates the file picker with current files in DataRoot,", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "UpdateScripts", Doc: "UpdateScripts updates the Scripts and updates the toolbar.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "DataRoot", Doc: "DataRoot is the path to the root of the data to browse"}, {Name: "StartDir", Doc: "StartDir is the starting directory, where the numbers app\nwas originally started."}, {Name: "ScriptsDir", Doc: "ScriptsDir is the directory containing scripts for toolbar actions.\nIt defaults to DataDir/dbscripts"}, {Name: "Scripts", Doc: "Scripts"}, {Name: "ScriptInterp", Doc: "ScriptInterp is the interpreter to use for running Browser scripts"}}, Instance: &amp;Browser{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/numbers/databrowser.Browser", IDName: "browser", Doc: "Browser is a data browser, for browsing data typically organized into\nseparate directories, with .cosh Scripts as toolbar actions to perform\nregular tasks on the data.\nScripts are ordered alphabetically and any leading #- prefix is automatically\nremoved from the label, so you can use numbers to specify a custom order.", Methods: []types.Method{{Name: "UpdateFiles", Doc: "UpdateFiles Updates the file picker with current files in DataRoot,", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "UpdateScripts", Doc: "UpdateScripts updates the Scripts and updates the toolbar.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "DataRoot", Doc: "DataRoot is the path to the root of the data to browse"}, {Name: "StartDir", Doc: "StartDir is the starting directory, where the numbers app\nwas originally started."}, {Name: "ScriptsDir", Doc: "ScriptsDir is the directory containing scripts for toolbar actions.\nIt defaults to DataDir/dbscripts"}, {Name: "Scripts", Doc: "Scripts"}, {Name: "ScriptInterp", Doc: "ScriptInterp is the interpreter to use for running Browser scripts"}}, Instance: &amp;Browser{}})
 
 // NewBrowser returns a new [Browser] with the given optional parent:
 // Browser is a data browser, for browsing data typically organized into
@@ -13758,8 +13737,7 @@ func (t *Browser) SetStartDir(v string) *Browser <span class="cov0" title="0">{ 
 // It defaults to DataDir/dbscripts
 func (t *Browser) SetScriptsDir(v string) *Browser <span class="cov0" title="0">{ t.ScriptsDir = v; return t }</span>
 
-// FileNodeType is the [types.Type] for [FileNode]
-var FileNodeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/numbers/databrowser.FileNode", IDName: "file-node", Doc: "FileNode is Code version of FileNode for FileTree", Methods: []types.Method{{Name: "EditFiles", Doc: "EditFiles calls EditFile on selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PlotFiles", Doc: "PlotFiles calls PlotFile on selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffDirs", Doc: "DiffDirs displays a browser with differences between two selected directories", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Node"}}, Instance: &amp;FileNode{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/numbers/databrowser.FileNode", IDName: "file-node", Doc: "FileNode is Code version of FileNode for FileTree", Methods: []types.Method{{Name: "EditFiles", Doc: "EditFiles calls EditFile on selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PlotFiles", Doc: "PlotFiles calls PlotFile on selected files", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DiffDirs", Doc: "DiffDirs displays a browser with differences between two selected directories", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Node"}}, Instance: &amp;FileNode{}})
 
 // NewFileNode returns a new [FileNode] with the given optional parent:
 // FileNode is Code version of FileNode for FileTree
@@ -16107,8 +16085,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-// RandomType is the [types.Type] for [Random]
-var RandomType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/numbers/random.Random", IDName: "random", Doc: "Random is the random distribution plotter widget.", Methods: []types.Method{{Name: "Plot", Doc: "Plot generates the data and plots a histogram of results.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}, {Name: "Data"}}, Instance: &amp;Random{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/numbers/random.Random", IDName: "random", Doc: "Random is the random distribution plotter widget.", Methods: []types.Method{{Name: "Plot", Doc: "Plot generates the data and plots a histogram of results.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}}, Embeds: []types.Field{{Name: "Frame"}, {Name: "Data"}}, Instance: &amp;Random{}})
 
 // NewRandom returns a new [Random] with the given optional parent:
 // Random is the random distribution plotter widget.
@@ -16933,8 +16910,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-// AppType is the [types.Type] for [App]
-var AppType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/terminal.App", IDName: "app", Doc: "App is a GUI view of a terminal command.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Cmd", Doc: "Cmd is the root command associated with this app."}, {Name: "CurCmd", Doc: "CurCmd is the current root command being typed in."}, {Name: "Dir", Doc: "Dir is the current directory of the app."}}, Instance: &amp;App{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/terminal.App", IDName: "app", Doc: "App is a GUI view of a terminal command.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Cmd", Doc: "Cmd is the root command associated with this app."}, {Name: "CurCmd", Doc: "CurCmd is the current root command being typed in."}, {Name: "Dir", Doc: "Dir is the current directory of the app."}}, Instance: &amp;App{}})
 
 // NewApp returns a new [App] with the given optional parent:
 // App is a GUI view of a terminal command.
@@ -24772,8 +24748,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-// AlignViewType is the [types.Type] for [AlignView]
-var AlignViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.AlignView", IDName: "align-view", Doc: "AlignView provides a range of alignment actions on selected objects.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Anchor", Doc: "Anchor is the alignment anchor"}, {Name: "Vector", Doc: "the parent vector"}}, Instance: &amp;AlignView{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.AlignView", IDName: "align-view", Doc: "AlignView provides a range of alignment actions on selected objects.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Anchor", Doc: "Anchor is the alignment anchor"}, {Name: "Vector", Doc: "the parent vector"}}, Instance: &amp;AlignView{}})
 
 // NewAlignView returns a new [AlignView] with the given optional parent:
 // AlignView provides a range of alignment actions on selected objects.
@@ -24787,8 +24762,7 @@ func (t *AlignView) SetAnchor(v AlignAnchors) *AlignView <span class="cov0" titl
 // the parent vector
 func (t *AlignView) SetVector(v *Vector) *AlignView <span class="cov0" title="0">{ t.Vector = v; return t }</span>
 
-// PaintViewType is the [types.Type] for [PaintView]
-var PaintViewType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.PaintView", IDName: "paint-view", Doc: "PaintView provides editing of basic Stroke and Fill painting parameters\nfor selected items", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "PaintStyle", Doc: "Active styles"}, {Name: "StrokeType", Doc: "paint type for stroke"}, {Name: "StrokeStops", Doc: "name of gradient with stops"}, {Name: "FillType", Doc: "paint type for fill"}, {Name: "FillStops", Doc: "name of gradient with stops"}, {Name: "Vector", Doc: "the parent vector"}, {Name: "curStrokeType"}, {Name: "curFillType"}}, Instance: &amp;PaintView{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.PaintView", IDName: "paint-view", Doc: "PaintView provides editing of basic Stroke and Fill painting parameters\nfor selected items", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "PaintStyle", Doc: "Active styles"}, {Name: "StrokeType", Doc: "paint type for stroke"}, {Name: "StrokeStops", Doc: "name of gradient with stops"}, {Name: "FillType", Doc: "paint type for fill"}, {Name: "FillStops", Doc: "name of gradient with stops"}, {Name: "Vector", Doc: "the parent vector"}, {Name: "curStrokeType"}, {Name: "curFillType"}}, Instance: &amp;PaintView{}})
 
 // NewPaintView returns a new [PaintView] with the given optional parent:
 // PaintView provides editing of basic Stroke and Fill painting parameters
@@ -24825,15 +24799,13 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Settin
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.ColorSettings", IDName: "color-settings", Doc: "ColorSettings for", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "Background", Doc: "drawing background color"}, {Name: "Border", Doc: "border color of the drawing"}, {Name: "Vector", Doc: "grid line color"}}})
 
-// SVGType is the [types.Type] for [SVG]
-var SVGType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.SVG", IDName: "svg", Doc: "SVG is the element for viewing and interacting with the SVG.", Methods: []types.Method{{Name: "EditNode", Doc: "EditNode opens a form editor on node", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"kn"}}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "SVG", Doc: "SVG is the SVG drawing to display in this widget"}, {Name: "Vector", Doc: "the parent vector"}, {Name: "Trans", Doc: "view translation offset (from dragging)"}, {Name: "Scale", Doc: "view scaling (from zooming)"}, {Name: "Grid", Doc: "grid spacing, in native ViewBox units"}, {Name: "GridEff", Doc: "effective grid spacing given Scale level"}, {Name: "pixelMu", Doc: "pixelMu is a mutex protecting the updating of curPixels\nfrom svg render"}, {Name: "curPixels", Doc: "curPixels are the current rendered pixels, with the SVG\non top of the background pixel grid.  updated in separate\ngoroutine, protected by pixelMu, to ensure fluid interaction"}, {Name: "bgPixels", Doc: "background pixels, includes page outline and grid"}, {Name: "bgPaint", Doc: "background paint rendering context"}, {Name: "inRender", Doc: "in svg Rendering"}, {Name: "bgSize", Doc: "size of bg image rendered"}, {Name: "bgTransform", Doc: "bg rendered transform"}, {Name: "bgGridEff", Doc: "bg rendered grid"}}, Instance: &amp;SVG{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.SVG", IDName: "svg", Doc: "SVG is the element for viewing and interacting with the SVG.", Methods: []types.Method{{Name: "EditNode", Doc: "EditNode opens a form editor on node", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"kn"}}}, Embeds: []types.Field{{Name: "WidgetBase"}}, Fields: []types.Field{{Name: "SVG", Doc: "SVG is the SVG drawing to display in this widget"}, {Name: "Vector", Doc: "the parent vector"}, {Name: "Trans", Doc: "view translation offset (from dragging)"}, {Name: "Scale", Doc: "view scaling (from zooming)"}, {Name: "Grid", Doc: "grid spacing, in native ViewBox units"}, {Name: "GridEff", Doc: "effective grid spacing given Scale level"}, {Name: "pixelMu", Doc: "pixelMu is a mutex protecting the updating of curPixels\nfrom svg render"}, {Name: "curPixels", Doc: "curPixels are the current rendered pixels, with the SVG\non top of the background pixel grid.  updated in separate\ngoroutine, protected by pixelMu, to ensure fluid interaction"}, {Name: "bgPixels", Doc: "background pixels, includes page outline and grid"}, {Name: "bgPaint", Doc: "background paint rendering context"}, {Name: "inRender", Doc: "in svg Rendering"}, {Name: "bgSize", Doc: "size of bg image rendered"}, {Name: "bgTransform", Doc: "bg rendered transform"}, {Name: "bgGridEff", Doc: "bg rendered grid"}}, Instance: &amp;SVG{}})
 
 // NewSVG returns a new [SVG] with the given optional parent:
 // SVG is the element for viewing and interacting with the SVG.
 func NewSVG(parent ...tree.Node) *SVG <span class="cov0" title="0">{ return tree.New[SVG](parent...) }</span>
 
-// TreeType is the [types.Type] for [Tree]
-var TreeType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Tree", IDName: "tree", Doc: "Tree is a [core.Tree] that interacts properly with [Vector].", Embeds: []types.Field{{Name: "Tree"}}, Fields: []types.Field{{Name: "Vector", Doc: "the parent vector"}}, Instance: &amp;Tree{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Tree", IDName: "tree", Doc: "Tree is a [core.Tree] that interacts properly with [Vector].", Embeds: []types.Field{{Name: "Tree"}}, Fields: []types.Field{{Name: "Vector", Doc: "the parent vector"}}, Instance: &amp;Tree{}})
 
 // NewTree returns a new [Tree] with the given optional parent:
 // Tree is a [core.Tree] that interacts properly with [Vector].
@@ -24843,8 +24815,7 @@ func NewTree(parent ...tree.Node) *Tree <span class="cov0" title="0">{ return tr
 // the parent vector
 func (t *Tree) SetVector(v *Vector) *Tree <span class="cov0" title="0">{ t.Vector = v; return t }</span>
 
-// VectorType is the [types.Type] for [Vector]
-var VectorType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Vector", IDName: "vector", Doc: "Vector is the main widget of the Cogent Vector SVG vector graphics program.", Methods: []types.Method{{Name: "AddLayer", Doc: "AddLayer adds a new layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectGroup", Doc: "SelectGroup groups items together", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectUnGroup", Doc: "SelectUnGroup ungroups items from each other", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRotateLeft", Doc: "SelectRotateLeft rotates the selection 90 degrees counter-clockwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRotateRight", Doc: "SelectRotateRight rotates the selection 90 degrees clockwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectFlipHorizontal", Doc: "SelectFlipHorizontal flips the selection horizontally", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectFlipVertical", Doc: "SelectFlipVertical flips the selection vertically", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRaiseTop", Doc: "SelectRaiseTop raises the selection to the top of the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRaise", Doc: "SelectRaise raises the selection by one level in the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectLowerBottom", Doc: "SelectLowerBottom lowers the selection to the bottom of the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectLower", Doc: "SelectLower lowers the selection by one level in the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DuplicateSelected", Doc: "DuplicateSelected duplicates selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopySelected", Doc: "CopySelected copies selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutSelected", Doc: "CutSelected cuts selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteClip", Doc: "PasteClip pastes clipboard, using cur layer etc", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenDrawing", Doc: "OpenDrawing opens a new .svg drawing", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"error"}}, {Name: "PromptPhysSize", Doc: "PromptPhysSize prompts for the physical size of the drawing and sets it", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveDrawing", Doc: "SaveDrawing saves .svg drawing to current filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}, {Name: "SaveDrawingAs", Doc: "SaveDrawingAs saves .svg drawing to given filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}, Returns: []string{"error"}}, {Name: "ExportPNG", Doc: "ExportPNG exports drawing to a PNG image (auto-names to same name\nwith .png suffix).  Calls inkscape -- needs to be on the PATH.\nspecify either width or height of resulting image, or nothing for\nphysical size as set.  Renders full current page -- do ResizeToContents\nto render just current contents.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"width", "height"}, Returns: []string{"error"}}, {Name: "ExportPDF", Doc: "ExportPDF exports drawing to a PDF file (auto-names to same name\nwith .pdf suffix).  Calls inkscape -- needs to be on the PATH.\nspecify DPI of resulting image for effects rendering.\nRenders full current page -- do ResizeToContents\nto render just current contents.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"dpi"}, Returns: []string{"error"}}, {Name: "ResizeToContents", Doc: "ResizeToContents resizes the drawing to just fit the current contents,\nincluding moving everything to start at upper-left corner,\npreserving the current grid offset, so grid snapping\nis preserved.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "AddImage", Doc: "AddImage adds a new image node set to the given image", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname", "width", "height"}, Returns: []string{"error"}}, {Name: "UpdateAll", Doc: "UpdateAll updates the display", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Undo", Doc: "Undo undoes the last action", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "Redo", Doc: "Redo redoes the previously undone action", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Filename", Doc: "full path to current drawing filename"}, {Name: "EditState", Doc: "current edit state"}}, Instance: &amp;Vector{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/vector.Vector", IDName: "vector", Doc: "Vector is the main widget of the Cogent Vector SVG vector graphics program.", Methods: []types.Method{{Name: "AddLayer", Doc: "AddLayer adds a new layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectGroup", Doc: "SelectGroup groups items together", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectUnGroup", Doc: "SelectUnGroup ungroups items from each other", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRotateLeft", Doc: "SelectRotateLeft rotates the selection 90 degrees counter-clockwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRotateRight", Doc: "SelectRotateRight rotates the selection 90 degrees clockwise", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectFlipHorizontal", Doc: "SelectFlipHorizontal flips the selection horizontally", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectFlipVertical", Doc: "SelectFlipVertical flips the selection vertically", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRaiseTop", Doc: "SelectRaiseTop raises the selection to the top of the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectRaise", Doc: "SelectRaise raises the selection by one level in the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectLowerBottom", Doc: "SelectLowerBottom lowers the selection to the bottom of the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SelectLower", Doc: "SelectLower lowers the selection by one level in the layer", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "DuplicateSelected", Doc: "DuplicateSelected duplicates selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CopySelected", Doc: "CopySelected copies selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "CutSelected", Doc: "CutSelected cuts selected items in SVG view, using Tree methods", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "PasteClip", Doc: "PasteClip pastes clipboard, using cur layer etc", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "OpenDrawing", Doc: "OpenDrawing opens a new .svg drawing", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fnm"}, Returns: []string{"error"}}, {Name: "PromptPhysSize", Doc: "PromptPhysSize prompts for the physical size of the drawing and sets it", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "SaveDrawing", Doc: "SaveDrawing saves .svg drawing to current filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}, {Name: "SaveDrawingAs", Doc: "SaveDrawingAs saves .svg drawing to given filename", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname"}, Returns: []string{"error"}}, {Name: "ExportPNG", Doc: "ExportPNG exports drawing to a PNG image (auto-names to same name\nwith .png suffix).  Calls inkscape -- needs to be on the PATH.\nspecify either width or height of resulting image, or nothing for\nphysical size as set.  Renders full current page -- do ResizeToContents\nto render just current contents.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"width", "height"}, Returns: []string{"error"}}, {Name: "ExportPDF", Doc: "ExportPDF exports drawing to a PDF file (auto-names to same name\nwith .pdf suffix).  Calls inkscape -- needs to be on the PATH.\nspecify DPI of resulting image for effects rendering.\nRenders full current page -- do ResizeToContents\nto render just current contents.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"dpi"}, Returns: []string{"error"}}, {Name: "ResizeToContents", Doc: "ResizeToContents resizes the drawing to just fit the current contents,\nincluding moving everything to start at upper-left corner,\npreserving the current grid offset, so grid snapping\nis preserved.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "AddImage", Doc: "AddImage adds a new image node set to the given image", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"fname", "width", "height"}, Returns: []string{"error"}}, {Name: "UpdateAll", Doc: "UpdateAll updates the display", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Undo", Doc: "Undo undoes the last action", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}, {Name: "Redo", Doc: "Redo redoes the previously undone action", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"string"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Filename", Doc: "full path to current drawing filename"}, {Name: "EditState", Doc: "current edit state"}}, Instance: &amp;Vector{}})
 
 // NewVector returns a new [Vector] with the given optional parent:
 // Vector is the main widget of the Cogent Vector SVG vector graphics program.
@@ -25813,8 +25784,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-// PageType is the [types.Type] for [Page]
-var PageType = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.Page", IDName: "page", Doc: "Page represents one web browser page.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "History", Doc: "The history of URLs that have been visited. The oldest page is first."}, {Name: "Context", Doc: "Context is the page's [htmlcore.Context]."}}, Instance: &amp;Page{}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.Page", IDName: "page", Doc: "Page represents one web browser page.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "History", Doc: "The history of URLs that have been visited. The oldest page is first."}, {Name: "Context", Doc: "Context is the page's [htmlcore.Context]."}}, Instance: &amp;Page{}})
 
 // NewPage returns a new [Page] with the given optional parent:
 // Page represents one web browser page.
