@@ -19438,6 +19438,7 @@ func ConfigOutputTextEditor(ed *texteditor.Editor) <span class="cov0" title="0">
 // ConfigEditorTextEditor configures an editor texteditor
 func ConfigEditorTextEditor(ed *texteditor.Editor) <span class="cov0" title="0">{
         ed.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Grow.Set(1, 1)
                 s.Min.X.Ch(80)
                 s.Min.Y.Em(40)
         }</span>)
