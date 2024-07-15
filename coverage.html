@@ -20806,9 +20806,7 @@ func (a *App) CacheMessages() error <span class="cov0" title="0">{
                 a.IMAPClient = map[string]*imapclient.Client{}
         }</span>
         <span class="cov0" title="0">mbox := a.FindPath("splits/mbox").(*core.Tree)
-        mbox.AsyncLock()
-        mbox.DeleteChildren()
-        mbox.AsyncUnlock()
+        mbox.Async(mbox.DeleteChildren)
         for _, account := range Settings.Accounts </span><span class="cov0" title="0">{
                 err := a.CacheMessagesForAccount(account)
                 if err != nil </span><span class="cov0" title="0">{
