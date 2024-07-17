@@ -1199,7 +1199,7 @@ type Canvas struct {
         core.Frame
 
         // full path to current drawing filename
-        Filename core.Filename `ext:".svg" set:"-"`
+        Filename core.Filename `extension:".svg" set:"-"`
 
         // current edit state
         EditState EditState `set:"-"`
@@ -7091,11 +7091,11 @@ func SplitsView(pt *Splits) <span class="cov0" title="0">{
                 })
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save as").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
         })
         <span class="cov0" title="0">d.RunWindow()</span>
@@ -12199,7 +12199,7 @@ type Code struct {
         ProjectRoot core.Filename
 
         // current project filename for saving / loading specific Code configuration information in a .code file (optional)
-        ProjectFilename core.Filename `ext:".code"`
+        ProjectFilename core.Filename `extension:".code"`
 
         // filename of the currently active texteditor
         ActiveFilename core.Filename `set:"-"`
@@ -17835,11 +17835,11 @@ func RegistersView(pt *Registers) <span class="cov0" title="0">{
                 })
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save as").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
         })
 
@@ -18091,7 +18091,7 @@ type ProjectSettings struct { //types:add
 
         // current project filename for saving / loading specific Code
         // configuration information in a .code file (optional)
-        ProjectFilename core.Filename `ext:".code"`
+        ProjectFilename core.Filename `extension:".code"`
 
         // root directory for the project. all projects must be organized within
         // a top-level root directory, with all the files therein constituting
@@ -18849,11 +18849,11 @@ func SplitsView(pt *Splits) <span class="cov0" title="0">{
                 })
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save as").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
         })
         <span class="cov0" title="0">d.RunWindow()</span>
@@ -20053,11 +20053,11 @@ func LanguagesView(pt *Languages) <span class="cov0" title="0">{
                 })
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save as").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
@@ -20093,11 +20093,11 @@ func CmdsView(pt *Commands) <span class="cov0" title="0">{
                 })
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Open).SetText("Open").SetIcon(icons.Open).SetKey(keymap.Open)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(pt.Save).SetText("Save as").SetIcon(icons.SaveAs).SetKey(keymap.SaveAs)
-                        w.Args[0].SetTag(`ext:".toml"`)
+                        w.Args[0].SetTag(`extension:".toml"`)
                 }</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
@@ -20505,7 +20505,7 @@ func main() <span class="cov0" title="0">{
                                 sc.SetNeedsUpdate()
                                 se.NeedsRender()
                         }</span>)
-                        <span class="cov0" title="0">w.Args[0].SetTag(`ext:".obj,.dae,.gltf"`)
+                        <span class="cov0" title="0">w.Args[0].SetTag(`extension:".obj,.dae,.gltf"`)
                         w.SetText("Open").SetIcon(icons.Open).SetTooltip("Open a 3D object file for viewing")</span>
                 })
         })
