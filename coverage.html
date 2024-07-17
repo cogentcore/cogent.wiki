@@ -15132,6 +15132,7 @@ import (
         "cogentcore.org/core/parse/complete"
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/parse/parser"
+        "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor"
         "cogentcore.org/core/texteditor/textbuf"
 )
@@ -15206,7 +15207,10 @@ func (cv *Code) LookupFun(data any, text string, posLine, posChar int) (ld compl
 
         d := core.NewBody().AddTitle(title).AddText(prmpt).SetData(&amp;ld)
         tv := texteditor.NewEditor(d).SetBuffer(tb)
-        tv.SetReadOnly(true)
+        tv.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Grow.Set(1, 1)
+        }</span>)
+        <span class="cov0" title="0">tv.SetReadOnly(true)
 
         tv.SetCursorTarget(lexer.Pos{Ln: ld.StLine})
         d.AddBottomBar(func(parent core.Widget) </span><span class="cov0" title="0">{
@@ -21389,39 +21393,34 @@ func NewAddressTextField(parent ...tree.Node) *AddressTextField <span class="cov
 package mail
 
 import (
+        "fmt"
+        "net/mail"
+
         "cogentcore.org/core/core"
 )
 
-func init() {<span class="cov0" title="0">
-        // TODO: unclear if we need a distinct type here?
-        // core.AddValue(mail.Address{}, func() core.Value { return &amp;AddressValue{} })
+func init() <span class="cov0" title="0">{
+        core.AddValueType[mail.Address, AddressTextField]()
 }</span>
 
 // AddressTextField represents a [mail.Address] with a [core.TextField].
 type AddressTextField struct {
         core.TextField
+        Address mail.Address
 }
 
-// AddressTextField registers [core.Chooser] as the [core.Value] widget
-// for [SplitName]
-func (av AddressTextField) Value() core.Value <span class="cov0" title="0">{
-        return core.NewTextField()
-}</span>
+func (at *AddressTextField) WidgetValue() any <span class="cov0" title="0">{ return &amp;at.Address }</span>
 
-// func (v *AddressValue) Config() {
-//         v.Widget.OnChange(func(e events.Event) {
-//                 reflectx.OnePointerValue(v.Value).Interface().(*mail.Address).Address = v.Widget.Text()
-//         })
-// }
-//
-// func (v *AddressValue) Update() {
-//         address := reflectx.NonPointerValue(v.Value).Interface().(mail.Address)
-//         if v.IsReadOnly() &amp;&amp; address.Name != "" &amp;&amp; address.Name != address.Address {
-//                 v.Widget.SetText(fmt.Sprintf("%s (%s)", address.Name, address.Address)).Update()
-//                 return
-//         }
-//         v.Widget.SetText(address.Address).Update()
-// }
+func (at *AddressTextField) Init() <span class="cov0" title="0">{
+        at.TextField.Init()
+        at.Updater(func() </span><span class="cov0" title="0">{
+                if at.IsReadOnly() &amp;&amp; at.Address.Name != "" &amp;&amp; at.Address.Name != at.Address.Address </span><span class="cov0" title="0">{
+                        at.SetText(fmt.Sprintf("%s (%s)", at.Address.Name, at.Address.Address))
+                        return
+                }</span>
+                <span class="cov0" title="0">at.SetText(at.Address.Address)</span>
+        })
+}
 </pre>
 		
 		<pre class="file" id="file72" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
