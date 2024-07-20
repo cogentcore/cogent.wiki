@@ -9650,8 +9650,8 @@ func (cv *Code) AddChooserFiles(ac *core.Chooser) <span class="cov0" title="0">{
                 if cv.Files == nil </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov0" title="0">cv.Files.WidgetWalkDown(func(wi core.Widget, wb *core.WidgetBase) bool </span><span class="cov0" title="0">{
-                        fn := filetree.AsNode(wi)
+                <span class="cov0" title="0">cv.Files.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool </span><span class="cov0" title="0">{
+                        fn := filetree.AsNode(cw)
                         if fn == nil || fn.IsIrregular() </span><span class="cov0" title="0">{
                                 return tree.Continue
                         }</span>
@@ -17607,9 +17607,9 @@ func (cv *Code) PanelIsOpen(panel int) bool <span class="cov0" title="0">{
 // CurPanel returns the splitter panel that currently has keyboard focus
 func (cv *Code) CurPanel() int <span class="cov0" title="0">{
         sv := cv.Splits()
-        for i, ski := range sv.Children </span><span class="cov0" title="0">{
-                _, sk := core.AsWidget(ski)
-                if sk.HasStateWithin(states.Focused) </span><span class="cov0" title="0">{
+        for i, cn := range sv.Children </span><span class="cov0" title="0">{
+                cw := core.AsWidget(cn)
+                if cw.HasStateWithin(states.Focused) </span><span class="cov0" title="0">{
                         return i
                 }</span>
         }
@@ -17633,8 +17633,8 @@ func (cv *Code) FocusOnPanel(panel int) bool <span class="cov0" title="0">{
                         return false
                 }</span>
         default:<span class="cov0" title="0">
-                ski, _ := core.AsWidget(sv.Children[panel])
-                cv.Scene.Events.FocusNextFrom(ski)</span>
+                cw := core.AsWidget(sv.Children[panel])
+                cv.Scene.Events.FocusNextFrom(cw)</span>
         }
         <span class="cov0" title="0">cv.NeedsRender()
         return true</span>
