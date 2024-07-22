@@ -157,11 +157,11 @@
 				
 				<option value="file50">cogentcore.org/cogent/code/registers.go (0.0%)</option>
 				
-				<option value="file51">cogentcore.org/cogent/code/settings.go (4.1%)</option>
+				<option value="file51">cogentcore.org/cogent/code/settings.go (3.9%)</option>
 				
 				<option value="file52">cogentcore.org/cogent/code/spellpanel.go (0.0%)</option>
 				
-				<option value="file53">cogentcore.org/cogent/code/splits.go (21.7%)</option>
+				<option value="file53">cogentcore.org/cogent/code/splits.go (16.4%)</option>
 				
 				<option value="file54">cogentcore.org/cogent/code/symbolspanel.go (0.0%)</option>
 				
@@ -1929,7 +1929,7 @@ func (vv *Canvas) SplitsSave(split SplitName) <span class="cov0" title="0">{
         sv := vv.Splits()
         sp, _, ok := AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
-                sp.SaveSplits(sv.Splits)
+                sp.SaveSplits(sv.Splits())
                 AvailableSplits.SaveSettings()
         }</span>
 }
@@ -1938,7 +1938,7 @@ func (vv *Canvas) SplitsSave(split SplitName) <span class="cov0" title="0">{
 // saves to prefs file
 func (vv *Canvas) SplitsSaveAs(name, desc string) <span class="cov0" title="0">{
         spv := vv.Splits()
-        AvailableSplits.Add(name, desc, spv.Splits)
+        AvailableSplits.Add(name, desc, spv.Splits())
         AvailableSplits.SaveSettings()
 }</span>
 
@@ -9695,7 +9695,7 @@ func (cv *Code) AddChooserFiles(ac *core.Chooser) <span class="cov0" title="0">{
 func (cv *Code) AddChooserSymbols(ac *core.Chooser) <span class="cov0" title="0">{
         ac.AddItemsFunc(func() </span><span class="cov0" title="0">{
                 tv := cv.ActiveTextEditor()
-                if tv == nil || tv.Buffer == nil || !tv.Buffer.Highlighting.UsingParse() </span><span class="cov0" title="0">{
+                if tv == nil || tv.Buffer == nil || !tv.Buffer.Highlighter.UsingParse() </span><span class="cov0" title="0">{
                         return
                 }</span>
                 <span class="cov0" title="0">pfs := tv.Buffer.ParseState.Done()
@@ -12285,7 +12285,7 @@ func (cv *Code) Init() <span class="cov0" title="0">{
         }</span>)
 
         <span class="cov0" title="0">tree.AddChildAt(cv, "splits", func(w *core.Splits) </span><span class="cov0" title="0">{
-                w.SetSplits(cv.Settings.Splits...)
+                cv.ApplySplitsSettings(w)
                 tree.AddChildAt(w, "filetree", func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
@@ -12313,6 +12313,7 @@ func (cv *Code) Init() <span class="cov0" title="0">{
                 <span class="cov0" title="0">tree.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                         w.SetType(core.FunctionalTabs)
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                s.Overflow.Set(styles.OverflowHidden)
                                 s.Grow.Set(1, 1)
                         }</span>)
                 })
@@ -12348,6 +12349,8 @@ func (cv *Code) makeTextEditor(p *tree.Plan, i int) <span class="cov0" title="0"
                 w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                         s.Direction = styles.Column
                         s.Grow.Set(1, 1)
+                        // critical to not add additional scrollbars: texteditor does it
+                        s.Overflow.Set(styles.OverflowHidden)
                 }</span>)
                 <span class="cov0" title="0">tree.AddChildAt(w, "textbut-"+txnm, func(w *core.Button) </span><span class="cov0" title="0">{
                         w.SetText("texteditor: " + txnm)
@@ -12859,16 +12862,15 @@ func (cv *Code) RecycleCmdBuf(cmdName string) (*texteditor.Buffer, bool) <span c
                 cv.CmdBufs = make(map[string]*texteditor.Buffer, 20)
         }</span>
         <span class="cov0" title="0">if buf, has := cv.CmdBufs[cmdName]; has </span><span class="cov0" title="0">{
-                buf.NewBuffer(0)
+                buf.SetText(nil)
                 return buf, false
         }</span>
         <span class="cov0" title="0">buf := texteditor.NewBuffer()
-        buf.NewBuffer(0)
+        buf.SetText(nil)
         cv.CmdBufs[cmdName] = buf
         buf.Autosave = false
-        // buf.Info.Known = fileinfo.Bash
-        // buf.Info.Mime = fileinfo.MimeString(fileinfo.Bash)
-        // buf.Hi.Lang = "Bash"
+        // note: critical to NOT set this, otherwise overwrites our native markup
+        // buf.SetLanguage(fileinfo.Bash)
         return buf, true</span>
 }
 
@@ -14150,8 +14152,8 @@ func NewDebugger(sup fileinfo.Known, path, rootPath string, outbuf *texteditor.B
 type DebugPanel struct {
         core.Frame
 
-        // supported file type to determine debugger
-        Sup fileinfo.Known
+        // known file type to determine debugger
+        Known fileinfo.Known
 
         // path to executable / dir to debug
         ExePath string
@@ -14179,9 +14181,9 @@ type DebugPanel struct {
 }
 
 // Config sets parameters that must be set for a new view
-func (dv *DebugPanel) Config(cv *Code, sup fileinfo.Known, exePath string) <span class="cov0" title="0">{
+func (dv *DebugPanel) Config(cv *Code, known fileinfo.Known, exePath string) <span class="cov0" title="0">{
         dv.Code = cv
-        dv.Sup = sup
+        dv.Known = known
         dv.ExePath = exePath
 }</span>
 
@@ -14248,7 +14250,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
                 }</span>)
         })
 
-        <span class="cov0" title="0">if dv.Sup == fileinfo.Go </span><span class="cov0" title="0">{ // dv.Dbg.HasTasks() { // todo: not avail here yet
+        <span class="cov0" title="0">if dv.Known == fileinfo.Go </span><span class="cov0" title="0">{ // dv.Dbg.HasTasks() { // todo: not avail here yet
                 tv := w.NewTab(DebugTabTasks)
                 tree.AddChild(tv, func(w *core.Table) </span><span class="cov0" title="0">{
                         w.SetReadOnly(true)
@@ -14403,7 +14405,7 @@ func (dv *DebugPanel) Start() <span class="cov0" title="0">{
                         <span class="cov0" title="0">dv.NeedsLayout()
                         dv.AsyncUnlock()</span>
                 }
-                <span class="cov0" title="0">dbg, err := NewDebugger(dv.Sup, dv.ExePath, rootPath, dv.OutputBuffer, pars)
+                <span class="cov0" title="0">dbg, err := NewDebugger(dv.Known, dv.ExePath, rootPath, dv.OutputBuffer, pars)
                 if err == nil </span><span class="cov0" title="0">{
                         dv.Dbg = dbg
                         dv.DbgTime = time.Now()
@@ -15159,7 +15161,7 @@ func (cv *Code) LookupFun(data any, text string, posLine, posChar int) (ld compl
                 log.Printf("LookupFun: data is nil not FileStates or is nil - can't lookup\n")
                 return ld
         }</span>
-        <span class="cov0" title="0">lp, err := parse.LanguageSupport.Properties(sfs.Sup)
+        <span class="cov0" title="0">lp, err := parse.LanguageSupport.Properties(sfs.Known)
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("LookupFun: %v\n", err)
                 return ld
@@ -15204,7 +15206,7 @@ func (cv *Code) LookupFun(data any, text string, posLine, posChar int) (ld compl
         <span class="cov0" title="0">title := "Lookup: " + text
 
         tb := texteditor.NewBuffer().SetText(txt).SetFilename(ld.Filename)
-        tb.Highlighting.Style = core.AppearanceSettings.Highlighting
+        tb.SetHighlighting(core.AppearanceSettings.Highlighting)
         tb.Options.LineNumbers = cv.Settings.Editor.LineNumbers
 
         d := core.NewBody().AddTitle(title).AddText(prmpt).SetData(&amp;ld)
@@ -15443,14 +15445,12 @@ func (cv *Code) DiffFileNode(fna *filetree.Node, fnmB core.Filename) <span class
 // returns a string report thereof.
 func (cv *Code) CountWords() string <span class="cov0" title="0">{ //types:add
         av := cv.ActiveTextEditor()
-        if av.Buffer == nil || av.Buffer.NumLines &lt;= 0 </span><span class="cov0" title="0">{
+        if av.Buffer == nil || av.Buffer.NumLines() &lt;= 0 </span><span class="cov0" title="0">{
                 return "empty"
         }</span>
-        <span class="cov0" title="0">av.Buffer.LinesMu.RLock()
-        defer av.Buffer.LinesMu.RUnlock()
-        ll := av.Buffer.NumLines - 1
-        reg := textbuf.NewRegion(0, 0, ll, len(av.Buffer.Lines[ll]))
-        words, lines := textbuf.CountWordsLinesRegion(av.Buffer.Lines, reg)
+        <span class="cov0" title="0">ll := av.Buffer.NumLines() - 1
+        reg := textbuf.NewRegion(0, 0, ll, av.Buffer.NumLines())
+        words, lines := av.Buffer.CountWordsLinesRegion(reg)
         return fmt.Sprintf("File: %s  Words: %d   Lines: %d\n", fsx.DirAndFile(string(av.Buffer.Filename)), words, lines)</span>
 }
 
@@ -15458,16 +15458,14 @@ func (cv *Code) CountWords() string <span class="cov0" title="0">{ //types:add
 // if no selection, returns numbers for entire file.
 func (cv *Code) CountWordsRegion() string <span class="cov0" title="0">{ //types:add
         av := cv.ActiveTextEditor()
-        if av.Buffer == nil || av.Buffer.NumLines &lt;= 0 </span><span class="cov0" title="0">{
+        if av.Buffer == nil || av.Buffer.NumLines() &lt;= 0 </span><span class="cov0" title="0">{
                 return "empty"
         }</span>
         <span class="cov0" title="0">if !av.HasSelection() </span><span class="cov0" title="0">{
                 return cv.CountWords()
         }</span>
-        <span class="cov0" title="0">av.Buffer.LinesMu.RLock()
-        defer av.Buffer.LinesMu.RUnlock()
-        sel := av.Selection()
-        words, lines := textbuf.CountWordsLinesRegion(av.Buffer.Lines, sel.Reg)
+        <span class="cov0" title="0">sel := av.Selection()
+        words, lines := av.Buffer.CountWordsLinesRegion(sel.Reg)
         return fmt.Sprintf("File: %s  Words: %d   Lines: %d\n", fsx.DirAndFile(string(av.Buffer.Filename)), words, lines)</span>
 }
 
@@ -15514,7 +15512,7 @@ func (cv *Code) OpenFileURL(ur string, ftv *texteditor.Editor) bool <span class=
         <span class="cov0" title="0">fpath := up.Path[1:] // has double //
         cdpath := ""
         if ftv != nil &amp;&amp; ftv.Buffer != nil </span><span class="cov0" title="0">{ // get cd path for non-pathed fnames
-                cdln := ftv.Buffer.BytesLine(0)
+                cdln := ftv.Buffer.LineBytes(0)
                 if bytes.HasPrefix(cdln, []byte("cd ")) </span><span class="cov0" title="0">{
                         fmidx := bytes.Index(cdln, []byte(" (from: "))
                         if fmidx &gt; 0 </span><span class="cov0" title="0">{
@@ -16865,7 +16863,7 @@ func (fv *FindPanel) ReplaceAction() bool <span class="cov0" title="0">{
                 // delete the link for the just done replace
                 <span class="cov0" title="0">ftvln := ftv.CursorPos.Ln
                 st := lexer.Pos{Ln: ftvln, Ch: 0}
-                len := len(ftv.Buffer.Lines[ftvln])
+                len := ftv.Buffer.LineLen(ftvln)
                 en := lexer.Pos{Ln: ftvln, Ch: len}
                 ftv.Buffer.DeleteText(st, en, texteditor.EditSignal)</span>
         }
@@ -17040,7 +17038,7 @@ func (fv *FindPanel) makeFindToolbar(p *tree.Plan) <span class="cov0" title="0">
                                 }</span>
                                 <span class="cov0" title="0">fvtv := fv.TextEditor()
                                 if fvtv != nil </span><span class="cov0" title="0">{
-                                        fvtv.Buffer.NewBuffer(0)
+                                        fvtv.Buffer.SetText(nil)
                                 }</span>
                         } else<span class="cov0" title="0"> {
                                 stringsx.InsertFirstUnique(&amp;fv.Params().FindHist, find, core.SystemSettings.SavedPathsMax)
@@ -17587,6 +17585,7 @@ package code
 
 import (
         "cogentcore.org/core/core"
+        "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/states"
         "cogentcore.org/core/texteditor"
 )
@@ -17598,7 +17597,7 @@ func (cv *Code) PanelIsOpen(panel int) bool <span class="cov0" title="0">{
         if panel &lt; 0 || panel &gt;= len(sv.Children) </span><span class="cov0" title="0">{
                 return false
         }</span>
-        <span class="cov0" title="0">if sv.Splits[panel] &lt;= 0.01 </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">if sv.ChildIsCollapsed(panel) </span><span class="cov0" title="0">{
                 return false
         }</span>
         <span class="cov0" title="0">return true</span>
@@ -17649,7 +17648,7 @@ func (cv *Code) FocusNextPanel() <span class="cov0" title="0">{ //types:add
         if cp &gt;= np </span><span class="cov0" title="0">{
                 cp = 0
         }</span>
-        <span class="cov0" title="0">for sv.Splits[cp] &lt;= 0.01 </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for sv.ChildIsCollapsed(cp) </span><span class="cov0" title="0">{
                 cp++
                 if cp &gt;= np </span><span class="cov0" title="0">{
                         cp = 0
@@ -17667,7 +17666,7 @@ func (cv *Code) FocusPrevPanel() <span class="cov0" title="0">{ //types:add
         if cp &lt; 0 </span><span class="cov0" title="0">{
                 cp = np - 1
         }</span>
-        <span class="cov0" title="0">for sv.Splits[cp] &lt;= 0.01 </span><span class="cov0" title="0">{
+        <span class="cov0" title="0">for sv.ChildIsCollapsed(cp) </span><span class="cov0" title="0">{
                 cp--
                 if cp &lt; 0 </span><span class="cov0" title="0">{
                         cp = np - 1
@@ -17706,7 +17705,11 @@ func (cv *Code) RecycleTabTextEditor(name string, buf *texteditor.Buffer) *texte
         }</span>
         <span class="cov0" title="0">txv := texteditor.NewEditor(fr)
         txv.SetName(fr.Name)
-        if buf != nil </span><span class="cov0" title="0">{
+        fr.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                // critical to not add additional scrollbars: texteditor does it
+                s.Overflow.Set(styles.OverflowHidden)
+        }</span>)
+        <span class="cov0" title="0">if buf != nil </span><span class="cov0" title="0">{
                 txv.SetBuffer(buf)
         }</span>
         <span class="cov0" title="0">ConfigOutputTextEditor(txv)
@@ -18134,7 +18137,10 @@ type ProjectSettings struct { //types:add
         Register RegisterName `display:"-"`
 
         // current splitter splits
-        Splits []float32 `display:"-"`
+        Splits [4]float32 `display:"-"`
+
+        // current tabUnder setting for splits
+        TabsUnder bool `display:"-"`
 }
 
 func (se *ProjectSettings) Update() <span class="cov0" title="0">{
@@ -18201,7 +18207,8 @@ func OpenPaths() <span class="cov8" title="1">{
 func (cv *Code) Defaults() <span class="cov0" title="0">{
         cv.Settings.Files = Settings.Files
         cv.Settings.Editor = core.SystemSettings.Editor
-        cv.Settings.Splits = []float32{.1, .325, .325, .25}
+        cv.Settings.Splits = [4]float32{.1, .325, .325, .25}
+        cv.Settings.TabsUnder = true
         cv.Settings.Debug = cdebug.DefaultParams
 }</span>
 
@@ -18209,7 +18216,8 @@ func (cv *Code) Defaults() <span class="cov0" title="0">{
 // places, e.g., prior to saving or editing.
 func (cv *Code) GrabSettings() <span class="cov0" title="0">{
         sv := cv.Splits()
-        cv.Settings.Splits = sv.Splits
+        copy(cv.Settings.Splits[:], sv.Splits())
+        cv.Settings.TabsUnder = len(sv.Tiles) == 2
         cv.Settings.Dirs = cv.Files.Dirs
 }</span>
 
@@ -18234,9 +18242,19 @@ func (cv *Code) ApplySettings() <span class="cov0" title="0">{
                                 cv.ConfigTextBuffer(ond.Buffer)
                         }</span>
                 }
-                <span class="cov0" title="0">cv.Splits().SetSplits(cv.Settings.Splits...)</span>
+                <span class="cov0" title="0">cv.ApplySplitsSettings(cv.Splits())</span>
         }
         <span class="cov0" title="0">core.UpdateAll()</span> // drives full rebuild
+}
+
+func (cv *Code) ApplySplitsSettings(sv *core.Splits) <span class="cov0" title="0">{
+        if cv.Settings.TabsUnder </span><span class="cov0" title="0">{
+                sv.SetTiles(core.TileSpan, core.TileSecondLong)
+        }</span> else<span class="cov0" title="0"> {
+                sv.SetTiles(core.TileSpan, core.TileSpan, core.TileSpan, core.TileSpan)
+        }</span>
+        <span class="cov0" title="0">sv.SetSplits(cv.Settings.Splits[:]...)
+        sv.Update()</span>
 }
 
 // ApplySettingsAction applies current settings to the project, and updates the project
@@ -18267,8 +18285,10 @@ func (cv *Code) SplitsSetView(split SplitName) <span class="cov0" title="0">{ //
         sv := cv.Splits()
         sp, _, ok := AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
-                sv.SetSplits(sp.Splits...).NeedsLayout()
+                cv.Settings.Splits = sp.Splits
+                cv.Settings.TabsUnder = sp.TabsUnder
                 cv.Settings.SplitName = split
+                cv.ApplySplitsSettings(sv)
                 if !cv.PanelIsOpen(cv.ActiveTextEditorIndex + TextEditor1Index) </span><span class="cov0" title="0">{
                         cv.SetActiveTextEditorIndex((cv.ActiveTextEditorIndex + 1) % 2)
                 }</span>
@@ -18281,7 +18301,7 @@ func (cv *Code) SplitsSave(split SplitName) <span class="cov0" title="0">{ //typ
         sv := cv.Splits()
         sp, _, ok := AvailableSplits.SplitByName(split)
         if ok </span><span class="cov0" title="0">{
-                sp.SaveSplits(sv.Splits)
+                sp.SaveSplits(sv.Splits())
                 AvailableSplits.SaveSettings()
         }</span>
 }
@@ -18290,7 +18310,8 @@ func (cv *Code) SplitsSave(split SplitName) <span class="cov0" title="0">{ //typ
 // saves to prefs file
 func (cv *Code) SplitsSaveAs(name, desc string) <span class="cov0" title="0">{ //types:add
         sv := cv.Splits()
-        AvailableSplits.Add(name, desc, sv.Splits)
+        tabUnder := len(sv.Tiles) == 2
+        AvailableSplits.Add(name, desc, sv.Splits(), tabUnder)
         AvailableSplits.SaveSettings()
 }</span>
 
@@ -18486,7 +18507,7 @@ func (sv *SpellPanel) Init() <span class="cov0" title="0">{
                                         <span class="cov0" title="0">tv.QReplaceStart(sv.UnkWord, sv.ChangeText().Text(), false)
                                         tv.QReplaceReplaceAll(0)
                                         sv.LastAction = w
-                                        sv.Errs = tv.Buffer.AdjustedTagsImpl(sv.Errs, sv.CurLn) // update tags
+                                        sv.Errs = tv.Buffer.AdjustedTagsLine(sv.Errs, sv.CurLn) // update tags
                                         sv.CheckNext()</span>
                                 })
                 })
@@ -18553,7 +18574,7 @@ func (sv *SpellPanel) CheckNext() <span class="cov0" title="0">{
         for </span><span class="cov0" title="0">{
                 if sv.CurIndex &lt; len(sv.Errs) </span><span class="cov0" title="0">{
                         lx := sv.Errs[sv.CurIndex]
-                        word := string(lx.Src(tv.Buffer.Lines[sv.CurLn]))
+                        word := string(lx.Src(tv.Buffer.Line(sv.CurLn)))
                         _, known := spell.Spell.CheckWord(word) // could have been fixed by now..
                         if known </span><span class="cov0" title="0">{
                                 sv.CurIndex++
@@ -18577,7 +18598,7 @@ func (sv *SpellPanel) CheckNext() <span class="cov0" title="0">{
         }</span>
         <span class="cov0" title="0">sv.UnkLex = sv.Errs[sv.CurIndex]
         sv.CurIndex++
-        sv.UnkWord = string(sv.UnkLex.Src(tv.Buffer.Lines[sv.CurLn]))
+        sv.UnkWord = string(sv.UnkLex.Src(tv.Buffer.Line(sv.CurLn)))
         sv.Suggest, _ = spell.Spell.CheckWord(sv.UnkWord)
 
         uf := sv.UnknownText()
@@ -18631,7 +18652,7 @@ func (sv *SpellPanel) Change() <span class="cov0" title="0">{
         en := sv.UnkEndPos()
         ct := sv.ChangeText()
         tv.Buffer.ReplaceText(st, en, st, ct.Text(), texteditor.EditSignal, texteditor.ReplaceNoMatchCase)
-        nwrs := tv.Buffer.AdjustedTagsImpl(sv.Errs, sv.CurLn) // update tags
+        nwrs := tv.Buffer.AdjustedTagsLine(sv.Errs, sv.CurLn) // update tags
         if len(nwrs) == len(sv.Errs)-1 &amp;&amp; sv.CurIndex &gt; 0 </span><span class="cov0" title="0">{   // Adjust got rid of changed one..
                 sv.CurIndex--
         }</span>
@@ -18665,7 +18686,6 @@ import (
         "encoding/json"
         "fmt"
         "path/filepath"
-        "slices"
 
         "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/fsx"
@@ -18688,7 +18708,11 @@ type Split struct {
         Desc string
 
         // splitter panel proportions
-        Splits []float32 `min:"0" max:"1" step:".05"` // TODO: convert to [4]float32 !!
+        Splits [4]float32 `min:"0" max:"1" step:".05"`
+
+        // TabsUnder sets the tabs under the editors, making a more compact layout,
+        // suitable for laptop and smaller displays.
+        TabsUnder bool
 }
 
 // Label satisfies the Labeler interface
@@ -18698,11 +18722,11 @@ func (sp Split) Label() string <span class="cov0" title="0">{
 
 // SaveSplits saves given splits to this setting -- must use copy!
 func (lt *Split) SaveSplits(sp []float32) <span class="cov0" title="0">{
-        copy(lt.Splits, sp)
+        copy(lt.Splits[:], sp)
 }</span>
 
 // Splits is a list of named splitter configurations
-type Splits []*Split
+type Splits []*Split //types:add
 
 // SplitName has an associated ValueView for selecting from the list of
 // available named splits
@@ -18736,8 +18760,9 @@ func (lt *Splits) SplitByName(name SplitName) (*Split, int, bool) <span class="c
 }
 
 // Add adds a new splitter setting, returns split and index
-func (lt *Splits) Add(name, desc string, splits []float32) (*Split, int) <span class="cov0" title="0">{
-        sp := &amp;Split{Name: name, Desc: desc, Splits: slices.Clone(splits)}
+func (lt *Splits) Add(name, desc string, splits []float32, tabsUnder bool) (*Split, int) <span class="cov0" title="0">{
+        sp := &amp;Split{Name: name, Desc: desc, TabsUnder: tabsUnder}
+        copy(sp.Splits[:], splits)
         *lt = append(*lt, sp)
         return sp, len(*lt) - 1
 }</span>
@@ -18755,24 +18780,11 @@ func (lt *Splits) Names() []string <span class="cov8" title="1">{
 // directory for saving / loading the default AvailSplits
 var SplitsSettingsFilename = "splits-settings.json"
 
-// FixLen ensures that there are exactly 4 splits in each
-func (lt *Splits) FixLen() <span class="cov8" title="1">{
-        for _, sp := range *lt </span><span class="cov8" title="1">{
-                ln := len(sp.Splits)
-                if ln &gt; 4 </span><span class="cov0" title="0">{
-                        sp.Splits = sp.Splits[:4]
-                }</span> else<span class="cov8" title="1"> if ln &lt; 4 </span><span class="cov0" title="0">{
-                        sp.Splits = append(sp.Splits, make([]float32, 4-ln)...)
-                }</span>
-        }
-}
-
 // Open opens named splits from a json-formatted file.
 func (lt *Splits) Open(filename core.Filename) error <span class="cov0" title="0">{ //types:add
         if errors.Ignore1(fsx.FileExists(string(filename))) </span><span class="cov0" title="0">{
                 *lt = make(Splits, 0, 10) // reset
                 err := errors.Log(jsonx.Open(lt, string(filename)))
-                lt.FixLen()
                 return err
         }</span>
         <span class="cov0" title="0">return nil</span>
@@ -18797,7 +18809,6 @@ func (lt *Splits) OpenSettings() error <span class="cov0" title="0">{ //types:ad
 
 // SaveSettings saves Splits to App standard prefs directory, using PrefSplitsFilename
 func (lt *Splits) SaveSettings() error <span class="cov0" title="0">{ //types:add
-        lt.FixLen()
         pdir := core.TheApp.AppDataDir()
         pnm := filepath.Join(pdir, SplitsSettingsFilename)
         AvailableSplitsChanged = false
@@ -18812,8 +18823,7 @@ func (lt *Splits) CopyFrom(cp Splits) <span class="cov8" title="1">{
         if err != nil </span><span class="cov0" title="0">{
                 fmt.Printf("json err: %v\n", err.Error())
         }</span>
-        <span class="cov8" title="1">json.Unmarshal(b, lt)
-        lt.FixLen()</span>
+        <span class="cov8" title="1">json.Unmarshal(b, lt)</span>
 }
 
 // AvailableSplitsChanged is used to update toolbars via following menu, toolbar
@@ -18823,10 +18833,11 @@ var AvailableSplitsChanged = false
 
 // StandardSplits is the original compiled-in set of standard named splits.
 var StandardSplits = Splits{
-        {"Code", "2 text views, tabs", []float32{.1, .325, .325, .25}},
-        {"Small", "1 text view, tabs", []float32{.1, .5, 0, .4}},
-        {"BigTabs", "1 text view, big tabs", []float32{.1, .3, 0, .6}},
-        {"Debug", "big command panel for debugging", []float32{0.1, 0.3, 0.3, 0.3}},
+        {"Compact", "2 text views, tabs under", [4]float32{.2, .5, .5, .3}, true},
+        {"Wide", "2 text views, tabs, in a row", [4]float32{.1, .325, .325, .25}, false},
+        {"Small", "1 text view, tabs", [4]float32{.2, 1, 0, .3}, true},
+        {"BigTabs", "1 text view, big tabs", [4]float32{.1, .3, 0, .6}, false},
+        {"Debug", "bigger command panel for debugging", [4]float32{0.1, 0.3, 0.3, 0.3}, false},
 }
 
 // SplitsView opens a view of a splits table
@@ -19068,7 +19079,7 @@ func SelectSymbol(cv *Code, ssym syms.Symbol) <span class="cov0" title="0">{
 func (sv *SymbolsPanel) OpenPackage() <span class="cov0" title="0">{
         cv := sv.Code
         tv := cv.ActiveTextEditor()
-        if sv.Syms == nil || tv == nil || tv.Buffer == nil || !tv.Buffer.Highlighting.UsingParse() </span><span class="cov0" title="0">{
+        if sv.Syms == nil || tv == nil || tv.Buffer == nil || !tv.Buffer.Highlighter.UsingParse() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">pfs := tv.Buffer.ParseState.Done()
@@ -19084,7 +19095,7 @@ func (sv *SymbolsPanel) OpenPackage() <span class="cov0" title="0">{
 func (sv *SymbolsPanel) OpenFile() <span class="cov0" title="0">{
         cv := sv.Code
         tv := cv.ActiveTextEditor()
-        if sv.Syms == nil || tv == nil || tv.Buffer == nil || !tv.Buffer.Highlighting.UsingParse() </span><span class="cov0" title="0">{
+        if sv.Syms == nil || tv == nil || tv.Buffer == nil || !tv.Buffer.Highlighter.UsingParse() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">pfs := tv.Buffer.ParseState.Done()
@@ -19429,7 +19440,7 @@ func ConfigOutputTextEditor(ed *texteditor.Editor) <span class="cov0" title="0">
                 s.Text.WhiteSpace = styles.WhiteSpacePreWrap
                 s.Text.TabSize = 8
                 s.Min.X.Ch(20)
-                s.Min.Y.Em(20)
+                s.Min.Y.Em(5)
                 s.Grow.Set(1, 1)
                 if ed.Buffer != nil </span><span class="cov0" title="0">{
                         ed.Buffer.Options.LineNumbers = false
@@ -19441,8 +19452,8 @@ func ConfigOutputTextEditor(ed *texteditor.Editor) <span class="cov0" title="0">
 func ConfigEditorTextEditor(ed *texteditor.Editor) <span class="cov0" title="0">{
         ed.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Grow.Set(1, 1)
-                s.Min.X.Ch(80)
-                s.Min.Y.Em(40)
+                s.Min.X.Ch(20)
+                s.Min.Y.Em(5)
         }</span>)
 }
 
@@ -19837,9 +19848,9 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.DebugPan
 // DebugPanel is the debugger panel.
 func NewDebugPanel(parent ...tree.Node) *DebugPanel <span class="cov0" title="0">{ return tree.New[DebugPanel](parent...) }</span>
 
-// SetSup sets the [DebugPanel.Sup]:
+// SetSup sets the [DebugPanel.Known]:
 // supported file type to determine debugger
-func (t *DebugPanel) SetSup(v fileinfo.Known) *DebugPanel <span class="cov0" title="0">{ t.Sup = v; return t }</span>
+func (t *DebugPanel) SetSup(v fileinfo.Known) *DebugPanel <span class="cov0" title="0">{ t.Known = v; return t }</span>
 
 // SetExePath sets the [DebugPanel.ExePath]:
 // path to executable / dir to debug
@@ -19889,7 +19900,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.Settings
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.FileSettings", IDName: "file-settings", Doc: "FileSettings contains file picker settings", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Fields: []types.Field{{Name: "DirsOnTop", Doc: "if true, then all directories are placed at the top of the tree -- otherwise everything is alpha sorted"}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.ProjectSettings", IDName: "project-settings", Doc: "ProjectSettings are the settings for saving for a project. This IS the project file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Open", Doc: "Open open from file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Save", Doc: "Save save to file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Fields: []types.Field{{Name: "Files", Doc: "file picker settings"}, {Name: "Editor", Doc: "editor settings"}, {Name: "SplitName", Doc: "current named-split config in use for configuring the splitters"}, {Name: "MainLang", Doc: "the language associated with the most frequently encountered file\nextension in the file tree -- can be manually set here as well"}, {Name: "VersionControl", Doc: "the type of version control system used in this project (git, svn, etc).\nfilters commands available"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code\nconfiguration information in a .code file (optional)"}, {Name: "ProjectRoot", Doc: "root directory for the project. all projects must be organized within\na top-level root directory, with all the files therein constituting\nthe scope of the project. By default it is the path for ProjectFilename"}, {Name: "GoMod", Doc: "if true, use Go modules, otherwise use GOPATH -- this sets your effective GO111MODULE environment variable accordingly, dynamically -- updated by toolbar checkbox, dynamically"}, {Name: "BuildCmds", Doc: "command(s) to run for main Build button"}, {Name: "BuildDir", Doc: "build directory for main Build button -- set this to the directory where you want to build the main target for this project -- avail as {BuildDir} in commands"}, {Name: "BuildTarg", Doc: "build target for main Build button, if relevant for your  BuildCmds"}, {Name: "RunExec", Doc: "executable to run for this project via main Run button -- called by standard Run Project command"}, {Name: "RunCmds", Doc: "command(s) to run for main Run button (typically Run Project)"}, {Name: "Debug", Doc: "custom debugger parameters for this project"}, {Name: "Find", Doc: "saved find params"}, {Name: "Symbols", Doc: "saved structure params"}, {Name: "Dirs", Doc: "directory properties"}, {Name: "Register", Doc: "last register used"}, {Name: "Splits", Doc: "current splitter splits"}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.ProjectSettings", IDName: "project-settings", Doc: "ProjectSettings are the settings for saving for a project. This IS the project file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Methods: []types.Method{{Name: "Open", Doc: "Open open from file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}, {Name: "Save", Doc: "Save save to file", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Args: []string{"filename"}, Returns: []string{"error"}}}, Fields: []types.Field{{Name: "Files", Doc: "file picker settings"}, {Name: "Editor", Doc: "editor settings"}, {Name: "SplitName", Doc: "current named-split config in use for configuring the splitters"}, {Name: "MainLang", Doc: "the language associated with the most frequently encountered file\nextension in the file tree -- can be manually set here as well"}, {Name: "VersionControl", Doc: "the type of version control system used in this project (git, svn, etc).\nfilters commands available"}, {Name: "ProjectFilename", Doc: "current project filename for saving / loading specific Code\nconfiguration information in a .code file (optional)"}, {Name: "ProjectRoot", Doc: "root directory for the project. all projects must be organized within\na top-level root directory, with all the files therein constituting\nthe scope of the project. By default it is the path for ProjectFilename"}, {Name: "GoMod", Doc: "if true, use Go modules, otherwise use GOPATH -- this sets your effective GO111MODULE environment variable accordingly, dynamically -- updated by toolbar checkbox, dynamically"}, {Name: "BuildCmds", Doc: "command(s) to run for main Build button"}, {Name: "BuildDir", Doc: "build directory for main Build button -- set this to the directory where you want to build the main target for this project -- avail as {BuildDir} in commands"}, {Name: "BuildTarg", Doc: "build target for main Build button, if relevant for your  BuildCmds"}, {Name: "RunExec", Doc: "executable to run for this project via main Run button -- called by standard Run Project command"}, {Name: "RunCmds", Doc: "command(s) to run for main Run button (typically Run Project)"}, {Name: "Debug", Doc: "custom debugger parameters for this project"}, {Name: "Find", Doc: "saved find params"}, {Name: "Symbols", Doc: "saved structure params"}, {Name: "Dirs", Doc: "directory properties"}, {Name: "Register", Doc: "last register used"}, {Name: "Splits", Doc: "current splitter splits"}, {Name: "TabUnder", Doc: "current tabUnder setting for splits"}}})
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/code.SpellPanel", IDName: "spell-panel", Doc: "SpellPanel is a widget that displays results of a spell check.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Code", Doc: "parent code project"}, {Name: "Text", Doc: "texteditor that we're spell-checking"}, {Name: "Errs", Doc: "current spelling errors"}, {Name: "CurLn", Doc: "current line in text we're on"}, {Name: "CurIndex", Doc: "current index in Errs we're on"}, {Name: "UnkLex", Doc: "current unknown lex token"}, {Name: "UnkWord", Doc: "current unknown word"}, {Name: "Suggest", Doc: "a list of suggestions from spell checker"}, {Name: "LastAction", Doc: "last user action (ignore, change, learn)"}}})
 
@@ -20558,14 +20569,15 @@ import (
 func main() <span class="cov0" title="0">{
         b := core.NewBody("Cogent Files")
 
-        fv := core.NewFilePicker(b)
-        fv.Scene.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
+        fp := core.NewFilePicker(b)
+        fp.Scene.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
                 if keymap.Of(e.KeyChord()) == keymap.Accept </span><span class="cov0" title="0">{
-                        core.TheApp.OpenURL("file://" + fv.SelectedFile())
+                        core.TheApp.OpenURL("file://" + fp.SelectedFile())
                 }</span>
         })
+        <span class="cov0" title="0">b.AddAppBar(fp.MakeToolbar)
 
-        <span class="cov0" title="0">b.RunMainWindow()</span>
+        b.RunMainWindow()</span>
 }
 </pre>
 		
@@ -21247,6 +21259,7 @@ import (
         "log/slog"
         "time"
 
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/styles"
@@ -21272,7 +21285,7 @@ func (a *App) Compose() <span class="cov0" title="0">{ //types:add
         b := core.NewBody().AddTitle("Send message")
         core.NewForm(b).SetStruct(a.ComposeMessage)
         ed := texteditor.NewEditor(b)
-        ed.Buffer.SetLanguage("md")
+        ed.Buffer.SetLanguage(fileinfo.Markdown)
         ed.Buffer.Options.LineNumbers = false
         ed.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.SetMono(false)
@@ -22098,7 +22111,10 @@ func (br *Browser) NewTabEditorString(label, content string) *texteditor.Editor 
                 return ed
         }</span>
         <span class="cov0" title="0">ed := texteditor.NewEditor(tab)
-        ed.Buffer.SetText([]byte(content))
+        ed.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Grow.Set(1, 1)
+        }</span>)
+        <span class="cov0" title="0">ed.Buffer.SetText([]byte(content))
         br.Update()
         return ed</span>
 }
@@ -22276,7 +22292,10 @@ func (br *Browser) NewTabEditor(label, filename string) *texteditor.Editor <span
                 return ed
         }</span>
         <span class="cov0" title="0">ed := texteditor.NewEditor(tab)
-        ed.Buffer.Open(core.Filename(filename))
+        ed.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Grow.Set(1, 1)
+        }</span>)
+        <span class="cov0" title="0">ed.Buffer.Open(core.Filename(filename))
         br.Update()
         return ed</span>
 }
@@ -23656,6 +23675,7 @@ import (
 
         "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/exec"
+        "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/base/strcase"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/core"
@@ -23717,7 +23737,7 @@ func (a *App) Init() <span class="cov0" title="0">{
                                 w.SetText(a.Dir)
                         }</span>)
                         <span class="cov0" title="0">tree.AddChild(w, func(w *texteditor.Editor) </span><span class="cov0" title="0">{
-                                w.Buffer.SetLanguage("go")
+                                w.Buffer.SetLanguage(fileinfo.Go)
                                 w.Buffer.Options.LineNumbers = false
 
                                 w.OnKeyChord(func(e events.Event) </span><span class="cov0" title="0">{
@@ -23792,8 +23812,8 @@ func (a *App) RunCmd(cmd string, cmds *core.Frame, dir *core.Text) error <span c
         var ib []byte
 
         buf := texteditor.NewBuffer()
-        buf.NewBuffer(0)
         buf.Options.LineNumbers = false
+        buf.SetText(nil)
 
         ed := texteditor.NewEditor(cfr).SetBuffer(buf)
         ed.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
