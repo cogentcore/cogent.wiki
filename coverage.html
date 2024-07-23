@@ -157,7 +157,7 @@
 				
 				<option value="file50">cogentcore.org/cogent/code/registers.go (0.0%)</option>
 				
-				<option value="file51">cogentcore.org/cogent/code/settings.go (3.9%)</option>
+				<option value="file51">cogentcore.org/cogent/code/settings.go (3.8%)</option>
 				
 				<option value="file52">cogentcore.org/cogent/code/spellpanel.go (0.0%)</option>
 				
@@ -12822,6 +12822,7 @@ func NewCodeWindow(path, projnm, root string, doPath bool) *Code <span class="co
         }
         <span class="cov0" title="0">b := core.NewBody(winm).SetTitle(winm)
         cv := NewCode(b)
+        cv.Defaults()
         b.AddAppBar(cv.MakeToolbar)
         cv.Update() // get first pass so settings stick
 
@@ -18208,9 +18209,10 @@ func OpenPaths() <span class="cov8" title="1">{
 
 // Defaults sets new project defaults based on overall settings
 func (cv *Code) Defaults() <span class="cov0" title="0">{
+        cv.Settings.VersionControl = "git"
         cv.Settings.Files = Settings.Files
         cv.Settings.Editor = core.SystemSettings.Editor
-        cv.Settings.Splits = [4]float32{.1, .325, .325, .25}
+        cv.Settings.Splits = [4]float32{.1, .5, .5, .3}
         cv.Settings.TabsUnder = true
         cv.Settings.Debug = cdebug.DefaultParams
 }</span>
