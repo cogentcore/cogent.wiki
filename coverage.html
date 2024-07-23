@@ -13103,6 +13103,7 @@ import (
         "bytes"
         "encoding/json"
         "fmt"
+        "html"
         "log"
         "os"
         "os/exec"
@@ -13121,6 +13122,8 @@ import (
         "cogentcore.org/core/parse/lexer"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor"
+        "cogentcore.org/core/texteditor/highlighting"
+        "github.com/alecthomas/chroma/v2/lexers"
         "github.com/mattn/go-shellwords"
 )
 
@@ -13231,16 +13234,6 @@ func (cm *CmdAndArgs) PrepCmd(avp *ArgVarVals) (*exec.Cmd, string) <span class="
                 }</span>
                 <span class="cov0" title="0">cmd := exec.Command(cstr, args...)
                 return cmd, cmdstr</span>
-        // case "open": // TODO: this doesn't really make sense or seem necessary
-        //         cstr = filetree.OSOpenCommand()
-        //         cmdstr := cstr
-        //         args := cm.BindArgs(avp)
-        //         if args != nil {
-        //                 astr := strings.Join(args, " ")
-        //                 cmdstr += " " + astr
-        //         }
-        //         cmd := exec.Command(cstr, args...)
-        //         return cmd, cmdstr
         default:<span class="cov0" title="0">
                 cmdstr := cstr
                 args := cm.BindArgs(avp)
@@ -13521,13 +13514,6 @@ func (cm *Command) PromptUser(cv *Code, buf *texteditor.Buffer, pvals map[string
 // occurs.  Status is updated with status of command exec.  User is prompted
 // for any values that might be needed for command.
 func (cm *Command) Run(cv *Code, buf *texteditor.Buffer) <span class="cov0" title="0">{
-        // if cm.Hilight != fileinfo.Unknown {
-        //         buf.Info.Known = cm.Hilight
-        //         buf.Info.Mime = fileinfo.MimeString(fileinfo.Bash)
-        //         buf.Hi.Lang = cm.Hilight.String()
-        // }
-        // todo: trying to use native highlighting
-        // buf.Hi.Init(&amp;buf.Info, nil)
         if cm.Confirm </span><span class="cov0" title="0">{
                 d := core.NewBody().AddTitle("Confirm command").
                         AddText(fmt.Sprintf("Command: %v: %v", cm.Label(), cm.Desc))
@@ -13681,9 +13667,6 @@ func (cm *Command) RunStatus(cv *Code, buf *texteditor.Buffer, cmdstr string, er
                 <span class="cov0" title="0">fsb := []byte(finstat)
                 buf.AppendTextLineMarkup([]byte(""), []byte(""), texteditor.EditSignal)
                 buf.AppendTextLineMarkup(fsb, cm.MarkupCmdOutput(fsb), texteditor.EditSignal)
-                // todo: attempt to support syntax highlighting using builtin texteditor formatting
-                // buf.AppendTextLine([]byte(""), texteditor.EditSignal)
-                // buf.AppendTextLine(cm.MarkupCmdOutput(fsb), texteditor.EditSignal)
                 buf.AutoScrollEditors()
                 if cm.Focus </span><span class="cov0" title="0">{
                         cv.FocusOnTabs()
@@ -13698,24 +13681,44 @@ func (cm *Command) LangMatch(lang fileinfo.Known) bool <span class="cov0" title=
         return fileinfo.IsMatch(cm.Lang, lang)
 }</span>
 
-// MarkupCmdOutput applies links to the first element in command output line
-// if it looks like a file name / position
 func (cm *Command) MarkupCmdOutput(out []byte) []byte <span class="cov0" title="0">{
-        flds := strings.Fields(string(out))
-        if len(flds) == 0 </span><span class="cov0" title="0">{
-                return out
-        }</span>
-        <span class="cov0" title="0">orig, link := lexer.MarkupPathsAsLinks(flds, 2) // only first 2 fields
-        nt := out
-        if len(link) &gt; 0 </span><span class="cov0" title="0">{
-                nt = bytes.Replace(out, orig, link, -1)
-        }</span>
-        <span class="cov0" title="0">return nt</span>
+        lexName := ""
+        cmdnm := strings.ToLower(cm.Name)
+        switch </span>{
+        case strings.Contains(cmdnm, "diff"):<span class="cov0" title="0">
+                lexName = cmdnm</span>
+        }
+        <span class="cov0" title="0">return MarkupCmdOutput(out, lexName)</span>
 }
 
 // MarkupCmdOutput applies links to the first element in command output line
+// if it looks like a file name / position, and runs markup using given lexer
+// name if provided (default is "bash")
+func MarkupCmdOutput(out []byte, lexName string) []byte <span class="cov0" title="0">{
+        if len(out) == 0 </span><span class="cov0" title="0">{
+                return out
+        }</span>
+        <span class="cov0" title="0">clex := lexers.Get("bash")
+        if lexName != "" </span><span class="cov0" title="0">{
+                nl := lexers.Get(lexName)
+                if nl != nil </span><span class="cov0" title="0">{
+                        clex = nl
+                }</span>
+        }
+        <span class="cov0" title="0">uout := html.UnescapeString(string(out))
+        flds := strings.Fields(uout)
+        orig, link := lexer.MarkupPathsAsLinks(flds, 2) // only first 2 fields
+        ctags, _ := highlighting.ChromaTagsLine(clex, uout)
+        mu := highlighting.MarkupLine([]rune(uout), ctags, nil, highlighting.NoEscapeHTML)
+        if len(link) &gt; 0 </span><span class="cov0" title="0">{
+                mu = bytes.Replace(mu, orig, link, -1)
+        }</span>
+        <span class="cov0" title="0">return mu</span>
+}
+
+// MarkupStdOutput applies links to the first element in command output line
 // if it looks like a file name / position
-func MarkupCmdOutput(out []byte) []byte <span class="cov0" title="0">{
+func MarkupStdOutput(out []byte) []byte <span class="cov0" title="0">{
         flds := strings.Fields(string(out))
         if len(flds) == 0 </span><span class="cov0" title="0">{
                 return out
@@ -13723,7 +13726,7 @@ func MarkupCmdOutput(out []byte) []byte <span class="cov0" title="0">{
         <span class="cov0" title="0">orig, link := lexer.MarkupPathsAsLinks(flds, 2) // only first 2 fields
         nt := out
         if len(link) &gt; 0 </span><span class="cov0" title="0">{
-                nt = bytes.Replace(out, orig, link, -1)
+                nt = bytes.Replace(nt, orig, link, -1)
         }</span>
         <span class="cov0" title="0">return nt</span>
 }
@@ -14046,7 +14049,7 @@ func MarkupStdout(out []byte) []byte <span class="cov0" title="0">{
         if TheConsole.LogWrite != nil </span><span class="cov0" title="0">{
                 fmt.Fprintln(TheConsole.LogWrite, string(out))
         }</span>
-        <span class="cov0" title="0">return MarkupCmdOutput(out)</span>
+        <span class="cov0" title="0">return MarkupCmdOutput(out, "")</span>
 }
 
 func MarkupStderr(out []byte) []byte <span class="cov0" title="0">{
@@ -14059,7 +14062,7 @@ func MarkupStderr(out []byte) []byte <span class="cov0" title="0">{
         if TheConsole.LogWrite != nil </span><span class="cov0" title="0">{
                 fmt.Fprintln(TheConsole.LogWrite, string(out))
         }</span>
-        <span class="cov0" title="0">mb := MarkupCmdOutput(out)
+        <span class="cov0" title="0">mb := MarkupCmdOutput(out, "")
         mbb := make([]byte, 0, len(mb)+esz)
         mbb = append(mbb, sst...)
         mbb = append(mbb, mb...)
