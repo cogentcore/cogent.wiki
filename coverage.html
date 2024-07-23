@@ -15142,7 +15142,7 @@ import (
         "cogentcore.org/core/parse/parser"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor"
-        "cogentcore.org/core/texteditor/textbuf"
+        "cogentcore.org/core/texteditor/text"
 )
 
 // CursorToHistPrev moves back to the previous history item.
@@ -15159,7 +15159,7 @@ func (cv *Code) CursorToHistNext() bool <span class="cov0" title="0">{ //types:a
 
 // LookupFun is the completion system Lookup function that makes a custom
 // texteditor dialog that has option to edit resulting file.
-func (cv *Code) LookupFun(data any, text string, posLine, posChar int) (ld complete.Lookup) <span class="cov0" title="0">{
+func (cv *Code) LookupFun(data any, txt string, posLine, posChar int) (ld complete.Lookup) <span class="cov0" title="0">{
         sfs := data.(*parse.FileStates)
         if sfs == nil </span><span class="cov0" title="0">{
                 log.Printf("LookupFun: data is nil not FileStates or is nil - can't lookup\n")
@@ -15178,9 +15178,9 @@ func (cv *Code) LookupFun(data any, text string, posLine, posChar int) (ld compl
         // must set it in pi/parse directly -- so it is changed in the fileparse too
         <span class="cov0" title="0">parser.GUIActive = true // note: this is key for debugging -- runs slower but makes the tree unique
 
-        ld = lp.Lang.Lookup(sfs, text, lexer.Pos{posLine, posChar})
+        ld = lp.Lang.Lookup(sfs, txt, lexer.Pos{posLine, posChar})
         if len(ld.Text) &gt; 0 </span><span class="cov0" title="0">{
-                texteditor.TextDialog(nil, "Lookup: "+text, string(ld.Text))
+                texteditor.TextDialog(nil, "Lookup: "+txt, string(ld.Text))
                 return ld
         }</span>
         <span class="cov0" title="0">if ld.Filename == "" </span><span class="cov0" title="0">{
@@ -15191,14 +15191,14 @@ func (cv *Code) LookupFun(data any, text string, posLine, posChar int) (ld compl
                 return
         }</span>
 
-        <span class="cov0" title="0">txt, err := textbuf.FileBytes(ld.Filename)
+        <span class="cov0" title="0">tx, err := text.FileBytes(ld.Filename)
         if err != nil </span><span class="cov0" title="0">{
                 return ld
         }</span>
         <span class="cov0" title="0">if ld.StLine &gt; 0 </span><span class="cov0" title="0">{
-                lns := bytes.Split(txt, []byte("\n"))
-                comLn, comSt, comEd := textbuf.KnownComments(ld.Filename)
-                ld.StLine = textbuf.PreCommentStart(lns, ld.StLine, comLn, comSt, comEd, 10) // just go back 10 max
+                lns := bytes.Split(tx, []byte("\n"))
+                comLn, comSt, comEd := text.KnownComments(ld.Filename)
+                ld.StLine = text.PreCommentStart(lns, ld.StLine, comLn, comSt, comEd, 10) // just go back 10 max
         }</span>
 
         <span class="cov0" title="0">prmpt := ""
@@ -15207,9 +15207,9 @@ func (cv *Code) LookupFun(data any, text string, posLine, posChar int) (ld compl
         }</span> else<span class="cov0" title="0"> {
                 prmpt = fmt.Sprintf("%v:%d", ld.Filename, ld.StLine)
         }</span>
-        <span class="cov0" title="0">title := "Lookup: " + text
+        <span class="cov0" title="0">title := "Lookup: " + txt
 
-        tb := texteditor.NewBuffer().SetText(txt).SetFilename(ld.Filename)
+        tb := texteditor.NewBuffer().SetText(tx).SetFilename(ld.Filename)
         tb.SetHighlighting(core.AppearanceSettings.Highlighting)
         tb.Options.LineNumbers = cv.Settings.Editor.LineNumbers
 
@@ -15228,7 +15228,7 @@ func (cv *Code) LookupFun(data any, text string, posLine, posChar int) (ld compl
                 }</span>)
                 <span class="cov0" title="0">core.NewButton(parent).SetText("Copy to clipboard").SetIcon(icons.Copy).
                         OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                                d.Clipboard().Write(mimedata.NewTextBytes(txt))
+                                d.Clipboard().Write(mimedata.NewTextBytes(tx))
                         }</span>)
         })
         <span class="cov0" title="0">d.RunWindowDialog(cv.ActiveTextEditor())
@@ -15453,7 +15453,7 @@ func (cv *Code) CountWords() string <span class="cov0" title="0">{ //types:add
                 return "empty"
         }</span>
         <span class="cov0" title="0">ll := av.Buffer.NumLines() - 1
-        reg := textbuf.NewRegion(0, 0, ll, av.Buffer.NumLines())
+        reg := text.NewRegion(0, 0, ll, av.Buffer.NumLines())
         words, lines := av.Buffer.CountWordsLinesRegion(reg)
         return fmt.Sprintf("File: %s  Words: %d   Lines: %d\n", fsx.DirAndFile(string(av.Buffer.Filename)), words, lines)</span>
 }
@@ -15544,7 +15544,7 @@ func (cv *Code) OpenFileURL(ur string, ftv *texteditor.Editor) bool <span class=
         // fmt.Printf("pos: %v\n", pos)
         <span class="cov0" title="0">txpos := lexer.Pos{}
         if txpos.FromString(pos) </span><span class="cov0" title="0">{
-                reg := textbuf.Region{Start: txpos, End: lexer.Pos{Ln: txpos.Ln, Ch: txpos.Ch + 4}}
+                reg := text.Region{Start: txpos, End: lexer.Pos{Ln: txpos.Ln, Ch: txpos.Ch + 4}}
                 // todo: need some way of tagging the time stamp for adjusting!
                 // reg = tv.Buf.AdjustReg(reg)
                 txpos = reg.Start
@@ -16664,7 +16664,7 @@ import (
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/states"
         "cogentcore.org/core/texteditor"
-        "cogentcore.org/core/texteditor/textbuf"
+        "cogentcore.org/core/texteditor/text"
         "cogentcore.org/core/tree"
 )
 
@@ -16981,7 +16981,7 @@ func (fv *FindPanel) HighlightFinds(tv, ftv *texteditor.Editor, fbStLn, fCount i
         fb := ftv.Buffer
 
         if len(tv.Highlights) != fCount </span><span class="cov0" title="0">{ // highlight
-                hi := make([]textbuf.Region, fCount)
+                hi := make([]text.Region, fCount)
                 for i := 0; i &lt; fCount; i++ </span><span class="cov0" title="0">{
                         fln := fbStLn + 1 + i
                         if fln &gt;= len(fb.Markup) </span><span class="cov0" title="0">{
@@ -16999,7 +16999,7 @@ func (fv *FindPanel) HighlightFinds(tv, ftv *texteditor.Editor, fbStLn, fCount i
                         if err != nil </span><span class="cov0" title="0">{
                                 continue</span>
                         }
-                        <span class="cov0" title="0">ireg := textbuf.Region{}
+                        <span class="cov0" title="0">ireg := text.Region{}
                         lidx := strings.Index(iup.Fragment, "L")
                         ireg.FromString(iup.Fragment[lidx:])
                         ireg.Time.SetTime(fv.Time)
@@ -18382,7 +18382,7 @@ import (
         "cogentcore.org/core/spell"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/texteditor"
-        "cogentcore.org/core/texteditor/textbuf"
+        "cogentcore.org/core/texteditor/text"
         "cogentcore.org/core/tree"
 
         "cogentcore.org/core/core"
@@ -18625,7 +18625,7 @@ func (sv *SpellPanel) CheckNext() <span class="cov0" title="0">{
 
         tv.Highlights = tv.Highlights[:0]
         tv.SetCursorTarget(st)
-        hr := textbuf.Region{Start: st, End: en}
+        hr := text.Region{Start: st, End: en}
         hr.TimeNow()
         tv.Highlights = append(tv.Highlights, hr)
         if sv.LastAction == nil </span><span class="cov0" title="0">{
@@ -18903,7 +18903,7 @@ import (
         "cogentcore.org/core/parse/token"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/units"
-        "cogentcore.org/core/texteditor/textbuf"
+        "cogentcore.org/core/texteditor/text"
         "cogentcore.org/core/tree"
 )
 
@@ -19063,7 +19063,7 @@ func (sv *SymbolsPanel) RefreshAction() <span class="cov0" title="0">{
 func SelectSymbol(cv *Code, ssym syms.Symbol) <span class="cov0" title="0">{
         tv := cv.ActiveTextEditor()
         if tv == nil || tv.Buffer == nil || string(tv.Buffer.Filename) != ssym.Filename </span><span class="cov0" title="0">{
-                tr := textbuf.NewRegion(ssym.SelectReg.St.Ln, ssym.SelectReg.St.Ch, ssym.SelectReg.Ed.Ln, ssym.SelectReg.Ed.Ch)
+                tr := text.NewRegion(ssym.SelectReg.St.Ln, ssym.SelectReg.St.Ch, ssym.SelectReg.Ed.Ln, ssym.SelectReg.Ed.Ch)
                 _, ok := cv.OpenFileAtRegion(core.Filename(ssym.Filename), tr)
                 if !ok </span><span class="cov0" title="0">{
                         log.Printf("Code SelectSymbol: OpenFileAtRegion returned false: %v\n", ssym.Filename)
@@ -19072,7 +19072,7 @@ func SelectSymbol(cv *Code, ssym syms.Symbol) <span class="cov0" title="0">{
         }
 
         <span class="cov0" title="0">tv.Highlights = tv.Highlights[:0]
-        tr := textbuf.NewRegion(ssym.SelectReg.St.Ln, ssym.SelectReg.St.Ch, ssym.SelectReg.Ed.Ln, ssym.SelectReg.Ed.Ch)
+        tr := text.NewRegion(ssym.SelectReg.St.Ln, ssym.SelectReg.St.Ch, ssym.SelectReg.Ed.Ln, ssym.SelectReg.Ed.Ch)
         tv.Highlights = append(tv.Highlights, tr)
         tv.SetCursorTarget(tr.Start)
         tv.SetFocusEvent()
@@ -19537,7 +19537,7 @@ import (
         "cogentcore.org/core/filetree"
         "cogentcore.org/core/styles/states"
         "cogentcore.org/core/texteditor"
-        "cogentcore.org/core/texteditor/textbuf"
+        "cogentcore.org/core/texteditor/text"
         "cogentcore.org/core/tree"
 )
 
@@ -19618,7 +19618,7 @@ func (cv *Code) TextEditorForFile(fnm core.Filename) (*TextEditor, int, bool) <s
         <span class="cov0" title="0">return cv.TextEditorForFileNode(fn)</span>
 }
 
-// SetActiveFileInfo sets the active file info from textbuf
+// SetActiveFileInfo sets the active file info from text
 func (cv *Code) SetActiveFileInfo(buf *texteditor.Buffer) <span class="cov0" title="0">{
         cv.ActiveFilename = buf.Filename
         cv.ActiveLang = buf.Info.Known
@@ -19704,7 +19704,7 @@ func (cv *Code) SwapTextEditors() bool <span class="cov0" title="0">{
         return true</span>
 }
 
-func (cv *Code) OpenFileAtRegion(filename core.Filename, tr textbuf.Region) (tv *TextEditor, ok bool) <span class="cov0" title="0">{
+func (cv *Code) OpenFileAtRegion(filename core.Filename, tr text.Region) (tv *TextEditor, ok bool) <span class="cov0" title="0">{
         tv, _, ok = cv.LinkViewFile(filename)
         if tv == nil </span><span class="cov0" title="0">{
                 return nil, false
@@ -19721,7 +19721,7 @@ func (cv *Code) OpenFileAtRegion(filename core.Filename, tr textbuf.Region) (tv 
 // ParseOpenFindURL parses and opens given find:/// url from Find, return text
 // region encoded in url, and starting line of results in find buffer, and
 // number of results returned -- for parsing all the find results
-func (cv *Code) ParseOpenFindURL(ur string, ftv *texteditor.Editor) (tv *TextEditor, reg textbuf.Region, findBufStLn, findCount int, ok bool) <span class="cov0" title="0">{
+func (cv *Code) ParseOpenFindURL(ur string, ftv *texteditor.Editor) (tv *TextEditor, reg text.Region, findBufStLn, findCount int, ok bool) <span class="cov0" title="0">{
         up, err := url.Parse(ur)
         if err != nil </span><span class="cov0" title="0">{
                 log.Printf("FindPanel OpenFindURL parse err: %v\n", err)
