@@ -16248,7 +16248,7 @@ func (cv *Code) SaveAllOpenNodes() <span class="cov0" title="0">{
                 if ond.Buffer == nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov0" title="0">if ond.Buffer.NotSaved </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">if ond.Buffer.IsNotSaved() </span><span class="cov0" title="0">{
                         ond.Buffer.Save()
                         cv.RunPostCmdsFileNode(ond)
                 }</span>
@@ -19766,7 +19766,7 @@ func (cv *Code) UpdateTextButtons() <span class="cov0" title="0">{
                 txnm := "&lt;no file&gt;"
                 if tv.Buffer != nil </span><span class="cov0" title="0">{
                         txnm = fsx.DirAndFile(string(tv.Buffer.Filename))
-                        if tv.Buffer.NotSaved </span><span class="cov0" title="0">{
+                        if tv.Buffer.IsNotSaved() </span><span class="cov0" title="0">{
                                 txnm += " &lt;b&gt;*&lt;/b&gt;"
                         }</span> else<span class="cov0" title="0"> {
                                 txnm += "   "
@@ -20436,7 +20436,7 @@ func (cv *Code) UpdateStatusText() <span class="cov0" title="0">{
                 ch = tv.CursorPos.Ch
                 if tv.Buffer != nil </span><span class="cov0" title="0">{
                         fnm = cv.Files.RelativePathFrom(tv.Buffer.Filename)
-                        if tv.Buffer.NotSaved </span><span class="cov0" title="0">{
+                        if tv.Buffer.IsNotSaved() </span><span class="cov0" title="0">{
                                 fnm += "*"
                         }</span>
                         <span class="cov0" title="0">if tv.Buffer.Info.Known != fileinfo.Unknown </span><span class="cov0" title="0">{
