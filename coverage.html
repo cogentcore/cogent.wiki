@@ -14324,6 +14324,12 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         })
 }
 
+// panelIsValid checks if panel is valid for use.
+// for outside functions calling in, e.g., textbuf.
+func (dv *DebugPanel) panelIsValid() bool <span class="cov0" title="0">{
+        return !(dv.This == nil || dv.Code == nil || dv.Code.This == nil || dv.Tabs() == nil)
+}</span>
+
 // DbgIsActive means debugger is started.
 func (dv *DebugPanel) DbgIsActive() bool <span class="cov0" title="0">{
         return dv.Dbg != nil &amp;&amp; dv.Dbg.IsActive()
@@ -14603,7 +14609,7 @@ func (dv *DebugPanel) SyncBreaks() <span class="cov0" title="0">{
 // DeleteBreakInBuf delete breakpoint in its TextBuf
 // line is 1-based line number
 func (dv *DebugPanel) DeleteBreakInBuf(fpath string, line int) <span class="cov0" title="0">{
-        if dv.Code == nil || dv.Code.This == nil </span><span class="cov0" title="0">{
+        if !dv.panelIsValid() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">tb := dv.Code.TextBufForFile(fpath, false)
@@ -14615,7 +14621,7 @@ func (dv *DebugPanel) DeleteBreakInBuf(fpath string, line int) <span class="cov0
 
 // DeleteAllBreaks deletes all breakpoints
 func (dv *DebugPanel) DeleteAllBreaks() <span class="cov0" title="0">{
-        if dv.Code == nil || dv.Code.This == nil </span><span class="cov0" title="0">{
+        if !dv.panelIsValid() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">for _, bk := range dv.State.Breaks </span><span class="cov0" title="0">{
@@ -14626,7 +14632,7 @@ func (dv *DebugPanel) DeleteAllBreaks() <span class="cov0" title="0">{
 // UpdateBreakInBuf updates break status in its TextBuf
 // line is 1-based line number
 func (dv *DebugPanel) UpdateBreakInBuf(fpath string, line int, stat DebugBreakStatus) <span class="cov0" title="0">{
-        if dv.Code == nil || dv.Code.This == nil </span><span class="cov0" title="0">{
+        if !dv.panelIsValid() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">tb := dv.Code.TextBufForFile(fpath, false)
@@ -14638,7 +14644,7 @@ func (dv *DebugPanel) UpdateBreakInBuf(fpath string, line int, stat DebugBreakSt
 
 // UpdateAllBreaks updates all breakpoints
 func (dv *DebugPanel) UpdateAllBreaks() <span class="cov0" title="0">{
-        if dv.Code == nil || dv.Code.This == nil </span><span class="cov0" title="0">{
+        if !dv.panelIsValid() </span><span class="cov0" title="0">{
                 return
         }</span>
         <span class="cov0" title="0">for _, bk := range dv.State.Breaks </span><span class="cov0" title="0">{
@@ -14902,8 +14908,12 @@ func (dv *DebugPanel) Toolbar() *core.Frame <span class="cov0" title="0">{
 
 // Tabs returns the tabs
 func (dv *DebugPanel) Tabs() *core.Tabs <span class="cov0" title="0">{
-        return dv.ChildByName("tabs", 1).(*core.Tabs)
-}</span>
+        tb := dv.ChildByName("tabs", 1)
+        if tb == nil </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+        <span class="cov0" title="0">return tb.(*core.Tabs)</span>
+}
 
 // ShowTab shows given tab
 func (dv *DebugPanel) ShowTab(tab string) <span class="cov0" title="0">{
