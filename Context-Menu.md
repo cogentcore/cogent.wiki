@@ -1,1 +1,0 @@
-The **Context Menu** is an essential source of much functionality!  It is accessed by the right mouse button on Windows and Linux, and in different ways on the Mac depending on how you have it configured (e.g., two-finger tapping on the trackpad).  Definitely get that working on your mac to get full usability.
