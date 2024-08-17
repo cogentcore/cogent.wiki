@@ -157,7 +157,7 @@
 				
 				<option value="file50">cogentcore.org/cogent/code/registers.go (0.0%)</option>
 				
-				<option value="file51">cogentcore.org/cogent/code/settings.go (3.8%)</option>
+				<option value="file51">cogentcore.org/cogent/code/settings.go (3.9%)</option>
 				
 				<option value="file52">cogentcore.org/cogent/code/spellpanel.go (0.0%)</option>
 				
@@ -7340,7 +7340,7 @@ func SetSpritePos(sp *core.Sprite, pos image.Point) <span class="cov0" title="0"
 // InactivateSprites inactivates sprites of given type
 func InactivateSprites(ctx core.Widget, typ Sprites) <span class="cov0" title="0">{
         sprites := &amp;ctx.AsWidget().Scene.Stage.Sprites
-        for _, spkv := range sprites.Names.Order </span><span class="cov0" title="0">{
+        for _, spkv := range sprites.Order </span><span class="cov0" title="0">{
                 sp := spkv.Value
                 st, _, _ := SpriteProperties(sp)
                 if st == typ </span><span class="cov0" title="0">{
@@ -12451,11 +12451,10 @@ func (cv *Code) SelectedFileNode() *filetree.Node <span class="cov0" title="0">{
         <span class="cov0" title="0">return filetree.AsNode(cv.Files.SelectedNodes[n-1])</span>
 }
 
-// VersionControl returns the version control system in effect, using the file tree detected
-// version or whatever is set in project settings
-func (cv *Code) VersionControl() filetree.VersionControlName <span class="cov0" title="0">{
-        vc := cv.Settings.VersionControl
-        return vc
+// VersionControl returns the version control system in effect,
+// using the file tree detected version or whatever is set in project settings.
+func (cv *Code) VersionControl() vcs.Types <span class="cov0" title="0">{
+        return cv.Settings.VersionControl
 }</span>
 
 func (cv *Code) FocusOnTabs() bool <span class="cov0" title="0">{
@@ -12546,10 +12545,10 @@ func (cv *Code) OpenPath(path core.Filename) *Code <span class="cov0" title="0">
                 cv.Settings.ProjectFilename = core.Filename(filepath.Join(root, pnm+".code"))
                 cv.ProjectFilename = cv.Settings.ProjectFilename
                 cv.Settings.ProjectRoot = cv.ProjectRoot
-                cv.GuessMainLang()
-                cv.LangDefaults()
                 cv.SetWindowNameTitle()
                 cv.UpdateFiles()
+                cv.GuessMainLang()
+                cv.LangDefaults()
                 cv.SplitsSetView(SplitName(AvailableSplitNames[0]))
                 if fnm != "" </span><span class="cov0" title="0">{
                         cv.NextViewFile(core.Filename(fnm))
@@ -12558,8 +12557,8 @@ func (cv *Code) OpenPath(path core.Filename) *Code <span class="cov0" title="0">
         <span class="cov0" title="0">return cv</span>
 }
 
-// OpenProject opens .code project file and its settings from given filename, in a standard
-// toml-formatted file
+// OpenProject opens .code project file and its settings from given filename,
+// in a standard toml-formatted file.
 func (cv *Code) OpenProject(filename core.Filename) *Code <span class="cov0" title="0">{ //types:add
         if !cv.IsEmpty() </span><span class="cov0" title="0">{
                 return OpenCodeProject(string(filename))
@@ -12570,10 +12569,7 @@ func (cv *Code) OpenProject(filename core.Filename) *Code <span class="cov0" tit
         }</span>
         <span class="cov0" title="0">root, pnm, _, ok := ProjectPathParse(string(filename))
         cv.Settings.ProjectRoot = core.Filename(root)
-        if cv.Settings.MainLang == fileinfo.Unknown </span><span class="cov0" title="0">{
-                cv.GuessMainLang()
-        }</span>
-        <span class="cov0" title="0">cv.Settings.ProjectFilename = filename // should already be set but..
+        cv.Settings.ProjectFilename = filename // should already be set but..
         if ok </span><span class="cov0" title="0">{
                 SetGoMod(cv.Settings.GoMod)
                 os.Chdir(string(cv.Settings.ProjectRoot))
@@ -12584,16 +12580,20 @@ func (cv *Code) OpenProject(filename core.Filename) *Code <span class="cov0" tit
                 cv.Scene.SetName(pnm)
                 cv.ApplySettings()
                 cv.UpdateFiles()
-                cv.SetWindowNameTitle()
-        }</span>
+                if cv.Settings.MainLang == fileinfo.Unknown </span><span class="cov0" title="0">{
+                        cv.GuessMainLang()
+                        cv.LangDefaults()
+                }</span>
+                <span class="cov0" title="0">cv.SetWindowNameTitle()</span>
+        }
         <span class="cov0" title="0">return cv</span>
 }
 
 // NewProject creates a new project at given path, making a new folder in that
 // path -- all Code projects are essentially defined by a path to a folder
 // containing files.  If the folder already exists, then use OpenPath.
-// Can also specify main language and version control type
-func (cv *Code) NewProject(path core.Filename, folder string, mainLang fileinfo.Known, VersionControl filetree.VersionControlName) *Code <span class="cov0" title="0">{ //types:add
+// Can also specify main language and version control type.
+func (cv *Code) NewProject(path core.Filename, folder string, mainLang fileinfo.Known, versionControl vcs.Types) *Code <span class="cov0" title="0">{ //types:add
         np := filepath.Join(string(path), folder)
         err := os.MkdirAll(np, 0775)
         if err != nil </span><span class="cov0" title="0">{
@@ -12602,10 +12602,8 @@ func (cv *Code) NewProject(path core.Filename, folder string, mainLang fileinfo.
         }</span>
         <span class="cov0" title="0">nge := cv.OpenPath(core.Filename(np))
         nge.Settings.MainLang = mainLang
-        if VersionControl != "" </span><span class="cov0" title="0">{
-                nge.Settings.VersionControl = VersionControl
-        }</span>
-        <span class="cov0" title="0">return nge</span>
+        nge.Settings.VersionControl = versionControl
+        return nge</span>
 }
 
 // NewFile creates a new file in the project
@@ -12848,6 +12846,7 @@ import (
         "strings"
 
         "cogentcore.org/core/base/fileinfo"
+        "cogentcore.org/core/base/vcs"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/filetree"
@@ -13036,7 +13035,7 @@ func (cv *Code) Run() <span class="cov0" title="0">{ //types:add
 // Checks for VCS setting and for unsaved files.
 func (cv *Code) Commit() <span class="cov0" title="0">{ //types:add
         vc := cv.VersionControl()
-        if vc == "" </span><span class="cov0" title="0">{
+        if vc == vcs.NoVCS </span><span class="cov0" title="0">{
                 core.MessageDialog(cv, "No version control system detected in file system, or defined in project prefs -- define in project prefs if viewing a sub-directory within a larger repository", "No Version Control System Found")
                 return
         }</span>
@@ -13054,7 +13053,8 @@ func (cv *Code) CommitNoChecks() <span class="cov0" title="0">{
                 if len(ct) &lt; 2 </span><span class="cov0" title="0">{
                         continue</span>
                 }
-                <span class="cov0" title="0">if !filetree.IsVersionControlSystem(ct[0]) </span><span class="cov0" title="0">{
+                <span class="cov0" title="0">var vcstype vcs.Types
+                if vcstype.SetString(ct[0]) != nil </span><span class="cov0" title="0">{
                         continue</span>
                 }
                 <span class="cov0" title="0">for _, cm := range ct </span><span class="cov0" title="0">{
@@ -13775,16 +13775,15 @@ var CustomCommands = Commands{}
 
 // FilterCmdNames returns a slice of commands organized by category
 // that are compatible with given language and version control system.
-func (cm *Commands) FilterCmdNames(lang fileinfo.Known, vcnm filetree.VersionControlName) [][]string <span class="cov0" title="0">{
-        vnm := strings.ToLower(string(vcnm))
+func (cm *Commands) FilterCmdNames(lang fileinfo.Known, vcstype vcs.Types) [][]string <span class="cov0" title="0">{
         var cmds [][]string
         cat := ""
         var csub []string
         for _, cmd := range *cm </span><span class="cov0" title="0">{
                 if cmd.LangMatch(lang) </span><span class="cov0" title="0">{
                         if cmd.Cat != cat </span><span class="cov0" title="0">{
-                                lcat := strings.ToLower(cmd.Cat)
-                                if filetree.IsVersionControlSystem(lcat) &amp;&amp; lcat != vnm </span><span class="cov0" title="0">{
+                                var vct vcs.Types
+                                if vct.SetString(cmd.Cat) == nil &amp;&amp; vcstype != vct </span><span class="cov0" title="0">{
                                         continue</span>
                                 }
                                 <span class="cov0" title="0">cat = cmd.Cat
@@ -13899,11 +13898,11 @@ func CommandMenu(fn *filetree.Node) func(mm *core.Scene) <span class="cov0" titl
                 return nil
         }</span>
         <span class="cov0" title="0">lang := fn.Info.Known
-        vcnm := cv.VersionControl()
+        vcstype := cv.VersionControl()
         if repo, _ := fn.Repo(); repo != nil </span><span class="cov0" title="0">{
-                vcnm = filetree.VersionControlName(repo.Vcs())
+                vcstype = repo.Type()
         }</span>
-        <span class="cov0" title="0">cmds := AvailableCommands.FilterCmdNames(lang, vcnm)
+        <span class="cov0" title="0">cmds := AvailableCommands.FilterCmdNames(lang, vcstype)
         lastCmd := ""
         hsz := len(cv.CmdHistory)
         if hsz &gt; 0 </span><span class="cov0" title="0">{
@@ -17339,10 +17338,10 @@ var StandardKeyMaps = keymap.Maps{
                 "Control+X Control+J": KeyJump,
                 "Control+X v":         KeySetSplit,
                 "Control+X Control+V": KeySetSplit,
-                "Control+M m":         KeyBuildProject,
-                "Control+M Control+M": KeyBuildProject,
-                "Control+M r":         KeyRunProject,
-                "Control+M Control+R": KeyRunProject,
+                "Control+X m":         KeyBuildProject,
+                "Control+X Control+M": KeyBuildProject,
+                "Control+X r":         KeyRunProject,
+                "Control+X Control+R": KeyRunProject,
         }},
         {"LinuxStandard", "Standard Linux key map", keymap.Map{
                 "Control+Tab":         KeyNextPanel,
@@ -17889,23 +17888,22 @@ func RegistersMenu(ctx core.Widget, curVal string, fun func(regNm string)) <span
 }
 </pre>
 		
-		<pre class="file" id="file51" style="display: none">// Copyright (c) 2018, Cogent Core. All rights reserved.
+		<pre class="file" id="file51" style="display: none">// Copyright (c) 2024, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
 package code
 
 import (
-        "fmt"
         "os"
         "path/filepath"
         "slices"
-        "strings"
 
         "cogentcore.org/cogent/code/cdebug"
         "cogentcore.org/core/base/errors"
         "cogentcore.org/core/base/fileinfo"
         "cogentcore.org/core/base/iox/tomlx"
+        "cogentcore.org/core/base/vcs"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/filetree"
@@ -17966,15 +17964,6 @@ type FileSettings struct { //types:add
 // Defaults are the defaults for Settings
 func (se *SettingsData) Defaults() <span class="cov0" title="0">{
         se.Files.Defaults()
-        home := core.SystemSettings.User.HomeDir
-        texPath := ".:" + home + "/texmf/tex/latex:/Library/TeX/Root/texmf-dist/tex/latex:"
-        se.EnvVars = map[string]string{
-                "TEXINPUTS":       texPath,
-                "BIBINPUTS":       texPath,
-                "BSTINPUTS":       texPath,
-                "PATH":            home + "/bin:" + home + "/go/bin:/usr/local/bin:/opt/homebrew/bin:/opt/homebrew/shbin:/Library/TeX/texbin:/usr/bin:/bin:/usr/sbin:/sbin",
-                "PKG_CONFIG_PATH": "/usr/local/lib/pkgconfig:/opt/homebrew/lib",
-        }
 }</span>
 
 // Defaults are the defaults for FileSettings
@@ -18106,7 +18095,7 @@ type ProjectSettings struct { //types:add
 
         // the type of version control system used in this project (git, svn, etc).
         // filters commands available
-        VersionControl filetree.VersionControlName
+        VersionControl vcs.Types
 
         // current project filename for saving / loading specific Code
         // configuration information in a .code file (optional)
@@ -18171,7 +18160,6 @@ func (se *ProjectSettings) Update() <span class="cov0" title="0">{
 // Open open from file
 func (se *ProjectSettings) Open(filename core.Filename) error <span class="cov0" title="0">{ //types:add
         err := errors.Log(tomlx.Open(se, string(filename)))
-        se.VersionControl = filetree.VersionControlName(strings.ToLower(string(se.VersionControl))) // official names are lowercase now
         return err
 }</span>
 
@@ -18219,7 +18207,7 @@ func OpenPaths() <span class="cov8" title="1">{
 
 // Defaults sets new project defaults based on overall settings
 func (cv *Code) Defaults() <span class="cov0" title="0">{
-        cv.Settings.VersionControl = "git"
+        cv.Settings.VersionControl = vcs.NoVCS
         cv.Settings.Files = Settings.Files
         cv.Settings.Editor = core.SystemSettings.Editor
         cv.Settings.Splits = [4]float32{.1, .5, .5, .3}
@@ -18344,7 +18332,8 @@ func (cv *Code) LangDefaults() <span class="cov0" title="0">{
         if len(cv.Settings.BuildCmds) == 0 </span><span class="cov0" title="0">{
                 switch cv.Settings.MainLang </span>{
                 case fileinfo.Go:<span class="cov0" title="0">
-                        cv.Settings.BuildCmds = CmdNames{"Go: Build Project"}</span>
+                        cv.Settings.BuildCmds = CmdNames{"Go: Build Dir"}
+                        cv.Settings.RunCmds = CmdNames{"Core: Run"}</span>
                 case fileinfo.TeX:<span class="cov0" title="0">
                         cv.Settings.BuildCmds = CmdNames{"LaTeX: LaTeX PDF"}
                         cv.Settings.RunCmds = CmdNames{"File: Open Target"}</span>
@@ -18352,11 +18341,10 @@ func (cv *Code) LangDefaults() <span class="cov0" title="0">{
                         cv.Settings.BuildCmds = CmdNames{"Build: Make"}</span>
                 }
         }
-        <span class="cov0" title="0">if cv.Settings.VersionControl == "" </span><span class="cov0" title="0">{
-                fmt.Printf("firstvcs")
+        <span class="cov0" title="0">if cv.Settings.VersionControl == vcs.NoVCS </span><span class="cov0" title="0">{
                 repo, _ := cv.Files.FirstVCS()
                 if repo != nil </span><span class="cov0" title="0">{
-                        cv.Settings.VersionControl = filetree.VersionControlName(repo.Vcs())
+                        cv.Settings.VersionControl = repo.Type()
                 }</span>
         }
 }
@@ -20503,9 +20491,9 @@ func main() <span class="cov0" title="0">{
         se.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 sc.Background = colors.Scheme.Select.Container
         }</span>)
-        <span class="cov0" title="0">xyz.NewAmbientLight(sc, "ambient", 0.3, xyz.DirectSun)
+        <span class="cov0" title="0">xyz.NewAmbient(sc, "ambient", 0.3, xyz.DirectSun)
 
-        dir := xyz.NewDirLight(sc, "dir", 1, xyz.DirectSun)
+        dir := xyz.NewDirectional(sc, "dir", 1, xyz.DirectSun)
         dir.Pos.Set(0, 2, 1) // default: 0,1,1 = above and behind us (we are at 0,0,X)
 
         // point := xyz.NewPointLight(sc, "point", 1, xyz.DirectSun)
@@ -20526,8 +20514,8 @@ func main() <span class="cov0" title="0">{
                         w.SetFunc(func(file core.Filename) </span><span class="cov0" title="0">{
                                 currentFile = string(file)
                                 objgp.DeleteChildren()
-                                sc.DeleteMeshes()
-                                sc.DeleteTextures()
+                                sc.ResetMeshes()
+                                // sc.ResetTextures() // TODO: ResetTextures missing
                                 errors.Log1(sc.OpenNewObj(string(file), objgp))
                                 sc.SetCamera("default")
                                 sc.SetNeedsUpdate()
@@ -20537,9 +20525,7 @@ func main() <span class="cov0" title="0">{
                         w.SetText("Open").SetIcon(icons.Open).SetTooltip("Open a 3D object file for viewing")</span>
                 })
         })
-
-        <span class="cov0" title="0">sc.SetNeedsConfig()
-        b.RunMainWindow()</span>
+        <span class="cov0" title="0">b.RunMainWindow()</span>
 }
 </pre>
 		
