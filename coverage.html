@@ -885,7 +885,7 @@ func (bk *BookData) Markdown() string <span class="cov0" title="0">{
                 shell.Run("cat", "glossary.md", "&gt;&gt;", fn)
                 shell.Run("echo", "\n&lt;/div&gt;", "&gt;&gt;", fn)
         }</span>
-        <span class="cov0" title="0">shell.Run("echo", "# References", "&gt;&gt;", fn)
+        <span class="cov0" title="0">shell.Run("echo", "# References {-}", "&gt;&gt;", fn)
         shell.Run("echo", "\n::: {#refs}", "&gt;&gt;", fn)
         shell.Run("echo", ":::", "&gt;&gt;", fn)
         return fn</span>
