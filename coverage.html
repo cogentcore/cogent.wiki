@@ -1154,7 +1154,9 @@ func BibTexCited(srcDir, srcBib, outBib string, verbose bool) error <span class=
                         fmt.Printf("Error: Reference key: %v not found in %s\n", r, srcBib)
                 }</span>
         }
-        <span class="cov0" title="0">out := ob.PrettyString()
+
+        <span class="cov0" title="0">ob.SortEntries()
+        out := ob.PrettyString()
 
         of, err := os.Create(outBib)
         if err != nil </span><span class="cov0" title="0">{
