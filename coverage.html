@@ -705,8 +705,7 @@ var (
 // following required file names (with [] indicating optional files):
 //
 //   - metadata.yaml: pandoc metadata with various important options
-//
-// - cover.jpg: cover image
+//   - cover.png: cover image
 //   - frontmatter.md: with copyright, dedication, foreward, preface, prologue sections.
 //   - chapter-*.md: chapters, using 01 etc numbering to put in order.
 //   - endmatter.md: includes epilogue, acknowledgements, author
@@ -792,16 +791,16 @@ func (bk *BookData) HTML(mdfn string) error <span class="cov0" title="0">{
         trg := bk.Name + ".html"
 
         cover := bk.pdi("cover_page.html")
-        img, _, err := imagex.Open("cover.jpg")
+        img, _, err := imagex.Open("cover.png")
         if err != nil </span><span class="cov0" title="0">{
                 return errors.Log(err)
         }</span>
-        <span class="cov0" title="0">imgb64, _ := imagex.ToBase64JPG(img)
+        <span class="cov0" title="0">imgb64, _ := imagex.ToBase64PNG(img)
         f, err := os.Create(cover)
         if errors.Log(err); err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">f.Write([]byte("&lt;div id=\"cover-image\"&gt;\n&lt;img src=\"data:image/jpg;base64,"))
+        <span class="cov0" title="0">f.Write([]byte("&lt;div id=\"cover-image\"&gt;\n&lt;img src=\"data:image/png;base64,"))
         f.Write(imgb64)
         f.Write([]byte("\"/&gt;\n&lt;/div&gt;\n"))
         f.Close()
@@ -847,7 +846,7 @@ func (bk *BookData) EPUB(mdfn string) error <span class="cov0" title="0">{
         fmt.Fprintf(f, "&lt;dc:identifier id=\"BookId\" opf:scheme=%q&gt;%s&lt;/dc:identifier&gt;\n", md["identifier_scheme"], md["identifier"])
         f.Close()
 
-        shell.Run("pandoc", "-f", mdopts, "--lua-filter", bk.pdi("glossary-filter.lua"), "-F", "pandoc-crossref", "--citeproc", "--bibliography", "references.bib", "-t", "epub", "--standalone", "--embed-resources", "--number-sections", "--css", bk.pdi("epub.css"), "--epub-metadata", emd, "--epub-cover-image", "cover.jpg", "-o", trg, mdfn)
+        shell.Run("pandoc", "-f", mdopts, "--lua-filter", bk.pdi("glossary-filter.lua"), "-F", "pandoc-crossref", "--citeproc", "--bibliography", "references.bib", "-t", "epub", "--standalone", "--embed-resources", "--number-sections", "--css", bk.pdi("epub.css"), "--epub-metadata", emd, "--epub-cover-image", "cover.png", "-o", trg, mdfn)
         return nil</span>
 }
 
