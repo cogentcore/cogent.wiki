@@ -1807,12 +1807,12 @@ func (cv *Canvas) Init() <span class="cov0" title="0">{
                         }</span>)
                         <span class="cov0" title="0">tree.AddChildAt(w, "tabs", func(w *core.Tabs) </span><span class="cov0" title="0">{
                                 w.SetType(core.FunctionalTabs)
-                                pt := w.NewTab("Paint")
+                                pt, _ := w.NewTab("Paint")
                                 NewPaintView(pt).SetCanvas(cv)
-                                at := w.NewTab("Align")
+                                at, _ := w.NewTab("Align")
                                 NewAlignView(at).SetCanvas(cv)
                                 cv.EditState.Text.Defaults()
-                                tt := w.NewTab("Text")
+                                tt, _ := w.NewTab("Text")
                                 core.NewForm(tt).SetStruct(&amp;cv.EditState.Text)
                         }</span>)
                 })
@@ -9837,7 +9837,7 @@ func main() <span class="cov0" title="0">{
 }</span>
 
 func clock(ts *core.Tabs) <span class="cov0" title="0">{
-        cl := ts.NewTab("Clock")
+        cl, _ := ts.NewTab("Clock")
         cl.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.CenterAll()
         }</span>)
@@ -9852,7 +9852,7 @@ type timer struct {
 }
 
 func timers(ts *core.Tabs) <span class="cov0" title="0">{
-        tr := ts.NewTab("Timers")
+        tr, _ := ts.NewTab("Timers")
         trd := 15 * time.Minute
         trv := core.NewValue(&amp;trd, "")
         tr.AddChild(trv)
@@ -9860,12 +9860,12 @@ func timers(ts *core.Tabs) <span class="cov0" title="0">{
 }</span>
 
 func stopwatches(ts *core.Tabs) <span class="cov0" title="0">{
-        sw := ts.NewTab("Stopwatches")
+        sw, _ := ts.NewTab("Stopwatches")
         core.NewButton(sw).SetText("Start")
 }</span>
 
 func alarms(ts *core.Tabs) <span class="cov0" title="0">{
-        al := ts.NewTab("Alarms")
+        al, _ := ts.NewTab("Alarms")
         core.NewButton(al).SetText("Create")
 }</span>
 </pre>
@@ -14726,7 +14726,8 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         if w.NumTabs() &gt; 0 </span><span class="cov0" title="0">{
                 return
         }</span>
-        <span class="cov0" title="0">ctv := texteditor.NewEditor(w.NewTab(DebugTabConsole))
+        <span class="cov0" title="0">dtab, _ := w.NewTab(DebugTabConsole)
+        ctv := texteditor.NewEditor(dtab)
         ctv.SetName("dbg-console")
         ConfigOutputTextEditor(ctv)
         dv.State.BlankState()
@@ -14736,7 +14737,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         dv.OutputBuffer.Options.LineNumbers = false
         ctv.SetBuffer(dv.OutputBuffer)
 
-        bv := w.NewTab(DebugTabBreaks)
+        bv, _ := w.NewTab(DebugTabBreaks)
         tree.AddChild(bv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetSlice(&amp;dv.State.Breaks)
                 w.OnDoubleClick(func(e events.Event) </span><span class="cov0" title="0">{
@@ -14757,7 +14758,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
                 })
         })
 
-        <span class="cov0" title="0">sv := w.NewTab(DebugTabStack)
+        <span class="cov0" title="0">sv, _ := w.NewTab(DebugTabStack)
         tree.AddChild(sv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.Stack)
@@ -14770,7 +14771,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
         })
 
         <span class="cov0" title="0">if dv.Known == fileinfo.Go </span><span class="cov0" title="0">{ // dv.Dbg.HasTasks() { // todo: not avail here yet
-                tv := w.NewTab(DebugTabTasks)
+                tv, _ := w.NewTab(DebugTabTasks)
                 tree.AddChild(tv, func(w *core.Table) </span><span class="cov0" title="0">{
                         w.SetReadOnly(true)
                         w.SetSlice(&amp;dv.State.Tasks)
@@ -14788,7 +14789,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
                 })
         }
 
-        <span class="cov0" title="0">tv := w.NewTab(DebugTabThreads)
+        <span class="cov0" title="0">tv, _ := w.NewTab(DebugTabThreads)
         tree.AddChild(tv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.Threads)
@@ -14805,7 +14806,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
                 })
         })
 
-        <span class="cov0" title="0">vv := w.NewTab(DebugTabVars)
+        <span class="cov0" title="0">vv, _ := w.NewTab(DebugTabVars)
         tree.AddChild(vv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.Vars)
@@ -14815,7 +14816,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
                 }</span>)
         })
 
-        <span class="cov0" title="0">ff := w.NewTab(DebugTabFrames)
+        <span class="cov0" title="0">ff, _ := w.NewTab(DebugTabFrames)
         tree.AddChild(ff, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.FindFrames)
@@ -14828,7 +14829,7 @@ func (dv *DebugPanel) InitTabs() <span class="cov0" title="0">{
                 })
         })
 
-        <span class="cov0" title="0">gv := w.NewTab(DebugTabGlobals)
+        <span class="cov0" title="0">gv, _ := w.NewTab(DebugTabGlobals)
         tree.AddChild(gv, func(w *core.Table) </span><span class="cov0" title="0">{
                 w.SetReadOnly(true)
                 w.SetSlice(&amp;dv.State.GlobalVars)
@@ -22144,10 +22145,10 @@ func Interactive(c *Config) error <span class="cov0" title="0">{
 
         ts := core.NewTabs(b)
 
-        db := ts.NewTab("Data browser")
+        db, _ := ts.NewTab("Data browser")
         core.NewText(db).SetType(core.TextTitleLarge).SetText("Use your terminal to enter data browser commands.")
 
-        rt := ts.NewTab("Random")
+        rt, _ := ts.NewTab("Random")
         tb := core.NewToolbar(rt)
         rd := random.NewRandom(rt)
         tb.Maker(rd.MakeToolbar)
@@ -23283,6 +23284,7 @@ func init() <span class="cov0" title="0">{
         Symbols["cogentcore.org/core/tensor/stats/simat/simat"] = map[string]reflect.Value{
                 // function, constant and variable definitions
                 "BlankRepeat": reflect.ValueOf(simat.BlankRepeat),
+                "NewSimMat":   reflect.ValueOf(simat.NewSimMat),
                 "Tensor":      reflect.ValueOf(simat.Tensor),
                 "TensorStd":   reflect.ValueOf(simat.TensorStd),
                 "Tensors":     reflect.ValueOf(simat.Tensors),
@@ -23308,11 +23310,9 @@ func init() <span class="cov0" title="0">{
                 // function, constant and variable definitions
                 "AggAllNumericCols": reflect.ValueOf(split.AggAllNumericCols),
                 "AggColumn":         reflect.ValueOf(split.AggColumn),
-                "AggColumnTry":      reflect.ValueOf(split.AggColumnTry),
                 "AggIndex":          reflect.ValueOf(split.AggIndex),
                 "All":               reflect.ValueOf(split.All),
                 "DescColumn":        reflect.ValueOf(split.DescColumn),
-                "DescColumnTry":     reflect.ValueOf(split.DescColumnTry),
                 "DescIndex":         reflect.ValueOf(split.DescIndex),
                 "GroupBy":           reflect.ValueOf(split.GroupBy),
                 "GroupByFunc":       reflect.ValueOf(split.GroupByFunc),
@@ -23345,7 +23345,6 @@ func init() <span class="cov0" title="0">{
                 "CountTensor":    reflect.ValueOf(stats.CountTensor),
                 "DescAll":        reflect.ValueOf(stats.DescAll),
                 "DescColumn":     reflect.ValueOf(stats.DescColumn),
-                "DescColumnTry":  reflect.ValueOf(stats.DescColumnTry),
                 "DescIndex":      reflect.ValueOf(stats.DescIndex),
                 "DescStats":      reflect.ValueOf(&amp;stats.DescStats).Elem(),
                 "DescStatsND":    reflect.ValueOf(&amp;stats.DescStatsND).Elem(),
@@ -23438,7 +23437,6 @@ func init() <span class="cov0" title="0">{
                 "Stat32":         reflect.ValueOf(stats.Stat32),
                 "Stat64":         reflect.ValueOf(stats.Stat64),
                 "StatColumn":     reflect.ValueOf(stats.StatColumn),
-                "StatColumnTry":  reflect.ValueOf(stats.StatColumnTry),
                 "StatIndex":      reflect.ValueOf(stats.StatIndex),
                 "StatIndexFunc":  reflect.ValueOf(stats.StatIndexFunc),
                 "StatTensor":     reflect.ValueOf(stats.StatTensor),
@@ -23560,13 +23558,13 @@ import (
 func init() <span class="cov0" title="0">{
         Symbols["cogentcore.org/core/tensor/tensorcore/tensorcore"] = map[string]reflect.Value{
                 // function, constant and variable definitions
-                "LabelSpace":       reflect.ValueOf(tensorcore.LabelSpace),
-                "NewSimMatButton":  reflect.ValueOf(tensorcore.NewSimMatButton),
-                "NewSimMatGrid":    reflect.ValueOf(tensorcore.NewSimMatGrid),
-                "NewTable":         reflect.ValueOf(tensorcore.NewTable),
-                "NewTableButton":   reflect.ValueOf(tensorcore.NewTableButton),
-                "NewTensorButton":  reflect.ValueOf(tensorcore.NewTensorButton),
-                "NewTensorGrid":    reflect.ValueOf(tensorcore.NewTensorGrid),
+                "LabelSpace":      reflect.ValueOf(tensorcore.LabelSpace),
+                "NewSimMatButton": reflect.ValueOf(tensorcore.NewSimMatButton),
+                "NewSimMatGrid":   reflect.ValueOf(tensorcore.NewSimMatGrid),
+                "NewTable":        reflect.ValueOf(tensorcore.NewTable),
+                "NewTableButton":  reflect.ValueOf(tensorcore.NewTableButton),
+                "NewTensorButton": reflect.ValueOf(tensorcore.NewTensorButton),
+                "NewTensorGrid":   reflect.ValueOf(tensorcore.NewTensorGrid),
 
                 // type definitions
                 "SimMatButton":  reflect.ValueOf((*tensorcore.SimMatButton)(nil)),
@@ -23678,123 +23676,71 @@ type _cogentcore_org_core_tensor_Tensor struct {
         WT                func() mat.Matrix
 }
 
-func (W _cogentcore_org_core_tensor_Tensor) At(i int, j int) float64 <span class="cov0" title="0">{
-        return W.WAt(i, j)
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) Clone() tensor.Tensor <span class="cov0" title="0">{
-        return W.WClone()
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) At(i int, j int) float64 <span class="cov0" title="0">{ return W.WAt(i, j) }</span>
+func (W _cogentcore_org_core_tensor_Tensor) Clone() tensor.Tensor    <span class="cov0" title="0">{ return W.WClone() }</span>
 func (W _cogentcore_org_core_tensor_Tensor) CopyCellsFrom(from tensor.Tensor, to int, start int, n int) <span class="cov0" title="0">{
         W.WCopyCellsFrom(from, to, start, n)
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) CopyFrom(from tensor.Tensor) <span class="cov0" title="0">{
-        W.WCopyFrom(from)
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) CopyMetaData(from tensor.Tensor) <span class="cov0" title="0">{
-        W.WCopyMetaData(from)
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) CopyShapeFrom(from tensor.Tensor) <span class="cov0" title="0">{
-        W.WCopyShapeFrom(from)
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) DataType() reflect.Kind <span class="cov0" title="0">{
-        return W.WDataType()
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) DimSize(dim int) int <span class="cov0" title="0">{
-        return W.WDimSize(dim)
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) Dims() (r int, c int) <span class="cov0" title="0">{
-        return W.WDims()
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) Float(i []int) float64 <span class="cov0" title="0">{
-        return W.WFloat(i)
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) Float1D(i int) float64 <span class="cov0" title="0">{
-        return W.WFloat1D(i)
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) CopyFrom(from tensor.Tensor)      <span class="cov0" title="0">{ W.WCopyFrom(from) }</span>
+func (W _cogentcore_org_core_tensor_Tensor) CopyMetaData(from tensor.Tensor)  <span class="cov0" title="0">{ W.WCopyMetaData(from) }</span>
+func (W _cogentcore_org_core_tensor_Tensor) CopyShapeFrom(from tensor.Tensor) <span class="cov0" title="0">{ W.WCopyShapeFrom(from) }</span>
+func (W _cogentcore_org_core_tensor_Tensor) DataType() reflect.Kind           <span class="cov0" title="0">{ return W.WDataType() }</span>
+func (W _cogentcore_org_core_tensor_Tensor) DimSize(dim int) int              <span class="cov0" title="0">{ return W.WDimSize(dim) }</span>
+func (W _cogentcore_org_core_tensor_Tensor) Dims() (r int, c int)             <span class="cov0" title="0">{ return W.WDims() }</span>
+func (W _cogentcore_org_core_tensor_Tensor) Float(i []int) float64            <span class="cov0" title="0">{ return W.WFloat(i) }</span>
+func (W _cogentcore_org_core_tensor_Tensor) Float1D(i int) float64            <span class="cov0" title="0">{ return W.WFloat1D(i) }</span>
 func (W _cogentcore_org_core_tensor_Tensor) FloatRowCell(row int, cell int) float64 <span class="cov0" title="0">{
         return W.WFloatRowCell(row, cell)
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) Floats(flt *[]float64) <span class="cov0" title="0">{
-        W.WFloats(flt)
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) IsString() bool <span class="cov0" title="0">{
-        return W.WIsString()
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) Len() int <span class="cov0" title="0">{
-        return W.WLen()
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) Floats(flt *[]float64) <span class="cov0" title="0">{ W.WFloats(flt) }</span>
+func (W _cogentcore_org_core_tensor_Tensor) IsString() bool        <span class="cov0" title="0">{ return W.WIsString() }</span>
+func (W _cogentcore_org_core_tensor_Tensor) Len() int              <span class="cov0" title="0">{ return W.WLen() }</span>
 func (W _cogentcore_org_core_tensor_Tensor) MetaData(key string) (string, bool) <span class="cov0" title="0">{
         return W.WMetaData(key)
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) MetaDataMap() map[string]string <span class="cov0" title="0">{
-        return W.WMetaDataMap()
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) NumDims() int <span class="cov0" title="0">{
-        return W.WNumDims()
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) MetaDataMap() map[string]string <span class="cov0" title="0">{ return W.WMetaDataMap() }</span>
+func (W _cogentcore_org_core_tensor_Tensor) NumDims() int                   <span class="cov0" title="0">{ return W.WNumDims() }</span>
 func (W _cogentcore_org_core_tensor_Tensor) Range() (min float64, max float64, minIndex int, maxIndex int) <span class="cov0" title="0">{
         return W.WRange()
 }</span>
 func (W _cogentcore_org_core_tensor_Tensor) RowCellSize() (rows int, cells int) <span class="cov0" title="0">{
         return W.WRowCellSize()
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) SetFloat(i []int, val float64) <span class="cov0" title="0">{
-        W.WSetFloat(i, val)
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) SetFloat1D(i int, val float64) <span class="cov0" title="0">{
-        W.WSetFloat1D(i, val)
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) SetFloat(i []int, val float64) <span class="cov0" title="0">{ W.WSetFloat(i, val) }</span>
+func (W _cogentcore_org_core_tensor_Tensor) SetFloat1D(i int, val float64) <span class="cov0" title="0">{ W.WSetFloat1D(i, val) }</span>
 func (W _cogentcore_org_core_tensor_Tensor) SetFloatRowCell(row int, cell int, val float64) <span class="cov0" title="0">{
         W.WSetFloatRowCell(row, cell, val)
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) SetFloats(vals []float64) <span class="cov0" title="0">{
-        W.WSetFloats(vals)
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) SetFloats(vals []float64) <span class="cov0" title="0">{ W.WSetFloats(vals) }</span>
 func (W _cogentcore_org_core_tensor_Tensor) SetMetaData(key string, val string) <span class="cov0" title="0">{
         W.WSetMetaData(key, val)
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) SetNumRows(rows int) <span class="cov0" title="0">{
-        W.WSetNumRows(rows)
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) SetNumRows(rows int) <span class="cov0" title="0">{ W.WSetNumRows(rows) }</span>
 func (W _cogentcore_org_core_tensor_Tensor) SetShape(sizes []int, names ...string) <span class="cov0" title="0">{
         W.WSetShape(sizes, names...)
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) SetString(i []int, val string) <span class="cov0" title="0">{
-        W.WSetString(i, val)
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) SetString1D(i int, val string) <span class="cov0" title="0">{
-        W.WSetString1D(i, val)
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) SetString(i []int, val string) <span class="cov0" title="0">{ W.WSetString(i, val) }</span>
+func (W _cogentcore_org_core_tensor_Tensor) SetString1D(i int, val string) <span class="cov0" title="0">{ W.WSetString1D(i, val) }</span>
 func (W _cogentcore_org_core_tensor_Tensor) SetStringRowCell(row int, cell int, val string) <span class="cov0" title="0">{
         W.WSetStringRowCell(row, cell, val)
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) SetZeros() <span class="cov0" title="0">{
-        W.WSetZeros()
-}</span>
-func (W _cogentcore_org_core_tensor_Tensor) Shape() *tensor.Shape <span class="cov0" title="0">{
-        return W.WShape()
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) SetZeros()            <span class="cov0" title="0">{ W.WSetZeros() }</span>
+func (W _cogentcore_org_core_tensor_Tensor) Shape() *tensor.Shape <span class="cov0" title="0">{ return W.WShape() }</span>
 func (W _cogentcore_org_core_tensor_Tensor) String() string <span class="cov0" title="0">{
         if W.WString == nil </span><span class="cov0" title="0">{
                 return ""
         }</span>
         <span class="cov0" title="0">return W.WString()</span>
 }
-func (W _cogentcore_org_core_tensor_Tensor) String1D(i int) string <span class="cov0" title="0">{
-        return W.WString1D(i)
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) String1D(i int) string <span class="cov0" title="0">{ return W.WString1D(i) }</span>
 func (W _cogentcore_org_core_tensor_Tensor) StringRowCell(row int, cell int) string <span class="cov0" title="0">{
         return W.WStringRowCell(row, cell)
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) StringValue(i []int) string <span class="cov0" title="0">{
-        return W.WStringValue(i)
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) StringValue(i []int) string <span class="cov0" title="0">{ return W.WStringValue(i) }</span>
 func (W _cogentcore_org_core_tensor_Tensor) SubSpace(offs []int) tensor.Tensor <span class="cov0" title="0">{
         return W.WSubSpace(offs)
 }</span>
-func (W _cogentcore_org_core_tensor_Tensor) T() mat.Matrix <span class="cov0" title="0">{
-        return W.WT()
-}</span>
+func (W _cogentcore_org_core_tensor_Tensor) T() mat.Matrix <span class="cov0" title="0">{ return W.WT() }</span>
 </pre>
 		
 		<pre class="file" id="file100" style="display: none">// Copyright (c) 2024, Cogent Core. All rights reserved.
