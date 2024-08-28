@@ -15037,7 +15037,10 @@ func (dv *DebugPanel) Stop() <span class="cov0" title="0">{ //types:add
         // if !dv.DbgIsActive() || dv.DbgIsAvail() {
         //         return
         // }
-        _, err := dv.Dbg.Stop()
+        if dv.Dbg == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">_, err := dv.Dbg.Stop()
         if err != nil </span><span class="cov0" title="0">{
                 return
         }</span>
@@ -20862,6 +20865,7 @@ func (cv *Code) DebugAttach(pid uint64) <span class="cov0" title="0">{ //types:a
         dv.Config(cv, fileinfo.Go, exePath)
         cv.FocusOnPanel(TabsIndex)
         dv.Update()
+        dv.Start()
         cv.CurDbg = dv</span>
 }
 
