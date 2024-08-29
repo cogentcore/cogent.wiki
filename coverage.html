@@ -12684,6 +12684,7 @@ package code
 
 import (
         "fmt"
+        "io/fs"
         "log"
         "log/slog"
         "os"
@@ -12810,7 +12811,13 @@ func (cv *Code) Init() <span class="cov0" title="0">{
                         <span class="cov0" title="0">tree.AddChildAt(w, "filetree", func(w *filetree.Tree) </span><span class="cov0" title="0">{
                                 w.OpenDepth = 4
                                 cv.Files = w
-                                w.FileNodeType = types.For[FileNode]()
+                                w.FilterFunc = func(path string, info fs.FileInfo) bool </span><span class="cov0" title="0">{
+                                        if info.Name() == ".DS_Store" </span><span class="cov0" title="0">{
+                                                return false
+                                        }</span>
+                                        <span class="cov0" title="0">return true</span>
+                                }
+                                <span class="cov0" title="0">w.FileNodeType = types.For[FileNode]()
 
                                 w.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
                                         e.SetHandled()
