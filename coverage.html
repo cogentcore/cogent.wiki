@@ -13738,9 +13738,9 @@ func (cm *CmdAndArgs) PrepCmd(avp *ArgVarVals) (*exec.Cmd, string) <span class="
         switch cm.Cmd </span>{
         case "{PromptString1}":<span class="cov0" title="0"> // special case -- expand args
                 cmdstr := cstr
-                args, err := shellwords.Parse(cmdstr)
-                if err != nil </span><span class="cov0" title="0">{
-                        fmt.Println(err)
+                args := errors.Log1(shellwords.Parse(cmdstr))
+                if len(args) == 0 </span><span class="cov0" title="0">{
+                        return nil, ""
                 }</span>
                 <span class="cov0" title="0">if len(args) &gt; 1 </span><span class="cov0" title="0">{
                         cstr = args[0]
@@ -14094,17 +14094,23 @@ func (cm *Command) RunAfterPrompts(cv *Code, buf *texteditor.Buffer) <span class
 // line of the command output to code statusbar
 func (cm *Command) RunBufWait(cv *Code, buf *texteditor.Buffer, cma *CmdAndArgs) bool <span class="cov0" title="0">{
         cmd, cmdstr := cma.PrepCmd(&amp;cv.ArgVals)
-        cv.RunningCmds.AddCmd(cm.Label(), cmdstr, cma, cmd)
+        if cmd == nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">cv.RunningCmds.AddCmd(cm.Label(), cmdstr, cma, cmd)
         out, err := cmd.CombinedOutput()
         cm.AppendCmdOut(cv, buf, out)
-        return cm.RunStatus(cv, buf, cmdstr, err, out)
-}</span>
+        return cm.RunStatus(cv, buf, cmdstr, err, out)</span>
+}
 
 // RunBuf runs a command with output to the buffer, incrementally updating the
 // buffer with new results line-by-line as they come in
 func (cm *Command) RunBuf(cv *Code, buf *texteditor.Buffer, cma *CmdAndArgs) bool <span class="cov0" title="0">{
         cmd, cmdstr := cma.PrepCmd(&amp;cv.ArgVals)
-        cv.RunningCmds.AddCmd(cm.Label(), cmdstr, cma, cmd)
+        if cmd == nil </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">cv.RunningCmds.AddCmd(cm.Label(), cmdstr, cma, cmd)
         stdout, err := cmd.StdoutPipe()
         if err == nil </span><span class="cov0" title="0">{
                 cmd.Stderr = cmd.Stdout
