@@ -21151,10 +21151,10 @@ func main() <span class="cov0" title="0">{
 package mail
 
 import (
+        "fmt"
         "slices"
         "strings"
 
-        "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "github.com/emersion/go-imap/v2"
@@ -21165,14 +21165,16 @@ import (
 // action executes the given function in a goroutine with proper locking.
 // This should be used for any user action that interacts with a message in IMAP.
 // It also automatically saves the cache after the action is completed.
-func (a *App) action(f func(c *imapclient.Client)) <span class="cov0" title="0">{
+// It calls the function for the current a.readMessage and all of its replies.
+func (a *App) action(f func(c *imapclient.Client) error) <span class="cov0" title="0">{
         // Use a goroutine to prevent GUI freezing and a double mutex deadlock
         // with a combination of the renderContext mutex and the imapMu.
         go func() </span><span class="cov0" title="0">{
                 mu := a.imapMu[a.currentEmail]
                 mu.Lock()
-                f(a.imapClient[a.currentEmail])
-                err := jsonx.Save(a.cache[a.currentEmail], a.cacheFilename(a.currentEmail))
+                err := f(a.imapClient[a.currentEmail])
+                core.ErrorSnackbar(a, err, "Error performing action")
+                err = a.saveCacheFile(a.cache[a.currentEmail], a.currentEmail)
                 core.ErrorSnackbar(a, err, "Error saving cache")
                 mu.Unlock()
                 a.AsyncLock()
@@ -21182,46 +21184,138 @@ func (a *App) action(f func(c *imapclient.Client)) <span class="cov0" title="0">
 }
 
 // actionLabels executes the given function for each label of the current message,
-// selecting the mailbox for each one first.
-func (a *App) actionLabels(f func(c *imapclient.Client, label Label)) <span class="cov0" title="0">{
-        a.action(func(c *imapclient.Client) </span><span class="cov0" title="0">{
+// selecting the mailbox for each one first. It does so in a goroutine with proper
+// locking. It takes an optional function to call while still in the protected
+// goroutine after all of the labels have been processed.
+func (a *App) actionLabels(f func(c *imapclient.Client, label Label) error, after ...func()) <span class="cov0" title="0">{
+        a.action(func(c *imapclient.Client) error </span><span class="cov0" title="0">{
                 for _, label := range a.readMessage.Labels </span><span class="cov0" title="0">{
                         err := a.selectMailbox(c, a.currentEmail, label.Name)
                         if err != nil </span><span class="cov0" title="0">{
-                                core.ErrorSnackbar(a, err)
-                                return
+                                return err
                         }</span>
-                        <span class="cov0" title="0">f(c, label)</span>
+                        <span class="cov0" title="0">err = f(c, label)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
                 }
+                <span class="cov0" title="0">if len(after) &gt; 0 </span><span class="cov0" title="0">{
+                        after[0]()
+                }</span>
+                <span class="cov0" title="0">return nil</span>
         })
+}
+
+// tableLabel is used for displaying labels in a table
+// for user selection.
+type tableLabel struct {
+        name  string // the true underlying name
+        On    bool   `display:"checkbox"`
+        Label string `edit:"-"` // the friendly label name
 }
 
 // Label opens a dialog for changing the labels (mailboxes) of the current message.
 func (a *App) Label() <span class="cov0" title="0">{ //types:add
         d := core.NewBody("Label")
-        labels := make([]string, len(a.readMessage.Labels))
+        labels := make([]tableLabel, len(a.readMessage.Labels))
         for i, label := range a.readMessage.Labels </span><span class="cov0" title="0">{
-                labels[i] = label.Name
+                labels[i] = tableLabel{name: label.Name, On: label.Name != "INBOX", Label: friendlyLabelName(label.Name)}
         }</span>
-        <span class="cov0" title="0">ch := core.NewChooser(d).SetEditable(true).SetAllowNew(true)
-        ch.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
-                labels = append(labels, ch.CurrentItem.Value.(string))
+        <span class="cov0" title="0">var tb *core.Table
+        ch := core.NewChooser(d).SetEditable(true).SetAllowNew(true)
+        for _, label := range a.labels[a.currentEmail] </span><span class="cov0" title="0">{
+                ch.Items = append(ch.Items, core.ChooserItem{Value: label, Text: friendlyLabelName(label)})
+        }</span>
+        <span class="cov0" title="0">ch.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
+                labels = append(labels, tableLabel{name: ch.CurrentItem.Value.(string), On: true, Label: ch.CurrentItem.Text})
+                tb.Update()
         }</span>)
-        <span class="cov0" title="0">core.NewList(d).SetSlice(&amp;labels)
+        <span class="cov0" title="0">ch.OnFinal(events.Change, func(e events.Event) </span><span class="cov0" title="0">{
+                if ch.CurrentItem.Text == "" </span><span class="cov0" title="0">{
+                        return
+                }</span>
+                <span class="cov0" title="0">ch.CurrentItem = core.ChooserItem{}
+                ch.SetCurrentValue("")</span>
+        })
+        <span class="cov0" title="0">tb = core.NewTable(d).SetSlice(&amp;labels)
         d.AddBottomBar(func(bar *core.Frame) </span><span class="cov0" title="0">{
                 d.AddCancel(bar)
-                d.AddOK(bar).SetText("Save")
-        }</span>)
+                d.AddOK(bar).SetText("Save").OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                        newLabels := []string{}
+                        for _, label := range labels </span><span class="cov0" title="0">{
+                                if label.On </span><span class="cov0" title="0">{
+                                        newLabels = append(newLabels, label.name)
+                                }</span>
+                        }
+                        <span class="cov0" title="0">if len(newLabels) == 0 </span><span class="cov0" title="0">{
+                                core.ErrorSnackbar(a, fmt.Errorf("specify at least one label"))
+                                return
+                        }</span>
+                        <span class="cov0" title="0">a.label(newLabels)</span>
+                })
+        })
         <span class="cov0" title="0">d.RunDialog(a)</span>
-        // TODO: Move needs to be redesigned with the new many-to-many labeling paradigm.
-        // a.actionLabels(func(c *imapclient.Client, label Label) {
-        //         uidset := imap.UIDSet{}
-        //         uidset.AddNum(label.UID)
-        //         mc := c.Move(uidset, mailbox)
-        //         _, err := mc.Wait()
-        //         core.ErrorSnackbar(a, err, "Error moving message")
-        // })
 }
+
+// label changes the labels of the current message to the given labels.
+// newLabels are the labels we want to end up with, in contrast
+// to the old labels we started with, which are a.readMessage.Labels.
+func (a *App) label(newLabels []string) <span class="cov0" title="0">{
+        // resultantLabels are the labels we apply to a.readMessage.Labels after
+        // the process is over. This needs to be a copy of a.readMessage.Labels
+        // since we can't modify it while looping over it and checking it.
+        resultantLabels := make([]Label, len(a.readMessage.Labels))
+        copy(resultantLabels, a.readMessage.Labels)
+        first := true
+        a.actionLabels(func(c *imapclient.Client, label Label) error </span><span class="cov0" title="0">{
+                // We copy the existing message to all of the new labels.
+                if first </span><span class="cov0" title="0">{
+                        first = false
+                        for _, newLabel := range newLabels </span><span class="cov0" title="0">{
+                                if slices.ContainsFunc(a.readMessage.Labels, func(label Label) bool </span><span class="cov0" title="0">{
+                                        return label.Name == newLabel
+                                }</span>) <span class="cov0" title="0">{
+                                        continue</span> // Already have this label.
+                                }
+                                <span class="cov0" title="0">cd, err := c.Copy(label.UIDSet(), newLabel).Wait()
+                                if err != nil </span><span class="cov0" title="0">{
+                                        return err
+                                }</span>
+                                // Add this new label to the cache.
+                                <span class="cov0" title="0">resultantLabels = append(resultantLabels, Label{newLabel, cd.DestUIDs[0].Start})</span>
+                        }
+                }
+                // We remove the existing message from each old label.
+                <span class="cov0" title="0">if slices.Contains(newLabels, label.Name) </span><span class="cov0" title="0">{
+                        return nil // Still have this label.
+                }</span>
+                <span class="cov0" title="0">err := c.Store(label.UIDSet(), &amp;imap.StoreFlags{
+                        Op:     imap.StoreFlagsAdd,
+                        Silent: true,
+                        Flags:  []imap.Flag{imap.FlagDeleted},
+                }, nil).Wait()
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">err = c.UIDExpunge(label.UIDSet()).Wait()
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                // Remove this old label from the cache.
+                <span class="cov0" title="0">resultantLabels = slices.DeleteFunc(resultantLabels, func(l Label) bool </span><span class="cov0" title="0">{
+                        return l == label
+                }</span>)
+                <span class="cov0" title="0">return nil</span>
+        }, func() <span class="cov0" title="0">{
+                // Now that we are done, we can save resultantLabels to the cache.
+                a.readMessage.Labels = resultantLabels
+        }</span>)
+}
+
+// Delete moves the current message to the trash.
+func (a *App) Delete() <span class="cov0" title="0">{ //types:add
+        a.label([]string{"[Gmail]/Trash"}) // TODO: support other trash mailboxes
+}</span>
 
 // Reply opens a dialog to reply to the current message.
 func (a *App) Reply() <span class="cov0" title="0">{ //types:add
@@ -21271,7 +21365,7 @@ func (a *App) reply(title string, forward bool) <span class="cov0" title="0">{
                 a.composeMessage.Subject = prefix + a.composeMessage.Subject
         }</span>
         <span class="cov0" title="0">a.composeMessage.inReplyTo = a.readMessage.MessageID
-        a.composeMessage.references = append(a.readMessageReferences, a.readMessage.MessageID)
+        a.composeMessage.references = append(a.readMessage.parsed.references, a.readMessage.MessageID)
         from := IMAPToMailAddresses(a.readMessage.From)[0].String()
         date := a.readMessage.Date.Format("Mon, Jan 2, 2006 at 3:04 PM")
         if forward </span><span class="cov0" title="0">{
@@ -21289,7 +21383,7 @@ func (a *App) reply(title string, forward bool) <span class="cov0" title="0">{
                 a.composeMessage.body = "\n\n&gt; On " + date + ", " + from + " wrote:"
         }</span>
         <span class="cov0" title="0">a.composeMessage.body += "\n&gt;\n&gt; "
-        a.composeMessage.body += strings.ReplaceAll(a.readMessagePlain, "\n", "\n&gt; ")
+        a.composeMessage.body += strings.ReplaceAll(a.readMessage.parsed.plain, "\n", "\n&gt; ")
         a.compose(title)</span>
 }
 
@@ -21305,28 +21399,25 @@ func (a *App) MarkAsUnread() <span class="cov0" title="0">{ //types:add
 
 // markSeen sets the [imap.FlagSeen] flag of the current message.
 func (a *App) markSeen(seen bool) <span class="cov0" title="0">{
-        if slices.Contains(a.readMessage.Flags, imap.FlagSeen) == seen </span><span class="cov0" title="0">{
+        if a.readMessage.isRead() == seen </span><span class="cov0" title="0">{
                 // Already set correctly.
                 return
         }</span>
-        <span class="cov0" title="0">a.actionLabels(func(c *imapclient.Client, label Label) </span><span class="cov0" title="0">{
-                uidset := imap.UIDSet{}
-                uidset.AddNum(label.UID)
+        <span class="cov0" title="0">a.actionLabels(func(c *imapclient.Client, label Label) error </span><span class="cov0" title="0">{
                 op := imap.StoreFlagsDel
                 if seen </span><span class="cov0" title="0">{
                         op = imap.StoreFlagsAdd
                 }</span>
-                <span class="cov0" title="0">cmd := c.Store(uidset, &amp;imap.StoreFlags{
-                        Op:    op,
-                        Flags: []imap.Flag{imap.FlagSeen},
-                }, nil)
-                err := cmd.Wait()
+                <span class="cov0" title="0">err := c.Store(label.UIDSet(), &amp;imap.StoreFlags{
+                        Op:     op,
+                        Silent: true,
+                        Flags:  []imap.Flag{imap.FlagSeen},
+                }, nil).Wait()
                 if err != nil </span><span class="cov0" title="0">{
-                        core.ErrorSnackbar(a, err, "Error marking message as read")
-                        return
+                        return err
                 }</span>
                 // Also directly update the cache:
-                <span class="cov0" title="0">flags := &amp;a.cache[a.currentEmail][a.readMessage.MessageID].Flags
+                <span class="cov0" title="0">flags := &amp;a.readMessage.Flags
                 if seen &amp;&amp; !slices.Contains(*flags, imap.FlagSeen) </span><span class="cov0" title="0">{
                         *flags = append(*flags, imap.FlagSeen)
                 }</span> else<span class="cov0" title="0"> if !seen </span><span class="cov0" title="0">{
@@ -21334,6 +21425,7 @@ func (a *App) markSeen(seen bool) <span class="cov0" title="0">{
                                 return flag == imap.FlagSeen
                         }</span>)
                 }
+                <span class="cov0" title="0">return nil</span>
         })
 }
 </pre>
@@ -21350,18 +21442,22 @@ package mail
 import (
         "cmp"
         "fmt"
+        "os"
         "path/filepath"
         "slices"
+        "strconv"
+        "strings"
         "sync"
+        "time"
 
-        "golang.org/x/exp/maps"
-
+        "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/tree"
+        "github.com/emersion/go-imap/v2"
         "github.com/emersion/go-imap/v2/imapclient"
         "github.com/emersion/go-sasl"
         "golang.org/x/oauth2"
@@ -21387,21 +21483,22 @@ type App struct {
         composeMessage *SendMessage
 
         // cache contains the cached message data, keyed by account and then MessageID.
-        cache map[string]map[string]*CacheData
+        cache map[string]map[string]*CacheMessage
 
         // listCache is a sorted view of [App.cache] for the current email account
         // and labels, used for displaying a [core.List] of messages. It should not
         // be used for any other purpose.
-        listCache []*CacheData
+        listCache []*CacheMessage
 
-        // readMessage is the current message we are reading
-        readMessage *CacheData
+        // totalMessages is the total number of messages for each email account and label.
+        totalMessages map[string]map[string]int
 
-        // readMessageReferences is the References header of the current readMessage.
-        readMessageReferences []string
+        // unreadMessages is the number of unread messages for the current email account
+        // and labels, used for displaying a count.
+        unreadMessages int
 
-        // readMessagePlain is the plain text body of the current readMessage.
-        readMessagePlain string
+        // readMessage is the current message we are reading.
+        readMessage *CacheMessage
 
         // currentEmail is the current email account.
         currentEmail string
@@ -21409,10 +21506,9 @@ type App struct {
         // selectedMailbox is the currently selected mailbox for each email account in IMAP.
         selectedMailbox map[string]string
 
-        // labels are all of the possible labels that messages have.
-        // The first key is the account for which the labels are stored,
-        // and the second key is for each label name.
-        labels map[string]map[string]bool
+        // labels are all of the possible labels that messages can have in
+        // each email account.
+        labels map[string][]string
 
         // showLabel is the current label to show messages for.
         showLabel string
@@ -21430,8 +21526,12 @@ func (a *App) Init() <span class="cov0" title="0">{
         a.Frame.Init()
         a.authToken = map[string]*oauth2.Token{}
         a.authClient = map[string]sasl.Client{}
+        a.imapClient = map[string]*imapclient.Client{}
+        a.imapMu = map[string]*sync.Mutex{}
+        a.cache = map[string]map[string]*CacheMessage{}
+        a.totalMessages = map[string]map[string]int{}
         a.selectedMailbox = map[string]string{}
-        a.labels = map[string]map[string]bool{}
+        a.labels = map[string][]string{}
         a.showLabel = "INBOX"
         a.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                 s.Grow.Set(1, 1)
@@ -21444,64 +21544,129 @@ func (a *App) Init() <span class="cov0" title="0">{
                         w.Maker(func(p *tree.Plan) </span><span class="cov0" title="0">{
                                 for _, email := range Settings.Accounts </span><span class="cov0" title="0">{
                                         tree.AddAt(p, email, func(w *core.Tree) </span><span class="cov0" title="0">{
-                                                a.labels[email] = map[string]bool{}
-                                                w.Maker(func(p *tree.Plan) </span><span class="cov0" title="0">{
-                                                        labels := maps.Keys(a.labels[email])
-                                                        slices.Sort(labels)
-                                                        for _, label := range labels </span><span class="cov0" title="0">{
-                                                                tree.AddAt(p, label, func(w *core.Tree) </span><span class="cov0" title="0">{
-                                                                        w.SetText(friendlyLabelName(label))
-                                                                        w.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
-                                                                                a.showLabel = label
-                                                                                a.Update()
-                                                                        }</span>)
-                                                                })
-                                                        }
-                                                })
-                                        })
+                                                a.makeLabelTree(w, email, "")
+                                        }</span>)
                                 }
-                        })
-                })
-                <span class="cov0" title="0">tree.AddChild(w, func(w *core.List) </span><span class="cov0" title="0">{
-                        w.SetSlice(&amp;a.listCache)
-                        w.SetReadOnly(true)
-                        w.Updater(func() </span><span class="cov0" title="0">{
-                                a.listCache = nil
-                                mp := a.cache[a.currentEmail]
-                                for _, cd := range mp </span><span class="cov0" title="0">{
-                                        for _, label := range cd.Labels </span><span class="cov0" title="0">{
-                                                a.labels[a.currentEmail][label.Name] = true
-                                                if label.Name == a.showLabel </span><span class="cov0" title="0">{
-                                                        a.listCache = append(a.listCache, cd)
-                                                        break</span>
-                                                }
-                                        }
-                                }
-                                <span class="cov0" title="0">slices.SortFunc(a.listCache, func(a, b *CacheData) int </span><span class="cov0" title="0">{
-                                        return cmp.Compare(b.Date.UnixNano(), a.Date.UnixNano())
-                                }</span>)
                         })
                 })
                 <span class="cov0" title="0">tree.AddChild(w, func(w *core.Frame) </span><span class="cov0" title="0">{
                         w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
                                 s.Direction = styles.Column
                         }</span>)
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Form) </span><span class="cov0" title="0">{
-                                w.SetReadOnly(true)
-                                w.Updater(func() </span><span class="cov0" title="0">{
-                                        w.SetStruct(a.readMessage.ToMessage())
+                        <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
+                                a.listCache = nil
+                                a.unreadMessages = 0
+                                mp := a.cache[a.currentEmail]
+                                for _, cm := range mp </span><span class="cov0" title="0">{
+                                        if start := a.conversationStart(mp, cm); start != cm </span><span class="cov0" title="0">{
+                                                if !slices.Contains(start.replies, cm) </span><span class="cov0" title="0">{
+                                                        start.replies = append(start.replies, cm)
+                                                }</span>
+                                                <span class="cov0" title="0">continue</span>
+                                        }
+                                        <span class="cov0" title="0">for _, label := range cm.Labels </span><span class="cov0" title="0">{
+                                                if label.Name != a.showLabel </span><span class="cov0" title="0">{
+                                                        continue</span>
+                                                }
+                                                <span class="cov0" title="0">a.listCache = append(a.listCache, cm)
+                                                if !slices.Contains(cm.Flags, imap.FlagSeen) </span><span class="cov0" title="0">{
+                                                        a.unreadMessages++
+                                                }</span>
+                                                <span class="cov0" title="0">break</span>
+                                        }
+                                }
+                                <span class="cov0" title="0">slices.SortFunc(a.listCache, func(a, b *CacheMessage) int </span><span class="cov0" title="0">{
+                                        return cmp.Compare(b.latestDate().UnixNano(), a.latestDate().UnixNano())
                                 }</span>)
                         })
-                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Frame) </span><span class="cov0" title="0">{
-                                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
-                                        s.Direction = styles.Column
-                                        s.Grow.Set(1, 0)
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
+                                w.SetType(core.TextTitleMedium)
+                                w.Updater(func() </span><span class="cov0" title="0">{
+                                        w.SetText(friendlyLabelName(a.showLabel))
                                 }</span>)
-                                <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
-                                        core.ErrorSnackbar(w, a.updateReadMessage(w), "Error reading message")
+                        })
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Text) </span><span class="cov0" title="0">{
+                                w.Updater(func() </span><span class="cov0" title="0">{
+                                        w.Text = ""
+                                        total := a.totalMessages[a.currentEmail][a.showLabel]
+                                        if len(a.listCache) &lt; total </span><span class="cov0" title="0">{
+                                                w.Text += fmt.Sprintf("%d of ", len(a.listCache))
+                                        }</span>
+                                        <span class="cov0" title="0">w.Text += fmt.Sprintf("%d messages", total)
+                                        if a.unreadMessages &gt; 0 </span><span class="cov0" title="0">{
+                                                w.Text += fmt.Sprintf(", %d unread", a.unreadMessages)
+                                        }</span>
+                                })
+                        })
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+                        <span class="cov0" title="0">tree.AddChild(w, func(w *core.List) </span><span class="cov0" title="0">{
+                                w.SetSlice(&amp;a.listCache)
+                                w.SetReadOnly(true)
+                        }</span>)
+                })
+                <span class="cov0" title="0">tree.AddChild(w, func(w *core.Frame) </span><span class="cov0" title="0">{
+                        w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                                s.Direction = styles.Column
+                        }</span>)
+                        <span class="cov0" title="0">w.Maker(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                                if a.readMessage == nil </span><span class="cov0" title="0">{
+                                        return
+                                }</span>
+                                <span class="cov0" title="0">add := func(cm *CacheMessage) </span><span class="cov0" title="0">{
+                                        tree.AddAt(p, cm.Filename, func(w *DisplayMessageFrame) </span><span class="cov0" title="0">{
+                                                w.Updater(func() </span><span class="cov0" title="0">{
+                                                        w.SetMessage(cm)
+                                                }</span>)
+                                        })
+                                }
+                                <span class="cov0" title="0">slices.SortFunc(a.readMessage.replies, func(a, b *CacheMessage) int </span><span class="cov0" title="0">{
+                                        return cmp.Compare(b.Date.UnixNano(), a.Date.UnixNano())
                                 }</span>)
+                                <span class="cov0" title="0">for i, reply := range a.readMessage.replies </span><span class="cov0" title="0">{
+                                        add(reply)
+                                        tree.AddAt(p, "separator"+strconv.Itoa(i), func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
+                                }
+                                <span class="cov0" title="0">add(a.readMessage)</span>
                         })
                 })
+        })
+}
+
+// makeLabelTree recursively adds a Maker to the given tree to form a nested tree of labels.
+func (a *App) makeLabelTree(w *core.Tree, email, parentLabel string) <span class="cov0" title="0">{
+        w.Maker(func(p *tree.Plan) </span><span class="cov0" title="0">{
+                friendlyParentLabel := friendlyLabelName(parentLabel)
+                for _, label := range a.labels[email] </span><span class="cov0" title="0">{
+                        if skipLabels[label] </span><span class="cov0" title="0">{
+                                continue</span>
+                        }
+                        <span class="cov0" title="0">friendlyLabel := friendlyLabelName(label)
+                        // Skip labels that are not directly nested under the parent label.
+                        if parentLabel == "" &amp;&amp; strings.Contains(friendlyLabel, "/") </span><span class="cov0" title="0">{
+                                continue</span>
+                        } else<span class="cov0" title="0"> if parentLabel != "" </span><span class="cov0" title="0">{
+                                if !strings.HasPrefix(friendlyLabel, friendlyParentLabel+"/") ||
+                                        strings.Count(friendlyLabel, "/") &gt; strings.Count(friendlyParentLabel, "/")+1 </span><span class="cov0" title="0">{
+                                        continue</span>
+                                }
+                        }
+                        <span class="cov0" title="0">tree.AddAt(p, label, func(w *core.Tree) </span><span class="cov0" title="0">{
+                                a.makeLabelTree(w, email, label)
+                                w.Updater(func() </span><span class="cov0" title="0">{
+                                        // Recompute the friendly labels in case they have changed.
+                                        w.SetText(strings.TrimPrefix(friendlyLabelName(label), friendlyLabelName(parentLabel)+"/"))
+                                        if ic, ok := labelIcons[w.Text]; ok </span><span class="cov0" title="0">{
+                                                w.SetIcon(ic)
+                                        }</span> else<span class="cov0" title="0"> {
+                                                w.SetIcon(icons.Label)
+                                        }</span>
+                                })
+                                <span class="cov0" title="0">w.OnSelect(func(e events.Event) </span><span class="cov0" title="0">{
+                                        a.showLabel = label
+                                        a.Update()
+                                }</span>)
+                        })
+                }
         })
 }
 
@@ -21514,6 +21679,9 @@ func (a *App) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
                 tree.Add(p, func(w *core.Separator) </span>{<span class="cov0" title="0">}</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(a.Label).SetIcon(icons.DriveFileMove).SetKey(keymap.Save)
+                }</span>)
+                <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
+                        w.SetFunc(a.Delete).SetIcon(icons.Delete).SetKey(keymap.Delete)
                 }</span>)
                 <span class="cov0" title="0">tree.Add(p, func(w *core.FuncButton) </span><span class="cov0" title="0">{
                         w.SetFunc(a.Reply).SetIcon(icons.Reply).SetKey(keymap.Replace)
@@ -21530,19 +21698,21 @@ func (a *App) MakeToolbar(p *tree.Plan) <span class="cov0" title="0">{
         }
 }
 
-func (a *App) GetMail() error <span class="cov0" title="0">{
+func (a *App) GetMail() <span class="cov0" title="0">{
         go func() </span><span class="cov0" title="0">{
-                err := a.Auth()
+                err := a.auth()
                 if err != nil </span><span class="cov0" title="0">{
                         core.ErrorDialog(a, err, "Error authorizing")
                         return
                 }</span>
-                <span class="cov0" title="0">err = a.CacheMessages()
-                if err != nil </span><span class="cov0" title="0">{
-                        core.ErrorDialog(a, err, "Error caching messages")
-                }</span>
+                // We keep caching messages forever to stay in sync.
+                <span class="cov0" title="0">for </span><span class="cov0" title="0">{
+                        err = a.cacheMessages()
+                        if err != nil </span><span class="cov0" title="0">{
+                                core.ErrorDialog(a, err, "Error caching messages")
+                        }</span>
+                }
         }()
-        <span class="cov0" title="0">return nil</span>
 }
 
 // selectMailbox selects the given mailbox for the given email for the given client.
@@ -21551,19 +21721,76 @@ func (a *App) selectMailbox(c *imapclient.Client, email string, mailbox string) 
         if a.selectedMailbox[email] == mailbox </span><span class="cov0" title="0">{
                 return nil // already selected
         }</span>
-        <span class="cov0" title="0">_, err := c.Select(mailbox, nil).Wait()
+        <span class="cov0" title="0">sd, err := c.Select(mailbox, nil).Wait()
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("selecting mailbox: %w", err)
         }</span>
         <span class="cov0" title="0">a.selectedMailbox[email] = mailbox
+        a.totalMessages[email][mailbox] = int(sd.NumMessages)
         return nil</span>
 }
 
 // cacheFilename returns the filename for the cached messages JSON file
 // for the given email address.
 func (a *App) cacheFilename(email string) string <span class="cov0" title="0">{
-        return filepath.Join(core.TheApp.AppDataDir(), "caching", FilenameBase32(email), "cached-messages.json")
+        return filepath.Join(core.TheApp.AppDataDir(), "caching", filenameBase32(email), "cached-messages.json")
 }</span>
+
+// saveCacheFile safely saves the given cache data for the
+// given email account by going through a temporary file to
+// avoid truncating it without writing it if we quit during the process.
+func (a *App) saveCacheFile(cached map[string]*CacheMessage, email string) error <span class="cov0" title="0">{
+        fname := a.cacheFilename(email)
+        err := jsonx.Save(&amp;cached, fname+".tmp")
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("saving cache list: %w", err)
+        }</span>
+        <span class="cov0" title="0">err = os.Rename(fname+".tmp", fname)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">return nil</span>
+}
+
+// conversationStart returns the first message in the conversation
+// of the given message using [CacheMessage.InReplyTo] and the given
+// cache map.
+func (a *App) conversationStart(mp map[string]*CacheMessage, cm *CacheMessage) *CacheMessage <span class="cov0" title="0">{
+        for </span><span class="cov0" title="0">{
+                if len(cm.InReplyTo) == 0 </span><span class="cov0" title="0">{
+                        return cm
+                }</span>
+                <span class="cov0" title="0">new, ok := mp[cm.InReplyTo[0]]
+                if !ok </span><span class="cov0" title="0">{
+                        return cm
+                }</span>
+                <span class="cov0" title="0">cm = new</span>
+        }
+}
+
+// latestDate returns the latest date/time of the message and all of its replies.
+func (cm *CacheMessage) latestDate() time.Time <span class="cov0" title="0">{
+        res := cm.Date
+        for _, reply := range cm.replies </span><span class="cov0" title="0">{
+                if reply.Date.After(res) </span><span class="cov0" title="0">{
+                        res = reply.Date
+                }</span>
+        }
+        <span class="cov0" title="0">return res</span>
+}
+
+// isRead returns whether the message and all of its replies are marked as read.
+func (cm *CacheMessage) isRead() bool <span class="cov0" title="0">{
+        if !slices.Contains(cm.Flags, imap.FlagSeen) </span><span class="cov0" title="0">{
+                return false
+        }</span>
+        <span class="cov0" title="0">for _, reply := range cm.replies </span><span class="cov0" title="0">{
+                if !slices.Contains(reply.Flags, imap.FlagSeen) </span><span class="cov0" title="0">{
+                        return false
+                }</span>
+        }
+        <span class="cov0" title="0">return true</span>
+}
 </pre>
 		
 		<pre class="file" id="file70" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
@@ -21585,10 +21812,10 @@ import (
         "golang.org/x/oauth2"
 )
 
-// Auth authorizes access to the user's mail and sets [App.AuthClient].
+// auth authorizes access to the user's mail and sets [App.AuthClient].
 // If the user does not already have a saved auth token, it calls [SignIn].
-func (a *App) Auth() error <span class="cov0" title="0">{
-        email, err := a.SignIn()
+func (a *App) auth() error <span class="cov0" title="0">{
+        email, err := a.signIn()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -21597,9 +21824,9 @@ func (a *App) Auth() error <span class="cov0" title="0">{
         return nil</span>
 }
 
-// SignIn displays a dialog for the user to sign in with the platform of their choice.
+// signIn displays a dialog for the user to sign in with the platform of their choice.
 // It returns the user's email address.
-func (a *App) SignIn() (string, error) <span class="cov0" title="0">{
+func (a *App) signIn() (string, error) <span class="cov0" title="0">{
         d := core.NewBody("Sign in")
         email := make(chan string)
         fun := func(token *oauth2.Token, userInfo *oidc.UserInfo) </span><span class="cov0" title="0">{
@@ -21615,7 +21842,7 @@ func (a *App) SignIn() (string, error) <span class="cov0" title="0">{
         <span class="cov0" title="0">auth.Buttons(d, &amp;auth.ButtonsConfig{
                 SuccessFunc: fun,
                 TokenFile: func(provider, email string) string </span><span class="cov0" title="0">{
-                        return filepath.Join(core.TheApp.AppDataDir(), "auth", FilenameBase32(email), provider+"-token.json")
+                        return filepath.Join(core.TheApp.AppDataDir(), "auth", filenameBase32(email), provider+"-token.json")
                 }</span>,
                 Accounts: Settings.Accounts,
                 Scopes: map[string][]string{
@@ -21626,8 +21853,8 @@ func (a *App) SignIn() (string, error) <span class="cov0" title="0">{
         return &lt;-email, nil</span>
 }
 
-// FilenameBase32 converts the given string to a filename-safe base32 version.
-func FilenameBase32(s string) string <span class="cov0" title="0">{
+// filenameBase32 converts the given string to a filename-safe base32 version.
+func filenameBase32(s string) string <span class="cov0" title="0">{
         return base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString([]byte(s))
 }</span>
 </pre>
@@ -21647,8 +21874,9 @@ import (
         "os"
         "path/filepath"
         "slices"
-        "strings"
         "sync"
+        "sync/atomic"
+        "time"
 
         "cogentcore.org/core/base/iox/jsonx"
         "cogentcore.org/core/core"
@@ -21656,17 +21884,31 @@ import (
         "github.com/emersion/go-imap/v2/imapclient"
 )
 
-// CacheData contains the data stored for a cached message in the cached messages file.
+// CacheMessage contains the data stored for a cached message in the cached messages file.
 // It contains basic information about the message so that it can be displayed in the
 // mail list in the GUI.
-type CacheData struct {
+type CacheMessage struct {
         imap.Envelope
+
+        // Filename is the unique filename of the cached message contents.
+        Filename string
+
+        // Flags are the IMAP flags associated with the message.
         Flags []imap.Flag
 
         // Labels are the labels associated with the message.
         // Labels are many-to-many, similar to gmail. All labels
         // also correspond to IMAP mailboxes.
         Labels []Label
+
+        // replies are other messages that are replies to this message.
+        // They are not stored in the cache file or computed ahead of time;
+        // rather, they are used for conversation combination in the list GUI.
+        replies []*CacheMessage
+
+        // parsed contains data parsed from this message. This is populated live
+        // and not stored in the cache file.
+        parsed readMessageParsed
 }
 
 // Label represents a Label associated with a message.
@@ -21677,16 +21919,26 @@ type Label struct {
         UID  imap.UID
 }
 
-// ToMessage converts the [CacheData] to a [ReadMessage].
-func (cd *CacheData) ToMessage() *ReadMessage <span class="cov0" title="0">{
-        if cd == nil </span><span class="cov0" title="0">{
+// UIDSet returns an [imap.UIDSet] that contains just the UID
+// of the message in the IMAP mailbox corresponding to the [Label].
+func (lb *Label) UIDSet() imap.UIDSet <span class="cov0" title="0">{
+        uidset := imap.UIDSet{}
+        uidset.AddNum(lb.UID)
+        return uidset
+}</span>
+
+// ToDisplay converts the [CacheMessage] to a [displayMessage]
+// with the given additional [readMessageParsed] data.
+func (cm *CacheMessage) ToDisplay() *displayMessage <span class="cov0" title="0">{
+        if cm == nil </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">return &amp;ReadMessage{
-                From:    IMAPToMailAddresses(cd.From),
-                To:      IMAPToMailAddresses(cd.To),
-                Subject: cd.Subject,
-                Date:    cd.Date.Local(),
+        <span class="cov0" title="0">return &amp;displayMessage{
+                From:        IMAPToMailAddresses(cm.From),
+                To:          IMAPToMailAddresses(cm.To),
+                Subject:     cm.Subject,
+                Date:        cm.Date.Local(),
+                Attachments: cm.parsed.attachments,
         }</span>
 }
 
@@ -21702,20 +21954,11 @@ func IMAPToMailAddresses(as []imap.Address) []*mail.Address <span class="cov0" t
         <span class="cov0" title="0">return res</span>
 }
 
-// CacheMessages caches all of the messages from the server that
+// cacheMessages caches all of the messages from the server that
 // have not already been cached. It caches them in the app's data directory.
-func (a *App) CacheMessages() error <span class="cov0" title="0">{
-        if a.cache == nil </span><span class="cov0" title="0">{
-                a.cache = map[string]map[string]*CacheData{}
-        }</span>
-        <span class="cov0" title="0">if a.imapClient == nil </span><span class="cov0" title="0">{
-                a.imapClient = map[string]*imapclient.Client{}
-        }</span>
-        <span class="cov0" title="0">if a.imapMu == nil </span><span class="cov0" title="0">{
-                a.imapMu = map[string]*sync.Mutex{}
-        }</span>
-        <span class="cov0" title="0">for _, account := range Settings.Accounts </span><span class="cov0" title="0">{
-                err := a.CacheMessagesForAccount(account)
+func (a *App) cacheMessages() error <span class="cov0" title="0">{
+        for _, account := range Settings.Accounts </span><span class="cov0" title="0">{
+                err := a.cacheMessagesForAccount(account)
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("caching messages for account %q: %w", account, err)
                 }</span>
@@ -21726,35 +21969,72 @@ func (a *App) CacheMessages() error <span class="cov0" title="0">{
 // CacheMessages caches all of the messages from the server that
 // have not already been cached for the given email account. It
 // caches them in the app's data directory.
-func (a *App) CacheMessagesForAccount(email string) error <span class="cov0" title="0">{
+func (a *App) cacheMessagesForAccount(email string) error <span class="cov0" title="0">{
         if a.cache[email] == nil </span><span class="cov0" title="0">{
-                a.cache[email] = map[string]*CacheData{}
+                a.cache[email] = map[string]*CacheMessage{}
+        }</span>
+        <span class="cov0" title="0">if a.totalMessages[email] == nil </span><span class="cov0" title="0">{
+                a.totalMessages[email] = map[string]int{}
         }</span>
 
-        <span class="cov0" title="0">c, err := imapclient.DialTLS("imap.gmail.com:993", nil)
-        if err != nil </span><span class="cov0" title="0">{
-                return fmt.Errorf("TLS dialing: %w", err)
-        }</span>
-        <span class="cov0" title="0">defer c.Logout()
+        <span class="cov0" title="0">dir := filepath.Join(core.TheApp.AppDataDir(), "mail", filenameBase32(email))
+        cached := a.cache[email]
 
-        a.imapClient[email] = c
-        a.imapMu[email] = &amp;sync.Mutex{}
+        var err error
+        c := a.imapClient[email]
+        if c == nil </span><span class="cov0" title="0">{
+                c, err = imapclient.DialTLS("imap.gmail.com:993", nil)
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("TLS dialing: %w", err)
+                }</span>
+                // defer c.Logout() // TODO: Logout in QuitClean or something similar
 
-        err = c.Authenticate(a.authClient[email])
-        if err != nil </span><span class="cov0" title="0">{
-                return fmt.Errorf("authenticating: %w", err)
-        }</span>
+                <span class="cov0" title="0">a.imapClient[email] = c
+                a.imapMu[email] = &amp;sync.Mutex{}
 
-        <span class="cov0" title="0">mailboxes, err := c.List("", "*", nil).Collect()
+                err = c.Authenticate(a.authClient[email])
+                if err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("authenticating: %w", err)
+                }</span>
+
+                <span class="cov0" title="0">err = os.MkdirAll(string(dir), 0700)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov0" title="0">cacheFile := a.cacheFilename(email)
+                err = os.MkdirAll(filepath.Dir(cacheFile), 0700)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+
+                <span class="cov0" title="0">cached = map[string]*CacheMessage{}
+                err = jsonx.Open(&amp;cached, cacheFile)
+                if err != nil &amp;&amp; !errors.Is(err, fs.ErrNotExist) &amp;&amp; !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
+                        return fmt.Errorf("opening cache list: %w", err)
+                }</span>
+                <span class="cov0" title="0">a.cache[email] = cached</span>
+        }
+
+        <span class="cov0" title="0">a.imapMu[email].Lock()
+        mailboxes, err := c.List("", "*", nil).Collect()
+        a.imapMu[email].Unlock()
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("getting mailboxes: %w", err)
         }</span>
 
-        <span class="cov0" title="0">for _, mailbox := range mailboxes </span><span class="cov0" title="0">{
-                if strings.HasPrefix(mailbox.Mailbox, "[Gmail]") </span><span class="cov0" title="0">{
-                        continue</span> // TODO: skipping for now until we figure out a good way to handle
+        <span class="cov0" title="0">a.AsyncLock()
+        a.labels[email] = []string{}
+        for _, mailbox := range mailboxes </span><span class="cov0" title="0">{
+                a.labels[email] = append(a.labels[email], mailbox.Mailbox)
+        }</span>
+        <span class="cov0" title="0">a.AsyncUnlock()
+
+        for _, mailbox := range mailboxes </span><span class="cov0" title="0">{
+                if skipLabels[mailbox.Mailbox] </span><span class="cov0" title="0">{
+                        continue</span>
                 }
-                <span class="cov0" title="0">err := a.CacheMessagesForMailbox(c, email, mailbox.Mailbox)
+                <span class="cov0" title="0">err := a.cacheMessagesForMailbox(c, email, mailbox.Mailbox, dir, cached)
                 if err != nil </span><span class="cov0" title="0">{
                         return fmt.Errorf("caching messages for mailbox %q: %w", mailbox.Mailbox, err)
                 }</span>
@@ -21762,57 +22042,24 @@ func (a *App) CacheMessagesForAccount(email string) error <span class="cov0" tit
         <span class="cov0" title="0">return nil</span>
 }
 
-// CacheMessagesForMailbox caches all of the messages from the server
+// cacheMessagesForMailbox caches all of the messages from the server
 // that have not already been cached for the given email account and mailbox.
 // It caches them in the app's data directory.
-func (a *App) CacheMessagesForMailbox(c *imapclient.Client, email string, mailbox string) error <span class="cov0" title="0">{
-        dir := filepath.Join(core.TheApp.AppDataDir(), "mail", FilenameBase32(email))
-        err := os.MkdirAll(string(dir), 0700)
+func (a *App) cacheMessagesForMailbox(c *imapclient.Client, email string, mailbox string, dir string, cached map[string]*CacheMessage) error <span class="cov0" title="0">{
+        a.imapMu[email].Lock()
+        err := a.selectMailbox(c, email, mailbox)
         if err != nil </span><span class="cov0" title="0">{
+                a.imapMu[email].Unlock()
                 return err
         }</span>
 
-        <span class="cov0" title="0">cacheFile := a.cacheFilename(email)
-        err = os.MkdirAll(filepath.Dir(cacheFile), 0700)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        <span class="cov0" title="0">cached := map[string]*CacheData{}
-        err = jsonx.Open(&amp;cached, cacheFile)
-        if err != nil &amp;&amp; !errors.Is(err, fs.ErrNotExist) &amp;&amp; !errors.Is(err, io.EOF) </span><span class="cov0" title="0">{
-                return fmt.Errorf("opening cache list: %w", err)
-        }</span>
-        <span class="cov0" title="0">a.cache[email] = cached
-
-        err = a.selectMailbox(c, email, mailbox)
-        if err != nil </span><span class="cov0" title="0">{
-                return err
-        }</span>
-
-        // We want messages in this mailbox with UIDs we haven't already cached.
-        <span class="cov0" title="0">criteria := &amp;imap.SearchCriteria{}
-        if len(cached) &gt; 0 </span><span class="cov0" title="0">{
-                uidset := imap.UIDSet{}
-                for _, cd := range cached </span><span class="cov0" title="0">{
-                        for _, label := range cd.Labels </span><span class="cov0" title="0">{
-                                if label.Name == mailbox </span><span class="cov0" title="0">{
-                                        uidset.AddNum(label.UID)
-                                }</span>
-                        }
-                }
-
-                <span class="cov0" title="0">nc := imap.SearchCriteria{}
-                nc.UID = []imap.UIDSet{uidset}
-                criteria.Not = append(criteria.Not, nc)</span>
-        }
-
-        // these are the UIDs of the new messages
-        <span class="cov0" title="0">uidsData, err := c.UIDSearch(criteria, nil).Wait()
+        <span class="cov0" title="0">uidsData, err := c.UIDSearch(&amp;imap.SearchCriteria{}, nil).Wait()
+        a.imapMu[email].Unlock()
         if err != nil </span><span class="cov0" title="0">{
                 return fmt.Errorf("searching for uids: %w", err)
         }</span>
 
+        // These are all of the UIDs, including those we have already cached.
         <span class="cov0" title="0">uids := uidsData.AllUIDs()
         if len(uids) == 0 </span><span class="cov0" title="0">{
                 a.AsyncLock()
@@ -21820,14 +22067,66 @@ func (a *App) CacheMessagesForMailbox(c *imapclient.Client, email string, mailbo
                 a.AsyncUnlock()
                 return nil
         }</span>
-        <span class="cov0" title="0">return a.CacheUIDs(uids, c, email, mailbox, dir, cached, cacheFile)</span>
+
+        <span class="cov0" title="0">err = a.cleanCache(cached, email, mailbox, uids)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">alreadyHaveSlice := []imap.UID{}
+        alreadyHaveMap := map[imap.UID]bool{}
+        for _, cm := range cached </span><span class="cov0" title="0">{
+                for _, label := range cm.Labels </span><span class="cov0" title="0">{
+                        if label.Name == mailbox </span><span class="cov0" title="0">{
+                                alreadyHaveSlice = append(alreadyHaveSlice, label.UID)
+                                alreadyHaveMap[label.UID] = true
+                        }</span>
+                }
+        }
+
+        // We sync the flags of all UIDs we have already cached.
+        <span class="cov0" title="0">err = a.syncFlags(alreadyHaveSlice, c, email, mailbox, cached)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        // We filter out the UIDs that are already cached.
+        <span class="cov0" title="0">uids = slices.DeleteFunc(uids, func(uid imap.UID) bool </span><span class="cov0" title="0">{
+                return alreadyHaveMap[uid]
+        }</span>)
+        // We only cache in baches of 100 UIDs per mailbox to allow us to
+        // get to multiple mailboxes quickly. We want the last UIDs since
+        // those are typically the most recent messages.
+        <span class="cov0" title="0">if len(uids) &gt; 100 </span><span class="cov0" title="0">{
+                uids = uids[len(uids)-100:]
+        }</span>
+
+        <span class="cov0" title="0">return a.cacheUIDs(uids, c, email, mailbox, dir, cached)</span>
 }
 
-// CacheUIDs caches the messages with the given UIDs in the context of the
+// cleanCache removes cached messages from the given mailbox if
+// they are not part of the given list of UIDs.
+func (a *App) cleanCache(cached map[string]*CacheMessage, email string, mailbox string, uids []imap.UID) error <span class="cov0" title="0">{
+        for id, cm := range cached </span><span class="cov0" title="0">{
+                cm.Labels = slices.DeleteFunc(cm.Labels, func(label Label) bool </span><span class="cov0" title="0">{
+                        return label.Name == mailbox &amp;&amp; !slices.Contains(uids, label.UID)
+                }</span>)
+                // We can remove the message since it is removed from all mailboxes.
+                <span class="cov0" title="0">if len(cm.Labels) == 0 </span><span class="cov0" title="0">{
+                        delete(cached, id)
+                }</span>
+        }
+        <span class="cov0" title="0">a.imapMu[email].Lock()
+        err := a.saveCacheFile(cached, email)
+        a.imapMu[email].Unlock()
+        return err</span>
+}
+
+// cacheUIDs caches the messages with the given UIDs in the context of the
 // other given values, using an iterative batched approach that fetches the
 // five next most recent messages at a time, allowing for concurrent mail
 // modifiation operations and correct ordering.
-func (a *App) CacheUIDs(uids []imap.UID, c *imapclient.Client, email string, mailbox string, dir string, cached map[string]*CacheData, cacheFile string) error <span class="cov0" title="0">{
+func (a *App) cacheUIDs(uids []imap.UID, c *imapclient.Client, email string, mailbox string, dir string, cached map[string]*CacheMessage) error <span class="cov0" title="0">{
         for len(uids) &gt; 0 </span><span class="cov0" title="0">{
                 num := min(5, len(uids))
                 cuids := uids[len(uids)-num:] // the current batch of UIDs
@@ -21852,6 +22151,7 @@ func (a *App) CacheUIDs(uids []imap.UID, c *imapclient.Client, email string, mai
                 // already selected.
                 err := a.selectMailbox(c, email, mailbox)
                 if err != nil </span><span class="cov0" title="0">{
+                        a.imapMu[email].Unlock()
                         return err
                 }</span>
                 <span class="cov0" title="0">mcmd := c.Fetch(fuidset, fetchOptions)
@@ -21871,22 +22171,24 @@ func (a *App) CacheUIDs(uids []imap.UID, c *imapclient.Client, email string, mai
                         // If the message is already cached (likely in another mailbox),
                         // we update its labels to include this mailbox if it doesn't already.
                         <span class="cov0" title="0">if _, already := cached[mdata.Envelope.MessageID]; already </span><span class="cov0" title="0">{
-                                cd := cached[mdata.Envelope.MessageID]
-                                if !slices.ContainsFunc(cd.Labels, func(label Label) bool </span><span class="cov0" title="0">{
+                                cm := cached[mdata.Envelope.MessageID]
+                                if !slices.ContainsFunc(cm.Labels, func(label Label) bool </span><span class="cov0" title="0">{
                                         return label.Name == mailbox
                                 }</span>) <span class="cov0" title="0">{
-                                        cd.Labels = append(cd.Labels, Label{mailbox, mdata.UID})
+                                        cm.Labels = append(cm.Labels, Label{mailbox, mdata.UID})
                                 }</span>
                         } else<span class="cov0" title="0"> {
                                 // Otherwise, we add it as a new entry to the cache
                                 // and save the content to a file.
-                                cached[mdata.Envelope.MessageID] = &amp;CacheData{
+                                filename := messageFilename()
+                                cached[mdata.Envelope.MessageID] = &amp;CacheMessage{
                                         Envelope: *mdata.Envelope,
+                                        Filename: filename,
                                         Flags:    mdata.Flags,
                                         Labels:   []Label{{mailbox, mdata.UID}},
                                 }
 
-                                f, err := os.Create(filepath.Join(dir, messageFilename(mdata.Envelope)))
+                                f, err := os.Create(filepath.Join(dir, filename))
                                 if err != nil </span><span class="cov0" title="0">{
                                         a.imapMu[email].Unlock()
                                         return err
@@ -21916,15 +22218,16 @@ func (a *App) CacheUIDs(uids []imap.UID, c *imapclient.Client, email string, mai
                         }
 
                         // We need to save the list of cached messages every time in case
-                        // we get interrupted or have an error.
-                        <span class="cov0" title="0">err = jsonx.Save(&amp;cached, cacheFile)
+                        // we get interrupted or have an error. We also start the AsyncLock
+                        // here so that we cannot quit from the GUI while saving the file.
+                        <span class="cov0" title="0">a.AsyncLock()
+                        err = a.saveCacheFile(cached, email)
                         if err != nil </span><span class="cov0" title="0">{
                                 a.imapMu[email].Unlock()
-                                return fmt.Errorf("saving cache list: %w", err)
+                                return err
                         }</span>
 
                         <span class="cov0" title="0">a.cache[email] = cached
-                        a.AsyncLock()
                         a.Update()
                         a.AsyncUnlock()</span>
                 }
@@ -21938,10 +22241,61 @@ func (a *App) CacheUIDs(uids []imap.UID, c *imapclient.Client, email string, mai
         <span class="cov0" title="0">return nil</span>
 }
 
-// messageFilename returns the filename for storing the message with the given envelope.
-func messageFilename(env *imap.Envelope) string <span class="cov0" title="0">{
-        return FilenameBase32(env.MessageID) + ".eml"
+var messageFilenameCounter uint64
+
+// messageFilename returns a unique filename for storing a message
+// based on the current time, the current process ID, and an atomic counter,
+// which ensures uniqueness.
+func messageFilename() string <span class="cov0" title="0">{
+        return fmt.Sprintf("%d%d%d", time.Now().UnixMilli(), os.Getpid(), atomic.AddUint64(&amp;messageFilenameCounter, 1))
 }</span>
+
+// syncFlags updates the IMAP flags of cached messages to match those on the server.
+func (a *App) syncFlags(uids []imap.UID, c *imapclient.Client, email string, mailbox string, cached map[string]*CacheMessage) error <span class="cov0" title="0">{
+        if len(uids) == 0 </span><span class="cov0" title="0">{
+                return nil
+        }</span>
+
+        <span class="cov0" title="0">uidToMessage := map[imap.UID]*CacheMessage{}
+        for _, cm := range cached </span><span class="cov0" title="0">{
+                for _, label := range cm.Labels </span><span class="cov0" title="0">{
+                        if label.Name == mailbox </span><span class="cov0" title="0">{
+                                uidToMessage[label.UID] = cm
+                        }</span>
+                }
+        }
+
+        <span class="cov0" title="0">uidset := imap.UIDSet{}
+        uidset.AddNum(uids...)
+
+        fetchOptions := &amp;imap.FetchOptions{Flags: true, UID: true}
+        a.imapMu[email].Lock()
+        // We must reselect the mailbox in case the user has changed it
+        // by doing actions in another mailbox. This is a no-op if it is
+        // already selected.
+        err := a.selectMailbox(c, email, mailbox)
+        if err != nil </span><span class="cov0" title="0">{
+                a.imapMu[email].Unlock()
+                return err
+        }</span>
+        <span class="cov0" title="0">cmd := c.Fetch(uidset, fetchOptions)
+        for </span><span class="cov0" title="0">{
+                msg := cmd.Next()
+                if msg == nil </span><span class="cov0" title="0">{
+                        break</span>
+                }
+
+                <span class="cov0" title="0">mdata, err := msg.Collect()
+                if err != nil </span><span class="cov0" title="0">{
+                        a.imapMu[email].Unlock()
+                        return err
+                }</span>
+                <span class="cov0" title="0">uidToMessage[mdata.UID].Flags = mdata.Flags</span>
+        }
+        <span class="cov0" title="0">err = a.saveCacheFile(cached, email)
+        a.imapMu[email].Unlock()
+        return err</span>
+}
 </pre>
 		
 		<pre class="file" id="file72" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
@@ -21952,7 +22306,6 @@ package main
 
 import (
         "cogentcore.org/cogent/mail"
-        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
 )
@@ -21964,7 +22317,7 @@ func main() <span class="cov0" title="0">{
                 core.NewToolbar(bar).Maker(a.MakeToolbar)
         }</span>)
         <span class="cov0" title="0">b.OnShow(func(e events.Event) </span><span class="cov0" title="0">{
-                errors.Log(a.GetMail())
+                a.GetMail()
         }</span>)
         <span class="cov0" title="0">b.RunMainWindow()</span>
 }
@@ -21984,33 +22337,91 @@ import (
 
         "cogentcore.org/core/core"
         "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/styles"
+        "cogentcore.org/core/tree"
         "github.com/emersion/go-message/mail"
 )
 
-// ReadMessage represents the data necessary to display a message
-// for the user to read.
-type ReadMessage struct {
-        From    []*mail.Address `display:"inline"`
-        To      []*mail.Address `display:"inline"`
-        Subject string
-        Date    time.Time
+// displayMessage represents the metadata necessary to display a message
+// for the user to read. It does not contain the actual message contents.
+type displayMessage struct {
+        From        []*mail.Address `display:"inline"`
+        To          []*mail.Address `display:"inline"`
+        Subject     string
+        Date        time.Time
+        Attachments []*Attachment `display:"inline"`
 }
 
-// updateReadMessage updates the given frame to display the contents of
+func (dm *displayMessage) ShouldDisplay(field string) bool <span class="cov0" title="0">{
+        switch field </span>{
+        case "Attachments":<span class="cov0" title="0">
+                return len(dm.Attachments) &gt; 0</span>
+        }
+        <span class="cov0" title="0">return true</span>
+}
+
+// readMessageParsed contains data parsed from the current message we are reading.
+type readMessageParsed struct {
+
+        // references is the References header.
+        references []string
+
+        // plain is the plain text body.
+        plain string
+
+        // attachments are the attachments.
+        attachments []*Attachment
+}
+
+// Attachment represents an email attachment when reading a message.
+type Attachment struct {
+        Filename string
+        Data     []byte
+}
+
+// DisplayMessageFrame is a frame that displays the metadata and contents of a message.
+type DisplayMessageFrame struct {
+        core.Frame
+        Message *CacheMessage
+}
+
+func (dmf *DisplayMessageFrame) WidgetValue() any <span class="cov0" title="0">{ return &amp;dmf.Message }</span>
+
+func (dmf *DisplayMessageFrame) Init() <span class="cov0" title="0">{
+        dmf.Frame.Init()
+        dmf.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                s.Grow.Set(1, 0)
+                s.Direction = styles.Column
+        }</span>)
+        <span class="cov0" title="0">tree.AddChild(dmf, func(w *core.Form) </span><span class="cov0" title="0">{
+                w.SetReadOnly(true)
+                w.Updater(func() </span><span class="cov0" title="0">{
+                        w.SetStruct(dmf.Message.ToDisplay())
+                }</span>)
+        })
+        <span class="cov0" title="0">tree.AddChild(dmf, func(w *core.Frame) </span><span class="cov0" title="0">{
+                w.Styler(func(s *styles.Style) </span><span class="cov0" title="0">{
+                        s.Direction = styles.Column
+                        s.Grow.Set(1, 0)
+                }</span>)
+                <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
+                        core.ErrorSnackbar(w, dmf.displayMessageContents(w), "Error reading message")
+                }</span>)
+        })
+}
+
+// displayMessageContents updates the given frame to display the contents of
 // the current message, if it does not already.
-func (a *App) updateReadMessage(w *core.Frame) error <span class="cov0" title="0">{
-        if a.readMessage == w.Property("readMessage") </span><span class="cov0" title="0">{
+func (dmf *DisplayMessageFrame) displayMessageContents(w *core.Frame) error <span class="cov0" title="0">{
+        if dmf.Message == w.Property("readMessage") </span><span class="cov0" title="0">{
                 return nil
         }</span>
-        <span class="cov0" title="0">w.SetProperty("readMessage", a.readMessage)
+        <span class="cov0" title="0">w.SetProperty("readMessage", dmf.Message)
         w.DeleteChildren()
-        if a.readMessage == nil </span><span class="cov0" title="0">{
-                return nil
-        }</span>
 
-        <span class="cov0" title="0">bemail := FilenameBase32(a.currentEmail)
+        bemail := filenameBase32(theApp.currentEmail)
 
-        f, err := os.Open(filepath.Join(core.TheApp.AppDataDir(), "mail", bemail, messageFilename(&amp;a.readMessage.Envelope)))
+        f, err := os.Open(filepath.Join(core.TheApp.AppDataDir(), "mail", bemail, dmf.Message.Filename))
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -22025,10 +22436,10 @@ func (a *App) updateReadMessage(w *core.Frame) error <span class="cov0" title="0
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">a.readMessageReferences = refs
+        <span class="cov0" title="0">dmf.Message.parsed.references = refs
 
-        var gotHTML bool
-
+        dmf.Message.parsed.attachments = nil
+        gotHTML := false
         for </span><span class="cov0" title="0">{
                 p, err := mr.NextPart()
                 if err == io.EOF </span><span class="cov0" title="0">{
@@ -22050,7 +22461,7 @@ func (a *App) updateReadMessage(w *core.Frame) error <span class="cov0" title="0
                                 if err != nil </span><span class="cov0" title="0">{
                                         return err
                                 }</span>
-                                <span class="cov0" title="0">a.readMessagePlain = string(b)</span>
+                                <span class="cov0" title="0">dmf.Message.parsed.plain = string(b)</span>
                         case "text/html":<span class="cov0" title="0">
                                 err := htmlcore.ReadHTML(htmlcore.NewContext(), w, p.Body)
                                 if err != nil </span><span class="cov0" title="0">{
@@ -22058,12 +22469,23 @@ func (a *App) updateReadMessage(w *core.Frame) error <span class="cov0" title="0
                                 }</span>
                                 <span class="cov0" title="0">gotHTML = true</span>
                         }
+                case *mail.AttachmentHeader:<span class="cov0" title="0">
+                        fname, err := h.Filename()
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                        <span class="cov0" title="0">at := &amp;Attachment{Filename: fname}
+                        at.Data, err = io.ReadAll(p.Body)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return err
+                        }</span>
+                        <span class="cov0" title="0">dmf.Message.parsed.attachments = append(dmf.Message.parsed.attachments, at)</span>
                 }
         }
 
         // we only handle the plain version if there is no HTML version
         <span class="cov0" title="0">if !gotHTML </span><span class="cov0" title="0">{
-                err := htmlcore.ReadMDString(htmlcore.NewContext(), w, a.readMessagePlain)
+                err := htmlcore.ReadMDString(htmlcore.NewContext(), w, dmf.Message.parsed.plain)
                 if err != nil </span><span class="cov0" title="0">{
                         return err
                 }</span>
@@ -22081,7 +22503,10 @@ package mail
 import (
         "bytes"
         "fmt"
+        "io"
         "log/slog"
+        "os"
+        "path/filepath"
         "time"
 
         "cogentcore.org/core/base/fileinfo"
@@ -22096,11 +22521,12 @@ import (
 
 // SendMessage represents the data necessary for the user to send a message.
 type SendMessage struct {
-        From    []*mail.Address `display:"inline"`
-        To      []*mail.Address `display:"inline"`
-        Subject string
-        body    string
+        From        []*mail.Address `display:"inline"`
+        To          []*mail.Address `display:"inline"`
+        Subject     string
+        Attachments []core.Filename `display:"inline"`
 
+        body       string
         inReplyTo  string
         references []string
 }
@@ -22158,23 +22584,26 @@ func (a *App) Send() error <span class="cov0" title="0">{ //types:add
                 return err
         }</span>
 
-        <span class="cov0" title="0">tw, err := mw.CreateInline()
+        <span class="cov0" title="0">iw, err := mw.CreateInline()
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
 
         <span class="cov0" title="0">var ph mail.InlineHeader
-        ph.Set("Content-Type", "text/plain")
-        pw, err := tw.CreatePart(ph)
+        ph.SetContentType("text/plain", nil)
+        pw, err := iw.CreatePart(ph)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
         <span class="cov0" title="0">pw.Write([]byte(a.composeMessage.body))
-        pw.Close()
+        err = pw.Close()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
 
-        var hh mail.InlineHeader
-        hh.Set("Content-Type", "text/html")
-        hw, err := tw.CreatePart(hh)
+        <span class="cov0" title="0">var hh mail.InlineHeader
+        hh.SetContentType("text/html", nil)
+        hw, err := iw.CreatePart(hh)
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
@@ -22182,11 +22611,47 @@ func (a *App) Send() error <span class="cov0" title="0">{ //types:add
         if err != nil </span><span class="cov0" title="0">{
                 return err
         }</span>
-        <span class="cov0" title="0">hw.Close()
-        tw.Close()
-        mw.Close()
+        <span class="cov0" title="0">err = hw.Close()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+        <span class="cov0" title="0">err = iw.Close()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
 
-        to := make([]string, len(a.composeMessage.To))
+        <span class="cov0" title="0">for _, at := range a.composeMessage.Attachments </span><span class="cov0" title="0">{
+                fname := string(at)
+                ah := mail.AttachmentHeader{}
+                ah.SetFilename(filepath.Base(fname))
+                fi, err := fileinfo.NewFileInfo(fname)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">ah.SetContentType(fi.Mime, nil)
+                aw, err := mw.CreateAttachment(ah)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">f, err := os.Open(fname)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">_, err = io.Copy(aw, f)
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+                <span class="cov0" title="0">err = aw.Close()
+                if err != nil </span><span class="cov0" title="0">{
+                        return err
+                }</span>
+        }
+        <span class="cov0" title="0">err = mw.Close()
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">to := make([]string, len(a.composeMessage.To))
         for i, t := range a.composeMessage.To </span><span class="cov0" title="0">{
                 to[i] = t.Address
         }</span>
@@ -22215,8 +22680,10 @@ package mail
 import (
         "path/filepath"
         "slices"
+        "strings"
 
         "cogentcore.org/core/core"
+        "cogentcore.org/core/icons"
 )
 
 func init() <span class="cov0" title="0">{
@@ -22241,6 +22708,7 @@ type SettingsData struct { //types:add
 
 // friendlyLabelName converts the given label name to a user-friendly version.
 func friendlyLabelName(name string) string <span class="cov0" title="0">{
+        name = strings.TrimPrefix(name, "[Gmail]/")
         if f, ok := friendlyLabelNames[name]; ok </span><span class="cov0" title="0">{
                 return f
         }</span>
@@ -22248,7 +22716,26 @@ func friendlyLabelName(name string) string <span class="cov0" title="0">{
 }
 
 var friendlyLabelNames = map[string]string{
-        "INBOX": "Inbox",
+        "INBOX":     "Inbox",
+        "Sent Mail": "Sent",
+}
+
+// skipLabels are a temporary set of labels that should not be cached or displayed.
+// TODO: figure out a better approach to this.
+var skipLabels = map[string]bool{
+        "[Gmail]":           true,
+        "[Gmail]/All Mail":  true,
+        "[Gmail]/Important": true,
+        "[Gmail]/Starred":   true,
+}
+
+// labelIcons are the icons for each friendly label name.
+var labelIcons = map[string]icons.Icon{
+        "Inbox":  icons.Inbox,
+        "Drafts": icons.Draft,
+        "Sent":   icons.Send,
+        "Spam":   icons.Report,
+        "Trash":  icons.Delete,
 }
 </pre>
 		
@@ -22262,24 +22749,38 @@ import (
         "github.com/emersion/go-message/mail"
 )
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.App", IDName: "app", Doc: "App is an email client app.", Methods: []types.Method{{Name: "Label", Doc: "Label opens a dialog for changing the labels (mailboxes) of the current message.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Reply", Doc: "Reply opens a dialog to reply to the current message.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ReplyAll", Doc: "ReplyAll opens a dialog to reply to all people involved in the current message.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Forward", Doc: "Forward opens a dialog to forward the current message to others.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "MarkAsRead", Doc: "MarkAsRead marks the current message as read.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "MarkAsUnread", Doc: "MarkAsUnread marks the current message as unread.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Compose", Doc: "Compose opens a dialog to send a new message.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Send", Doc: "Send sends the current message", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "authToken", Doc: "authToken contains the [oauth2.Token] for each account."}, {Name: "authClient", Doc: "authClient contains the [sasl.Client] authentication for sending messages for each account."}, {Name: "imapClient", Doc: "imapClient contains the imap clients for each account."}, {Name: "imapMu", Doc: "imapMu contains the imap client mutexes for each account."}, {Name: "composeMessage", Doc: "composeMessage is the current message we are editing"}, {Name: "cache", Doc: "cache contains the cached message data, keyed by account and then MessageID."}, {Name: "listCache", Doc: "listCache is a sorted view of [App.cache] for the current email account\nand labels, used for displaying a [core.List] of messages. It should not\nbe used for any other purpose."}, {Name: "readMessage", Doc: "readMessage is the current message we are reading"}, {Name: "readMessageReferences", Doc: "readMessageReferences is the References header of the current readMessage."}, {Name: "readMessagePlain", Doc: "readMessagePlain is the plain text body of the current readMessage."}, {Name: "currentEmail", Doc: "currentEmail is the current email account."}, {Name: "selectedMailbox", Doc: "selectedMailbox is the currently selected mailbox for each email account in IMAP."}, {Name: "labels", Doc: "labels are all of the possible labels that messages have.\nThe first key is the account for which the labels are stored,\nand the second key is for each label name."}, {Name: "showLabel", Doc: "showLabel is the current label to show messages for."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.App", IDName: "app", Doc: "App is an email client app.", Methods: []types.Method{{Name: "Label", Doc: "Label opens a dialog for changing the labels (mailboxes) of the current message.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Delete", Doc: "Delete moves the current message to the trash.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Reply", Doc: "Reply opens a dialog to reply to the current message.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "ReplyAll", Doc: "ReplyAll opens a dialog to reply to all people involved in the current message.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Forward", Doc: "Forward opens a dialog to forward the current message to others.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "MarkAsRead", Doc: "MarkAsRead marks the current message as read.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "MarkAsUnread", Doc: "MarkAsUnread marks the current message as unread.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Compose", Doc: "Compose opens a dialog to send a new message.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}}, {Name: "Send", Doc: "Send sends the current message", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Returns: []string{"error"}}}, Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "authToken", Doc: "authToken contains the [oauth2.Token] for each account."}, {Name: "authClient", Doc: "authClient contains the [sasl.Client] authentication for sending messages for each account."}, {Name: "imapClient", Doc: "imapClient contains the imap clients for each account."}, {Name: "imapMu", Doc: "imapMu contains the imap client mutexes for each account."}, {Name: "composeMessage", Doc: "composeMessage is the current message we are editing"}, {Name: "cache", Doc: "cache contains the cached message data, keyed by account and then MessageID."}, {Name: "listCache", Doc: "listCache is a sorted view of [App.cache] for the current email account\nand labels, used for displaying a [core.List] of messages. It should not\nbe used for any other purpose."}, {Name: "totalMessages", Doc: "totalMessages is the total number of messages for each email account and label."}, {Name: "unreadMessages", Doc: "unreadMessages is the number of unread messages for the current email account\nand labels, used for displaying a count."}, {Name: "readMessage", Doc: "readMessage is the current message we are reading."}, {Name: "readMessageParsed", Doc: "readMessageParsed contains data parsed from the current message we are reading."}, {Name: "currentEmail", Doc: "currentEmail is the current email account."}, {Name: "selectedMailbox", Doc: "selectedMailbox is the currently selected mailbox for each email account in IMAP."}, {Name: "labels", Doc: "labels are all of the possible labels that messages can have in\neach email account."}, {Name: "showLabel", Doc: "showLabel is the current label to show messages for."}}})
 
 // NewApp returns a new [App] with the given optional parent:
 // App is an email client app.
 func NewApp(parent ...tree.Node) *App <span class="cov0" title="0">{ return tree.New[App](parent...) }</span>
 
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.DisplayMessageFrame", IDName: "display-message-frame", Doc: "DisplayMessageFrame is a frame that displays the metadata and contents of a message.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Message"}}})
+
+// NewDisplayMessageFrame returns a new [DisplayMessageFrame] with the given optional parent:
+// DisplayMessageFrame is a frame that displays the metadata and contents of a message.
+func NewDisplayMessageFrame(parent ...tree.Node) *DisplayMessageFrame <span class="cov0" title="0">{
+        return tree.New[DisplayMessageFrame](parent...)
+}</span>
+
+// SetMessage sets the [DisplayMessageFrame.Message]
+func (t *DisplayMessageFrame) SetMessage(v *CacheMessage) *DisplayMessageFrame <span class="cov0" title="0">{
+        t.Message = v
+        return t
+}</span>
+
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.SettingsData", IDName: "settings-data", Doc: "SettingsData is the data type for the global Cogent Mail settings.", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Embeds: []types.Field{{Name: "SettingsBase"}}, Fields: []types.Field{{Name: "Accounts", Doc: "Accounts are the email accounts the user is signed into."}}})
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.MessageListItem", IDName: "message-list-item", Doc: "MessageListItem represents a [CacheData] with a [core.Frame] for the message list.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Data"}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.MessageListItem", IDName: "message-list-item", Doc: "MessageListItem represents a [CacheMessage] with a [core.Frame] for the message list.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Message"}}})
 
 // NewMessageListItem returns a new [MessageListItem] with the given optional parent:
-// MessageListItem represents a [CacheData] with a [core.Frame] for the message list.
+// MessageListItem represents a [CacheMessage] with a [core.Frame] for the message list.
 func NewMessageListItem(parent ...tree.Node) *MessageListItem <span class="cov0" title="0">{
         return tree.New[MessageListItem](parent...)
 }</span>
 
-// SetData sets the [MessageListItem.Data]
-func (t *MessageListItem) SetData(v *CacheData) *MessageListItem <span class="cov0" title="0">{ t.Data = v; return t }</span>
+// SetMessage sets the [MessageListItem.Message]
+func (t *MessageListItem) SetMessage(v *CacheMessage) *MessageListItem <span class="cov0" title="0">{ t.Message = v; return t }</span>
 
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.AddressTextField", IDName: "address-text-field", Doc: "AddressTextField represents a [mail.Address] with a [core.TextField].", Embeds: []types.Field{{Name: "TextField"}}, Fields: []types.Field{{Name: "Address"}}})
 
@@ -22291,6 +22792,17 @@ func NewAddressTextField(parent ...tree.Node) *AddressTextField <span class="cov
 
 // SetAddress sets the [AddressTextField.Address]
 func (t *AddressTextField) SetAddress(v mail.Address) *AddressTextField <span class="cov0" title="0">{ t.Address = v; return t }</span>
+
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/mail.AttachmentButton", IDName: "attachment-button", Doc: "AttachmentButton represents an [Attachment] with a [core.Button].", Embeds: []types.Field{{Name: "Button"}}, Fields: []types.Field{{Name: "Attachment"}}})
+
+// NewAttachmentButton returns a new [AttachmentButton] with the given optional parent:
+// AttachmentButton represents an [Attachment] with a [core.Button].
+func NewAttachmentButton(parent ...tree.Node) *AttachmentButton <span class="cov0" title="0">{
+        return tree.New[AttachmentButton](parent...)
+}</span>
+
+// SetAttachment sets the [AttachmentButton.Attachment]
+func (t *AttachmentButton) SetAttachment(v *Attachment) *AttachmentButton <span class="cov0" title="0">{ t.Attachment = v; return t }</span>
 </pre>
 		
 		<pre class="file" id="file77" style="display: none">// Copyright (c) 2024, Cogent Core. All rights reserved.
@@ -22302,31 +22814,35 @@ package mail
 import (
         "fmt"
         "net/mail"
-        "slices"
+        "os"
+        "path/filepath"
         "strings"
 
+        "cogentcore.org/core/base/errors"
         "cogentcore.org/core/colors"
         "cogentcore.org/core/core"
         "cogentcore.org/core/cursors"
         "cogentcore.org/core/events"
+        "cogentcore.org/core/icons"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/styles/abilities"
         "cogentcore.org/core/tree"
-        "github.com/emersion/go-imap/v2"
+        "github.com/mitchellh/go-homedir"
 )
 
 func init() <span class="cov0" title="0">{
-        core.AddValueType[CacheData, MessageListItem]()
+        core.AddValueType[CacheMessage, MessageListItem]()
         core.AddValueType[mail.Address, AddressTextField]()
+        core.AddValueType[Attachment, AttachmentButton]()
 }</span>
 
-// MessageListItem represents a [CacheData] with a [core.Frame] for the message list.
+// MessageListItem represents a [CacheMessage] with a [core.Frame] for the message list.
 type MessageListItem struct {
         core.Frame
-        Data *CacheData
+        Message *CacheMessage
 }
 
-func (mi *MessageListItem) WidgetValue() any <span class="cov0" title="0">{ return &amp;mi.Data }</span>
+func (mi *MessageListItem) WidgetValue() any <span class="cov0" title="0">{ return &amp;mi.Message }</span>
 
 func (mi *MessageListItem) Init() <span class="cov0" title="0">{
         mi.Frame.Init()
@@ -22337,7 +22853,7 @@ func (mi *MessageListItem) Init() <span class="cov0" title="0">{
                 s.Grow.Set(1, 0)
         }</span>)
         <span class="cov0" title="0">mi.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
-                theApp.readMessage = mi.Data
+                theApp.readMessage = mi.Message
                 theApp.MarkAsRead()
                 theApp.Update()
         }</span>)
@@ -22350,10 +22866,13 @@ func (mi *MessageListItem) Init() <span class="cov0" title="0">{
                 }</span>)
                 <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
                         text := ""
-                        if !slices.Contains(mi.Data.Flags, imap.FlagSeen) </span><span class="cov0" title="0">{
-                                text = fmt.Sprintf(`&lt;span color="%s"&gt;•&lt;/span&gt; `, colors.AsHex(colors.ToUniform(colors.Scheme.Primary.Base)))
+                        if !mi.Message.isRead() </span><span class="cov0" title="0">{
+                                text += fmt.Sprintf(`&lt;span color="%s"&gt;•&lt;/span&gt; `, colors.AsHex(colors.ToUniform(colors.Scheme.Primary.Base)))
                         }</span>
-                        <span class="cov0" title="0">for _, f := range mi.Data.From </span><span class="cov0" title="0">{
+                        <span class="cov0" title="0">if len(mi.Message.replies) &gt; 0 </span><span class="cov0" title="0">{
+                                text += fmt.Sprintf(`&lt;span color="%s"&gt;%d&lt;/span&gt; `, colors.AsHex(colors.ToUniform(colors.Scheme.Primary.Base)), len(mi.Message.replies)+1)
+                        }</span>
+                        <span class="cov0" title="0">for _, f := range mi.Message.From </span><span class="cov0" title="0">{
                                 if f.Name != "" </span><span class="cov0" title="0">{
                                         text += f.Name + " "
                                 }</span> else<span class="cov0" title="0"> {
@@ -22370,7 +22889,7 @@ func (mi *MessageListItem) Init() <span class="cov0" title="0">{
                         s.SetTextWrap(false)
                 }</span>)
                 <span class="cov0" title="0">w.Updater(func() </span><span class="cov0" title="0">{
-                        w.SetText(mi.Data.Subject)
+                        w.SetText(mi.Message.Subject)
                 }</span>)
         })
 }
@@ -22399,6 +22918,29 @@ func (at *AddressTextField) Init() <span class="cov0" title="0">{
                 }</span>
                 <span class="cov0" title="0">at.Address.Address = text
                 return nil</span>
+        })
+}
+
+// AttachmentButton represents an [Attachment] with a [core.Button].
+type AttachmentButton struct {
+        core.Button
+        Attachment *Attachment
+}
+
+func (ab *AttachmentButton) WidgetValue() any <span class="cov0" title="0">{ return &amp;ab.Attachment }</span>
+
+func (ab *AttachmentButton) Init() <span class="cov0" title="0">{
+        ab.Button.Init()
+        ab.SetIcon(icons.Download).SetType(core.ButtonTonal)
+        ab.Updater(func() </span><span class="cov0" title="0">{
+                ab.SetText(ab.Attachment.Filename)
+        }</span>)
+        <span class="cov0" title="0">ab.OnClick(func(e events.Event) </span><span class="cov0" title="0">{
+                fb := core.NewSoloFuncButton(ab).SetFunc(func(filename core.Filename) error </span><span class="cov0" title="0">{
+                        return os.WriteFile(string(filename), ab.Attachment.Data, 0666)
+                }</span>)
+                <span class="cov0" title="0">fb.Args[0].Value = core.Filename(filepath.Join(errors.Log1(homedir.Dir()), "Downloads", ab.Attachment.Filename))
+                fb.CallFunc()</span>
         })
 }
 </pre>
