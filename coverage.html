@@ -8183,7 +8183,7 @@ func (sv *SVG) Init() <span class="cov0" title="0">{
                 if e.MouseButton() != events.Left </span><span class="cov0" title="0">{
                         return
                 }</span>
-                <span class="cov0" title="0">sv.SetFocus()
+                <span class="cov0" title="0">sv.SetFocusQuiet()
                 e.SetHandled()
                 es := sv.EditState()
                 sob := sv.SelectContainsPoint(e.Pos(), false, true) // not leavesonly, yes exclude existing sels
@@ -19178,9 +19178,9 @@ func (sv *SpellPanel) CheckNext() <span class="cov0" title="0">{
         hr.TimeNow()
         tv.Highlights = append(tv.Highlights, hr)
         if sv.LastAction == nil </span><span class="cov0" title="0">{
-                sv.SetFocusEvent()
+                sv.SetFocus()
         }</span> else<span class="cov0" title="0"> {
-                sv.LastAction.SetFocusEvent()
+                sv.LastAction.SetFocus()
         }</span>
         <span class="cov0" title="0">tv.NeedsRender()</span>
 }
@@ -19583,7 +19583,7 @@ func (sv *SymbolsPanel) makeToolbar(p *tree.Plan) <span class="cov0" title="0">{
                 w.OnChange(func(e events.Event) </span><span class="cov0" title="0">{
                         sv.Params().Scope = w.CurrentItem.Value.(SymScopes)
                         sv.UpdateSymbols()
-                        sv.SearchText().SetFocusEvent()
+                        sv.SearchText().SetFocus()
                 }</span>)
                 <span class="cov0" title="0">w.SetCurrentValue(sv.Params().Scope)</span> // todo: also update?
         })
@@ -19608,7 +19608,7 @@ func (sv *SymbolsPanel) makeToolbar(p *tree.Plan) <span class="cov0" title="0">{
 // RefreshAction loads symbols for current file and scope
 func (sv *SymbolsPanel) RefreshAction() <span class="cov0" title="0">{
         sv.UpdateSymbols()
-        sv.SearchText().SetFocusEvent()
+        sv.SearchText().SetFocus()
 }</span>
 
 func SelectSymbol(cv *Code, ssym syms.Symbol) <span class="cov0" title="0">{
@@ -19626,7 +19626,7 @@ func SelectSymbol(cv *Code, ssym syms.Symbol) <span class="cov0" title="0">{
         tr := text.NewRegion(ssym.SelectReg.St.Ln, ssym.SelectReg.St.Ch, ssym.SelectReg.Ed.Ln, ssym.SelectReg.Ed.Ch)
         tv.Highlights = append(tv.Highlights, tr)
         tv.SetCursorTarget(tr.Start)
-        tv.SetFocusEvent()
+        tv.SetFocus()
         cv.FocusOnTabs()
         tv.NeedsLayout()</span>
 }
@@ -20219,7 +20219,7 @@ func (cv *Code) SetActiveTextEditorIndex(idx int) *TextEditor <span class="cov0"
                 av.Buffer.FileModCheck()
         }</span>
         <span class="cov0" title="0">cv.SetStatus("")
-        av.SetFocusEvent()
+        av.SetFocus()
         return av</span>
 }
 
@@ -20264,7 +20264,7 @@ func (cv *Code) OpenFileAtRegion(filename core.Filename, tr text.Region) (tv *Te
         <span class="cov0" title="0">tv.Highlights = tv.Highlights[:0]
         tv.Highlights = append(tv.Highlights, tr)
         tv.SetCursorTarget(tr.Start)
-        tv.SetFocusEvent()
+        tv.SetFocus()
         tv.NeedsLayout()
         return tv, true</span>
 }
