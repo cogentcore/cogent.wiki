@@ -17777,7 +17777,10 @@ func (cv *Code) RevertActiveView() <span class="cov0" title="0">{ //types:add
 // CloseActiveView closes the buffer associated with active view.
 func (cv *Code) CloseActiveView() <span class="cov0" title="0">{ //types:add
         tv := cv.ActiveEditor()
-        fpath := tv.Lines.Filename()
+        if tv.Lines == nil </span><span class="cov0" title="0">{
+                return
+        }</span>
+        <span class="cov0" title="0">fpath := tv.Lines.Filename()
         tv.Close(func(canceled bool) </span><span class="cov0" title="0">{
                 if canceled </span><span class="cov0" title="0">{
                         cv.SetStatus("File NOT closed: " + fpath)
