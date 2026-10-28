@@ -167,7 +167,7 @@
 				
 				<option value="file55">cogentcore.org/cogent/code/cmd/pie/pie.go (0.0%)</option>
 				
-				<option value="file56">cogentcore.org/cogent/code/code.go (33.3%)</option>
+				<option value="file56">cogentcore.org/cogent/code/code.go (33.5%)</option>
 				
 				<option value="file57">cogentcore.org/cogent/code/commandbufs.go (15.6%)</option>
 				
@@ -181,9 +181,9 @@
 				
 				<option value="file62">cogentcore.org/cogent/code/enumgen.go (0.0%)</option>
 				
-				<option value="file63">cogentcore.org/cogent/code/events.go (0.0%)</option>
+				<option value="file63">cogentcore.org/cogent/code/events.go (33.3%)</option>
 				
-				<option value="file64">cogentcore.org/cogent/code/files.go (26.2%)</option>
+				<option value="file64">cogentcore.org/cogent/code/files.go (26.4%)</option>
 				
 				<option value="file65">cogentcore.org/cogent/code/filetree.go (3.7%)</option>
 				
@@ -199,7 +199,7 @@
 				
 				<option value="file71">cogentcore.org/cogent/code/languages.go (39.6%)</option>
 				
-				<option value="file72">cogentcore.org/cogent/code/lsp.go (42.5%)</option>
+				<option value="file72">cogentcore.org/cogent/code/lsp.go (43.0%)</option>
 				
 				<option value="file73">cogentcore.org/cogent/code/lsp/backend.go (24.1%)</option>
 				
@@ -231,15 +231,15 @@
 				
 				<option value="file87">cogentcore.org/cogent/code/lsppanels.go (50.8%)</option>
 				
-				<option value="file88">cogentcore.org/cogent/code/lspview.go (24.5%)</option>
+				<option value="file88">cogentcore.org/cogent/code/lspview.go (25.0%)</option>
 				
-				<option value="file89">cogentcore.org/cogent/code/panels.go (25.0%)</option>
+				<option value="file89">cogentcore.org/cogent/code/panels.go (75.6%)</option>
 				
-				<option value="file90">cogentcore.org/cogent/code/previewpanel.go (36.8%)</option>
+				<option value="file90">cogentcore.org/cogent/code/previewpanel.go (84.2%)</option>
 				
 				<option value="file91">cogentcore.org/cogent/code/registers.go (0.0%)</option>
 				
-				<option value="file92">cogentcore.org/cogent/code/settings.go (21.5%)</option>
+				<option value="file92">cogentcore.org/cogent/code/settings.go (22.7%)</option>
 				
 				<option value="file93">cogentcore.org/cogent/code/spellpanel.go (0.0%)</option>
 				
@@ -247,7 +247,7 @@
 				
 				<option value="file95">cogentcore.org/cogent/code/symbolspanel.go (3.6%)</option>
 				
-				<option value="file96">cogentcore.org/cogent/code/texteditor.go (15.2%)</option>
+				<option value="file96">cogentcore.org/cogent/code/texteditor.go (16.6%)</option>
 				
 				<option value="file97">cogentcore.org/cogent/code/texteditors.go (72.1%)</option>
 				
@@ -255,7 +255,7 @@
 				
 				<option value="file99">cogentcore.org/cogent/code/values.go (0.0%)</option>
 				
-				<option value="file100">cogentcore.org/cogent/code/views.go (35.5%)</option>
+				<option value="file100">cogentcore.org/cogent/code/views.go (36.2%)</option>
 				
 				<option value="file101">cogentcore.org/cogent/craft/craft.go (0.0%)</option>
 				
@@ -15185,15 +15185,19 @@ func (cv *Code) makeTextEditor(p *tree.Plan, i int) {
                 })
                 <span class="cov8" title="1">tree.AddChildAt(w, "texteditor-"+txnm, func(w *TextEditor) </span>{
                         <span class="cov8" title="1">w.Code = cv
-                        w.Styler(func(s *styles.Style) </span>{
+</span>                        // before the stylers of the editor, which make it focusable
+                        // (editable) depending on whether it is read-only
+                        <span class="cov8" title="1">w.FirstStyler(func(s *styles.Style) </span>{
+                                <span class="cov8" title="1">if w.Lines != nil </span>{
+                                        <span class="cov8" title="1">w.SetReadOnly(w.Lines.FileInfo().Generated)
+</span>                                }
+                        })
+                        <span class="cov8" title="1">w.Styler(func(s *styles.Style) </span>{
                                 <span class="cov8" title="1">s.Grow.Set(1, 1)
                                 s.Min.X.Ch(20)
                                 s.Min.Y.Em(5)
                                 s.SetAbilities(true, abilities.ScrollableUnattended)
-                                if w.Lines != nil </span>{
-                                        <span class="cov8" title="1">w.SetReadOnly(w.Lines.FileInfo().Generated)
-</span>                                }
-                        })
+</span>                        })
                         <span class="cov8" title="1">w.OnFocus(func(e events.Event) </span>{
                                 <span class="cov8" title="1">cv.ActiveEditorIndex = i
                                 cv.updatePreviewPanel()
@@ -18730,17 +18734,17 @@ import (
 )
 
 func (cv *Code) codeKeys(e events.Event) {
-        <span class="cov0" title="0">SetGoMod(cv.Settings.GoMod)
+        <span class="cov8" title="1">SetGoMod(cv.Settings.GoMod)
         if tv := cv.ActiveEditor(); tv != nil &amp;&amp; tv.StateIs(states.Focused) </span>{
-                <span class="cov0" title="0">cv.LangSvc().ScheduleSigHelp(tv) // after the editor handles the key
+                <span class="cov8" title="1">cv.LangSvc().ScheduleSigHelp(tv) // after the editor handles the key
 </span>        }
-        <span class="cov0" title="0">kc := e.KeyChord()
+        <span class="cov8" title="1">kc := e.KeyChord()
         kf := keymap.Of(kc)
         if core.DebugSettings.KeyEventTrace </span>{
                 <span class="cov0" title="0">slog.Info("Code KeyInput", "widget", cv, "keyFunction", kf, "keyChord", kc)
 </span>        }
-        <span class="cov0" title="0">if cv.KeySeq1 != "" </span>{
-                <span class="cov0" title="0">kc2 := string(cv.KeySeq1) + " " + string(kc)
+        <span class="cov8" title="1">if cv.KeySeq1 != "" </span>{
+                <span class="cov8" title="1">kc2 := string(cv.KeySeq1) + " " + string(kc)
                 kf2 := keymap.Of(key.Chord(kc2))
                 if kf2 == keymap.None || kf == keymap.CancelSelect || kc == "Escape" </span>{
                         <span class="cov0" title="0">if core.DebugSettings.KeyEventTrace </span>{
@@ -18751,30 +18755,30 @@ func (cv *Code) codeKeys(e events.Event) {
                         cv.KeySeq1 = ""
                         return</span>
                 }
-                <span class="cov0" title="0">cv.SetStatus(kc2)
+                <span class="cov8" title="1">cv.SetStatus(kc2)
                 cv.KeySeq1 = ""
                 kf = kf2</span>
         } else {
-                <span class="cov0" title="0">if kf == keymap.MultiA || kf == keymap.MultiB </span>{
-                        <span class="cov0" title="0">e.SetHandled()
+                <span class="cov8" title="1">if kf == keymap.MultiA || kf == keymap.MultiB </span>{
+                        <span class="cov8" title="1">e.SetHandled()
                         tv := cv.ActiveEditor()
                         if tv != nil </span>{
-                                <span class="cov0" title="0">tv.CancelComplete()
+                                <span class="cov8" title="1">tv.CancelComplete()
 </span>                        }
-                        <span class="cov0" title="0">cv.KeySeq1 = e.KeyChord()
+                        <span class="cov8" title="1">cv.KeySeq1 = e.KeyChord()
                         cv.SetStatus(string(cv.KeySeq1))
                         if core.DebugSettings.KeyEventTrace </span>{
                                 <span class="cov0" title="0">fmt.Printf("KeyMap sequence needs 2 after: %v\n", cv.KeySeq1)
 </span>                        }
-                        <span class="cov0" title="0">return</span>
-                } else <span class="cov0" title="0">if kf != keymap.None </span>{
-                        <span class="cov0" title="0">if core.DebugSettings.KeyEventTrace </span>{
+                        <span class="cov8" title="1">return</span>
+                } else <span class="cov8" title="1">if kf != keymap.None </span>{
+                        <span class="cov8" title="1">if core.DebugSettings.KeyEventTrace </span>{
                                 <span class="cov0" title="0">fmt.Printf("KeyMap got in one: %v = %v\n", cv.KeySeq1, kf)
 </span>                        }
                 }
         }
 
-        <span class="cov0" title="0">atv := cv.ActiveEditor()
+        <span class="cov8" title="1">atv := cv.ActiveEditor()
         switch kf </span>{
         case keymap.Find:
                 <span class="cov0" title="0">e.SetHandled()
@@ -18783,15 +18787,15 @@ func (cv *Code) codeKeys(e events.Event) {
 </span>                }
                 <span class="cov0" title="0">cv.CallFind(atv)</span>
         }
-        <span class="cov0" title="0">if e.IsHandled() </span>{
+        <span class="cov8" title="1">if e.IsHandled() </span>{
                 <span class="cov0" title="0">return
 </span>        }
-        <span class="cov0" title="0">switch kf </span>{
+        <span class="cov8" title="1">switch kf </span>{
         case KeyNextPanel:
-                <span class="cov0" title="0">e.SetHandled()
+                <span class="cov8" title="1">e.SetHandled()
                 cv.FocusNextPanel()</span>
         case KeyPrevPanel:
-                <span class="cov0" title="0">e.SetHandled()
+                <span class="cov8" title="1">e.SetHandled()
                 cv.FocusPrevPanel()</span>
         case KeyFileOpen:
                 <span class="cov0" title="0">e.SetHandled()
@@ -19263,6 +19267,7 @@ func (cv *Code) ViewLines(tv *TextEditor, vidx int, ln *lines.Lines) {
                 <span class="cov0" title="0">cv.SetStatus(fmt.Sprintf("Note: Changes not yet saved in file: %v", tv.Lines.Filename()))
 </span>        }
         <span class="cov8" title="1">tv.SetLines(ln)
+        tv.Style() // read-only for a generated file, and otherwise editable
         cv.OpenFiles.Add(ln)
         cv.SetActiveEditorIndex(vidx)</span> // this calls FileModCheck
 }
@@ -21887,8 +21892,8 @@ func (ls *LangService) consumeEvents() {
                         ls.renderEdited(fe)
                         ls.cv.AsyncUnlock()</span>
                 case fd, ok := &lt;-ls.lspB.Diagnostics():
-                        <span class="cov0" title="0">if !ok </span>{
-                                <span class="cov0" title="0">return
+                        <span class="cov8" title="1">if !ok </span>{
+                                <span class="cov8" title="1">return
 </span>                        }
                         <span class="cov0" title="0">ls.receiveDiags(fd)</span>
                 }
@@ -30838,7 +30843,7 @@ func (ls *LangService) ScheduleSigHelp(tv *TextEditor) {
         ls.sigPending = true
         ls.mu.Unlock()
         if pending </span>{
-                <span class="cov0" title="0">return
+                <span class="cov8" title="1">return
 </span>        }
         <span class="cov8" title="1">tv.Defer(func() </span>{
                 <span class="cov8" title="1">ls.mu.Lock()
@@ -31042,9 +31047,11 @@ package code
 import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/abilities"
         "cogentcore.org/core/styles/states"
         "cogentcore.org/core/text/lines"
         "cogentcore.org/core/text/textcore"
+        "cogentcore.org/core/tree"
 )
 
 // PanelIsOpen returns true if the given panel has not been collapsed and is avail
@@ -31062,11 +31069,11 @@ func (cv *Code) PanelIsOpen(panel int) bool {
 
 // CurPanel returns the splitter panel that currently has keyboard focus
 func (cv *Code) CurPanel() int {
-        <span class="cov0" title="0">sv := cv.Splits()
+        <span class="cov8" title="1">sv := cv.Splits()
         for i, cn := range sv.Children </span>{
-                <span class="cov0" title="0">cw := core.AsWidget(cn)
+                <span class="cov8" title="1">cw := core.AsWidget(cn)
                 if cw.HasStateWithin(states.Focused) </span>{
-                        <span class="cov0" title="0">return i
+                        <span class="cov8" title="1">return i
 </span>                }
         }
         <span class="cov0" title="0">return -1</span> // nobody
@@ -31074,62 +31081,87 @@ func (cv *Code) CurPanel() int {
 
 // FocusOnPanel moves keyboard focus to given panel -- returns false if nothing at that tab
 func (cv *Code) FocusOnPanel(panel int) bool {
-        <span class="cov0" title="0">sv := cv.Splits()
+        <span class="cov8" title="1">sv := cv.Splits()
         switch panel </span>{
         case TextEditor1Index:
-                <span class="cov0" title="0">cv.SetActiveEditorIndex(0)</span>
+                <span class="cov8" title="1">cv.SetActiveEditorIndex(0)</span>
         case TextEditor2Index:
-                <span class="cov0" title="0">cv.SetActiveEditorIndex(1)</span>
+                <span class="cov8" title="1">cv.SetActiveEditorIndex(1)</span>
         case TabsIndex:
-                <span class="cov0" title="0">tv := cv.Tabs()
-                ct, _ := tv.CurrentTab()
-                if ct != nil </span>{
-                        <span class="cov0" title="0">cv.Scene.Events.FocusNextFrom(ct)
-</span>                } else {
+                <span class="cov8" title="1">tv := cv.Tabs()
+                ct, idx := tv.CurrentTab()
+                if ct == nil </span>{
                         <span class="cov0" title="0">return false
 </span>                }
+                <span class="cov8" title="1">if !focusWithin(ct) </span>{ // such as the preview: the tab itself
+                        <span class="cov8" title="1">_, tab := tv.TabAtIndex(idx)
+                        tab.SetFocus()
+</span>                }
         default:
-                <span class="cov0" title="0">cw := core.AsWidget(sv.Children[panel])
-                cv.Scene.Events.FocusNextFrom(cw)</span>
+                <span class="cov8" title="1">if !focusWithin(core.AsWidget(sv.Children[panel])) </span>{
+                        <span class="cov0" title="0">return false
+</span>                }
         }
-        <span class="cov0" title="0">cv.NeedsRender()
+        <span class="cov8" title="1">cv.NeedsRender()
+        return true</span>
+}
+
+// focusWithin focuses the first focusable widget within the given widget
+// (or the widget itself), returning false if there is none. This is unlike
+// [core.Events.FocusNextFrom], which goes on to the widgets after it.
+func focusWithin(w core.Widget) bool {
+        <span class="cov8" title="1">var foc core.Widget
+        w.AsWidget().WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool </span>{
+                <span class="cov8" title="1">if foc != nil </span>{
+                        <span class="cov0" title="0">return tree.Break
+</span>                }
+                <span class="cov8" title="1">if cwb.IsDisplayable() &amp;&amp; !cwb.StateIs(states.Disabled) &amp;&amp; cwb.AbilityIs(abilities.Focusable) </span>{
+                        <span class="cov8" title="1">foc = cw
+                        return tree.Break
+</span>                }
+                <span class="cov8" title="1">return tree.Continue</span>
+        })
+        <span class="cov8" title="1">if foc == nil </span>{
+                <span class="cov8" title="1">return false
+</span>        }
+        <span class="cov8" title="1">foc.AsWidget().SetFocus()
         return true</span>
 }
 
 // FocusNextPanel moves the keyboard focus to the next panel to the right
 func (cv *Code) FocusNextPanel() { //types:add
-        <span class="cov0" title="0">sv := cv.Splits()
+        <span class="cov8" title="1">sv := cv.Splits()
         cp := cv.CurPanel()
         cp++
         np := len(sv.Children)
         if cp &gt;= np </span>{
-                <span class="cov0" title="0">cp = 0
+                <span class="cov8" title="1">cp = 0
 </span>        }
-        <span class="cov0" title="0">for sv.ChildIsCollapsed(cp) </span>{
+        <span class="cov8" title="1">for sv.ChildIsCollapsed(cp) </span>{
                 <span class="cov0" title="0">cp++
                 if cp &gt;= np </span>{
                         <span class="cov0" title="0">cp = 0
 </span>                }
         }
-        <span class="cov0" title="0">cv.FocusOnPanel(cp)</span>
+        <span class="cov8" title="1">cv.FocusOnPanel(cp)</span>
 }
 
 // FocusPrevPanel moves the keyboard focus to the previous panel to the left
 func (cv *Code) FocusPrevPanel() { //types:add
-        <span class="cov0" title="0">sv := cv.Splits()
+        <span class="cov8" title="1">sv := cv.Splits()
         cp := cv.CurPanel()
         cp--
         np := len(sv.Children)
         if cp &lt; 0 </span>{
-                <span class="cov0" title="0">cp = np - 1
+                <span class="cov8" title="1">cp = np - 1
 </span>        }
-        <span class="cov0" title="0">for sv.ChildIsCollapsed(cp) </span>{
+        <span class="cov8" title="1">for sv.ChildIsCollapsed(cp) </span>{
                 <span class="cov0" title="0">cp--
                 if cp &lt; 0 </span>{
                         <span class="cov0" title="0">cp = np - 1
 </span>                }
         }
-        <span class="cov0" title="0">cv.FocusOnPanel(cp)</span>
+        <span class="cov8" title="1">cv.FocusOnPanel(cp)</span>
 }
 
 // TabByName returns a tab with given name, nil if not found.
@@ -31218,20 +31250,20 @@ func (pp *PreviewPanel) Init() {
                 <span class="cov8" title="1">if pp.code == nil || !pp.IsVisible() </span>{
                         <span class="cov8" title="1">return
 </span>                }
-                <span class="cov0" title="0">ed := pp.code.ActiveEditor()
+                <span class="cov8" title="1">ed := pp.code.ActiveEditor()
                 if ed == nil || ed.Lines == nil </span>{
                         <span class="cov0" title="0">return
 </span>                }
-                <span class="cov0" title="0">current := ed.Lines.Text()
+                <span class="cov8" title="1">current := ed.Lines.Text()
                 if bytes.Equal(current, pp.lastRendered) </span>{
-                        <span class="cov0" title="0">return
+                        <span class="cov8" title="1">return
 </span>                }
-                <span class="cov0" title="0">pp.lastRendered = current
+                <span class="cov8" title="1">pp.lastRendered = current
                 pp.DeleteChildren()
 </span>
-                <span class="cov0" title="0">switch ed.Lines.FileInfo().Known </span>{
+                <span class="cov8" title="1">switch ed.Lines.FileInfo().Known </span>{
                 case fileinfo.Markdown:
-                        <span class="cov0" title="0">htmlcore.ReadMD(htmlcore.NewContext(), pp, current)</span>
+                        <span class="cov8" title="1">htmlcore.ReadMD(htmlcore.NewContext(), pp, current)</span>
                 case fileinfo.Html:
                         <span class="cov0" title="0">htmlcore.ReadHTML(htmlcore.NewContext(), pp, bytes.NewReader(current))</span>
                 case fileinfo.Svg:
@@ -31538,10 +31570,10 @@ func (se *SettingsData) Apply() { //types:add
 
 // SetGoMod applies the given gomod setting, setting the GO111MODULE env var
 func SetGoMod(gomod bool) {
-        <span class="cov0" title="0">if gomod </span>{
+        <span class="cov8" title="1">if gomod </span>{
                 <span class="cov0" title="0">os.Setenv("GO111MODULE", "on")
 </span>        } else {
-                <span class="cov0" title="0">os.Setenv("GO111MODULE", "off")
+                <span class="cov8" title="1">os.Setenv("GO111MODULE", "off")
 </span>        }
 }
 
@@ -32945,8 +32977,8 @@ func (ed *TextEditor) Init() {
         // this runs before the editor moves the cursor, but the update is
         // deferred until after it.
         <span class="cov8" title="1">ed.OnClick(func(e events.Event) </span>{
-                <span class="cov0" title="0">if ed.Code != nil </span>{
-                        <span class="cov0" title="0">ed.Code.LangSvc().ScheduleSigHelp(ed)
+                <span class="cov8" title="1">if ed.Code != nil </span>{
+                        <span class="cov8" title="1">ed.Code.LangSvc().ScheduleSigHelp(ed)
 </span>                }
         })
         <span class="cov8" title="1">ed.OnDoubleClick(func(e events.Event) </span>{
@@ -34013,7 +34045,7 @@ func (cv *Code) updatePreviewPanel() {
         if !curIsPreview </span>{ // not visible don't update
                 <span class="cov8" title="1">return
 </span>        }
-        <span class="cov0" title="0">pp.Update()</span>
+        <span class="cov8" title="1">pp.Update()</span>
 }
 
 // ChooseRunExec selects the executable to run for the project
