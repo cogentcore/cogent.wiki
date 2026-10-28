@@ -197,9 +197,9 @@
 				
 				<option value="file70">cogentcore.org/cogent/code/languages.go (39.6%)</option>
 				
-				<option value="file71">cogentcore.org/cogent/code/lsp.go (43.6%)</option>
+				<option value="file71">cogentcore.org/cogent/code/lsp.go (43.0%)</option>
 				
-				<option value="file72">cogentcore.org/cogent/code/lsp/backend.go (24.4%)</option>
+				<option value="file72">cogentcore.org/cogent/code/lsp/backend.go (24.1%)</option>
 				
 				<option value="file73">cogentcore.org/cogent/code/lsp/complete.go (68.1%)</option>
 				
@@ -21725,8 +21725,8 @@ func (ls *LangService) consumeEvents() {
                 case &lt;-ls.quit:
                         <span class="cov8" title="1">return</span>
                 case fe, ok := &lt;-ls.lspB.AppliedEdits():
-                        <span class="cov8" title="1">if !ok </span>{
-                                <span class="cov8" title="1">return
+                        <span class="cov0" title="0">if !ok </span>{
+                                <span class="cov0" title="0">return
 </span>                        }
                         // edits are already applied to the buffers and files by the
                         // backend; here we only refresh the affected views:
@@ -22825,7 +22825,7 @@ func regionFromLSP(ln *lines.Lines, r Range) textpos.Region {
         <span class="cov8" title="1">st := posFromLSP(ln, r.Start)
         ed := posFromLSP(ln, r.End)
         if ed.IsLess(st) </span>{
-                <span class="cov8" title="1">ed = st
+                <span class="cov0" title="0">ed = st
 </span>        }
         <span class="cov8" title="1">return textpos.Region{Start: st, End: ed}</span>
 }
