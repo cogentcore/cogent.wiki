@@ -199,7 +199,7 @@
 				
 				<option value="file71">cogentcore.org/cogent/code/languages.go (39.6%)</option>
 				
-				<option value="file72">cogentcore.org/cogent/code/lsp.go (43.6%)</option>
+				<option value="file72">cogentcore.org/cogent/code/lsp.go (42.5%)</option>
 				
 				<option value="file73">cogentcore.org/cogent/code/lsp/backend.go (24.1%)</option>
 				
@@ -21922,8 +21922,8 @@ func (ls *LangService) consumeEvents() {
                 case &lt;-ls.quit:
                         <span class="cov8" title="1">return</span>
                 case fe, ok := &lt;-ls.lspB.AppliedEdits():
-                        <span class="cov8" title="1">if !ok </span>{
-                                <span class="cov8" title="1">return
+                        <span class="cov0" title="0">if !ok </span>{
+                                <span class="cov0" title="0">return
 </span>                        }
                         // edits are already applied to the buffers and files by the
                         // backend; here we only refresh the affected views:
@@ -21931,8 +21931,8 @@ func (ls *LangService) consumeEvents() {
                         ls.renderEdited(fe)
                         ls.cv.AsyncUnlock()</span>
                 case fd, ok := &lt;-ls.lspB.Diagnostics():
-                        <span class="cov8" title="1">if !ok </span>{
-                                <span class="cov8" title="1">return
+                        <span class="cov0" title="0">if !ok </span>{
+                                <span class="cov0" title="0">return
 </span>                        }
                         <span class="cov0" title="0">ls.receiveDiags(fd)</span>
                 }
