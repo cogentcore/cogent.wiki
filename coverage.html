@@ -217,7 +217,7 @@
 				
 				<option value="file80">cogentcore.org/cogent/code/lsp/install.go (33.8%)</option>
 				
-				<option value="file81">cogentcore.org/cogent/code/lsp/jsonrpc.go (45.8%)</option>
+				<option value="file81">cogentcore.org/cogent/code/lsp/jsonrpc.go (54.2%)</option>
 				
 				<option value="file82">cogentcore.org/cogent/code/lsp/markdown.go (82.6%)</option>
 				
@@ -383,11 +383,13 @@
 				
 				<option value="file163">cogentcore.org/cogent/terminal/typegen.go (0.0%)</option>
 				
-				<option value="file164">cogentcore.org/cogent/web/cmd/web/web.go (0.0%)</option>
+				<option value="file164">cogentcore.org/cogent/web/browser.go (93.3%)</option>
 				
-				<option value="file165">cogentcore.org/cogent/web/page.go (0.0%)</option>
+				<option value="file165">cogentcore.org/cogent/web/cmd/web/web.go (0.0%)</option>
 				
-				<option value="file166">cogentcore.org/cogent/web/typegen.go (0.0%)</option>
+				<option value="file166">cogentcore.org/cogent/web/page.go (83.6%)</option>
+				
+				<option value="file167">cogentcore.org/cogent/web/typegen.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -25957,13 +25959,13 @@ func (c *Conn) Closed() &lt;-chan struct{} { <span class="cov0" title="0">return
 
 // close marks the connection closed, releasing all pending calls.
 func (c *Conn) close() {
-        <span class="cov0" title="0">c.once.Do(func() </span>{
-                <span class="cov0" title="0">close(c.closed)
+        <span class="cov8" title="1">c.once.Do(func() </span>{
+                <span class="cov8" title="1">close(c.closed)
                 c.pmu.Lock()
                 for _, ch := range c.pend </span>{
                         <span class="cov0" title="0">close(ch)
 </span>                }
-                <span class="cov0" title="0">c.pend = make(map[int64]chan *rpcMsg)
+                <span class="cov8" title="1">c.pend = make(map[int64]chan *rpcMsg)
                 c.pmu.Unlock()</span>
         })
 }
@@ -25987,7 +25989,7 @@ func (c *Conn) readMsg() (*rpcMsg, error) {
         for </span>{
                 <span class="cov8" title="1">ln, err := c.rd.ReadString('\n')
                 if err != nil </span>{
-                        <span class="cov0" title="0">return nil, err
+                        <span class="cov8" title="1">return nil, err
 </span>                }
                 <span class="cov8" title="1">ln = strings.TrimRight(ln, "\r\n")
                 if ln == "" </span>{
@@ -26028,17 +26030,17 @@ func (c *Conn) Serve(ctx context.Context) {
                 go func() </span>{
                         <span class="cov8" title="1">select </span>{
                         case &lt;-ctx.Done():<span class="cov0" title="0"></span>
-                        case &lt;-c.closed:<span class="cov0" title="0"></span>
+                        case &lt;-c.closed:<span class="cov8" title="1"></span>
                         }
-                        <span class="cov0" title="0">c.close()</span>
+                        <span class="cov8" title="1">c.close()</span>
                 }()
                 <span class="cov8" title="1">for </span>{
                         <span class="cov8" title="1">msg, err := c.readMsg()
                         if err != nil </span>{
-                                <span class="cov0" title="0">if !errors.Is(err, io.EOF) &amp;&amp; ctx.Err() == nil </span>{
+                                <span class="cov8" title="1">if !errors.Is(err, io.EOF) &amp;&amp; ctx.Err() == nil </span>{
                                         <span class="cov0" title="0">log.Println("lsp:", err)
 </span>                                }
-                                <span class="cov0" title="0">return</span>
+                                <span class="cov8" title="1">return</span>
                         }
                         <span class="cov0" title="0">c.dispatch(msg)</span>
                 }
@@ -42151,7 +42153,8 @@ func (dmf *DisplayMessageFrame) displayMessageContents(w *core.Frame) error {
 </span>                                }
                                 <span class="cov0" title="0">dmf.Message.parsed.plain = string(b)</span>
                         case "text/html":
-                                <span class="cov0" title="0">err := htmlcore.ReadHTML(htmlcore.NewContext(), w, p.Body)
+                                <span class="cov0" title="0">ctx := htmlcore.NewContext()
+                                err := htmlcore.ReadHTML(ctx, w, p.Body)
                                 if err != nil </span>{
                                         <span class="cov0" title="0">return err
 </span>                                }
@@ -45348,29 +45351,195 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/terminal.Flag
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/terminal.ParseBlock", IDName: "parse-block", Doc: "ParseBlock is a block of parsed content containing the name of something and\nthe documentation for it.", Fields: []types.Field{{Name: "Name"}, {Name: "Doc"}}})
 </pre>
 		
-		<pre class="file" id="file164" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
+		<pre class="file" id="file164" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package web
+
+import (
+        "slices"
+
+        "cogentcore.org/core/core"
+        "cogentcore.org/core/events"
+        "cogentcore.org/core/styles"
+        "cogentcore.org/core/tree"
+)
+
+// Browser is a web browser with tabs, each of which has a [Page].
+// Its toolbar ([Browser.MakeToolbar]) is for the page of the current tab.
+type Browser struct {
+        core.Frame
+
+        // Tabs has the tabs of the pages.
+        Tabs *core.Tabs `set:"-"`
+
+        // OnOpen, if set, is called when a page of a tab starts opening or is
+        // opened (see [Page.OnOpen]) and when another tab is selected, as for
+        // updating a toolbar.
+        OnOpen func() `set:"-" display:"-"`
+
+        // PageFunc, if set, is called with the page of each new tab,
+        // as for setting its [htmlcore.Context].
+        PageFunc func(pg *Page) `set:"-" display:"-"`
+
+        // pages are the pages of the tabs, in their order.
+        pages []*Page
+
+        // shown is whether the browser has been shown, after which the pages
+        // of tabs in the background can be opened too.
+        shown bool
+}
+
+func (br *Browser) Init() {
+        <span class="cov8" title="1">br.Frame.Init()
+        br.Styler(func(s *styles.Style) </span>{
+                <span class="cov8" title="1">s.Grow.Set(1, 1)
+                s.Direction = styles.Column
+                s.Padding.Zero()
+                s.Gap.Zero()
+</span>        })
+        <span class="cov8" title="1">br.OnShow(func(e events.Event) </span>{
+                <span class="cov8" title="1">br.shown = true
+                for _, pg := range br.pages </span>{
+                        <span class="cov8" title="1">pg.setShown()
+</span>                }
+        })
+        <span class="cov8" title="1">br.Tabs = core.NewTabs(br)
+        br.Tabs.SetType(core.FunctionalTabs)
+        br.Tabs.NewTabButton = true
+        br.Tabs.NewTabFunc = func(index int) </span>{
+                <span class="cov0" title="0">fr, tab := br.Tabs.TabAtIndex(index)
+                br.addPage(fr, tab)
+</span>        }
+        <span class="cov8" title="1">br.Tabs.CloseTabFunc = func(index int) </span>{
+                <span class="cov8" title="1">if index &lt; len(br.pages) </span>{
+                        <span class="cov8" title="1">br.pages[index].Stop()
+                        br.pages = slices.Delete(br.pages, index, index+1)
+</span>                }
+                <span class="cov8" title="1">br.opened()</span>
+        }
+}
+
+// opened calls [Browser.OnOpen], if it is set.
+func (br *Browser) opened() {
+        <span class="cov8" title="1">if br.OnOpen != nil </span>{
+                <span class="cov8" title="1">br.OnOpen()
+</span>        }
+}
+
+// NewTab adds a new tab and selects it, opening the given URL in it,
+// unless it is empty, and returns its page.
+func (br *Browser) NewTab(url string) *Page {
+        <span class="cov8" title="1">pg := br.NewBackgroundTab(url)
+        br.Tabs.SelectTabIndex(len(br.pages) - 1)
+        return pg
+</span>}
+
+// NewBackgroundTab adds a new tab without selecting it, opening the given
+// URL in it, unless it is empty, and returns its page.
+func (br *Browser) NewBackgroundTab(url string) *Page {
+        <span class="cov8" title="1">fr, tab := br.Tabs.NewTab("New tab")
+        pg := br.addPage(fr, tab)
+        if url != "" </span>{
+                <span class="cov8" title="1">pg.OpenURL(url, nil)
+</span>        }
+        <span class="cov8" title="1">return pg</span>
+}
+
+// addPage adds a page to the given frame of the given tab.
+func (br *Browser) addPage(fr *core.Frame, tab *core.Tab) *Page {
+        <span class="cov8" title="1">fr.Styler(func(s *styles.Style) </span>{
+                <span class="cov8" title="1">s.Padding.Zero()
+                s.Gap.Zero()
+</span>        })
+        <span class="cov8" title="1">pg := NewPage(fr)
+        br.pages = append(br.pages, pg)
+        pg.OpenNewTab = func(url string) </span>{ <span class="cov8" title="1">br.NewBackgroundTab(url) }</span>
+        <span class="cov8" title="1">if br.shown </span>{
+                <span class="cov8" title="1">pg.setShown()
+</span>        }
+        <span class="cov8" title="1">if br.PageFunc != nil </span>{
+                <span class="cov8" title="1">br.PageFunc(pg)
+</span>        }
+        <span class="cov8" title="1">pg.OnOpen = func(url string) </span>{
+                <span class="cov8" title="1">tab.SetText(tabLabel(pg, url)).SetTooltip(url)
+                tab.Update()
+                br.opened()
+</span>        }
+        // the toolbar is updated for the page of a tab when it is selected
+        <span class="cov8" title="1">pg.OnShow(func(e events.Event) </span>{ <span class="cov8" title="1">br.opened() }</span>)
+        <span class="cov8" title="1">return pg</span>
+}
+
+// tabLabel returns the label of the tab of the given page, which is
+// opening or has opened the given URL: its title, or else the URL.
+func tabLabel(pg *Page, url string) string {
+        <span class="cov8" title="1">if pg.loading == "" &amp;&amp; pg.Title != "" </span>{
+                <span class="cov8" title="1">return pg.Title
+</span>        }
+        <span class="cov8" title="1">if url == "" </span>{
+                <span class="cov0" title="0">return "New tab"
+</span>        }
+        <span class="cov8" title="1">return url</span>
+}
+
+// CurrentPage returns the page of the current tab, or nil if there is none.
+func (br *Browser) CurrentPage() *Page {
+        <span class="cov8" title="1">_, idx := br.Tabs.CurrentTab()
+        if idx &lt; 0 || idx &gt;= len(br.pages) </span>{
+                <span class="cov0" title="0">return nil
+</span>        }
+        <span class="cov8" title="1">return br.pages[idx]</span>
+}
+
+// Pages returns the pages of the tabs, in their order.
+func (br *Browser) Pages() []*Page {
+        <span class="cov8" title="1">return br.pages
+</span>}
+
+// MakeToolbar adds the toolbar items for the page of the current tab.
+func (br *Browser) MakeToolbar(p *tree.Plan) {
+        <span class="cov8" title="1">makeToolbar(p, br.CurrentPage)
+</span>}
+</pre>
+		
+		<pre class="file" id="file165" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
 package main
 
 import (
+        "os"
+
         "cogentcore.org/cogent/web"
         "cogentcore.org/core/core"
 )
 
 func main() {
         <span class="cov0" title="0">b := core.NewBody("Cogent Web")
-        pg := web.NewPage(b)
-        pg.OpenURL("https://google.com", nil)
+        br := web.NewBrowser(b)
         b.AddTopBar(func(bar *core.Frame) </span>{
-                <span class="cov0" title="0">core.NewToolbar(bar).Maker(pg.MakeToolbar)
-</span>        })
-        <span class="cov0" title="0">b.RunMainWindow()</span>
+                <span class="cov0" title="0">tb := core.NewToolbar(bar)
+                tb.Maker(br.MakeToolbar)
+                br.OnOpen = func() </span>{ <span class="cov0" title="0">tb.Update() }</span>
+        })
+        // the pages to open are the URLs or local files in the arguments,
+        // each in a tab
+        <span class="cov0" title="0">urls := os.Args[1:]
+        if len(urls) == 0 </span>{
+                <span class="cov0" title="0">urls = []string{"https://google.com"}
+</span>        }
+        <span class="cov0" title="0">for _, u := range urls </span>{
+                <span class="cov0" title="0">br.NewTab(web.LocationURL(u))
+</span>        }
+        <span class="cov0" title="0">br.Tabs.SelectTabIndex(0)
+        b.RunMainWindow()</span>
 }
 </pre>
 		
-		<pre class="file" id="file165" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
+		<pre class="file" id="file166" style="display: none">// Copyright (c) 2023, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -45380,10 +45549,23 @@ package web
 //go:generate core generate -add-types
 
 import (
+        "errors"
+        "net/http"
+        neturl "net/url"
+        "os"
+        "path/filepath"
+        "strings"
+        "sync"
+        "sync/atomic"
+
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
+        "cogentcore.org/core/events/key"
         "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/icons"
+        "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
+        "cogentcore.org/core/styles/units"
         "cogentcore.org/core/tree"
 )
 
@@ -45394,76 +45576,432 @@ type Page struct {
         // The history of URLs that have been visited. The oldest page is first.
         History []string `set:"-"`
 
-        // Context is the page's [htmlcore.Context].
+        // Current is the index in [Page.History] of the page that is shown,
+        // which is before the end of it after going back.
+        Current int `set:"-"`
+
+        // Context has the settings of the [htmlcore.Context] that each page is
+        // read with (a new one for each page, made by [htmlcore.Context.NewPage]).
         Context *htmlcore.Context `set:"-"`
+
+        // OpenNewTab, if set, opens the given (absolute) URL in a new tab, for
+        // links that are clicked with the meta or control key.
+        OpenNewTab func(url string) `set:"-" display:"-"`
+
+        // Title is the title of the page that is shown (of its title element).
+        Title string `set:"-"`
+
+        // OnOpen, if set, is called with the URL of a page when it starts
+        // opening and when it is opened (or stopped), as for updating a toolbar.
+        OnOpen func(url string) `set:"-" display:"-"`
+
+        // loading is the URL of the page that is being opened, if any.
+        loading string
+
+        // load is the number of the latest page that has started opening, so
+        // that the opening of another one (and stopping) cancels earlier ones.
+        load atomic.Int64
+
+        // loads is the opening of pages in progress, for tests.
+        loads sync.WaitGroup
+
+        // shown is closed when the page is first shown, which the opening of
+        // a page waits for before it updates the page (with AsyncLock).
+        shown     chan struct{}
+        shownOnce sync.Once
 }
 
 var _ tree.Node = (*Page)(nil)
 
 func (pg *Page) Init() {
-        <span class="cov0" title="0">pg.Frame.Init()
+        <span class="cov8" title="1">pg.Frame.Init()
         pg.Context = htmlcore.NewContext()
         pg.Context.OpenURL = pg.OpenURL
-        pg.Styler(func(s *styles.Style) </span>{
-                <span class="cov0" title="0">s.Grow.Set(1, 1)
+        pg.shown = make(chan struct{})
+        pg.OnShow(func(e events.Event) </span>{ <span class="cov8" title="1">pg.setShown() }</span>)
+        <span class="cov8" title="1">pg.Styler(func(s *styles.Style) </span>{
+                <span class="cov8" title="1">s.Grow.Set(1, 1)
+                s.Shrink.X = 1 // to the width of the frame it scrolls in, as a viewport
                 s.Direction = styles.Column
 </span>        })
 }
 
-// OpenURL sets the content of the page from the given url.
+// historyMode is how the opening of a page changes the history.
+type historyMode int
+
+const (
+        // historyNew adds the page after the current one, removing those
+        // after it (that were gone back from).
+        historyNew historyMode = iota
+
+        // historyAt makes the page at the given index the current one,
+        // as for going back, going forward, and reloading.
+        historyAt
+)
+
+// errStopped is the error of resources that are not gotten after
+// the opening of their page has been stopped.
+var errStopped = errors.New("stopped")
+
+// OpenURL opens the page at the given url, which is added to the history.
 func (pg *Page) OpenURL(url string, e events.Event) {
-        <span class="cov0" title="0">resp, err := htmlcore.Get(pg.Context, url)
-        if err != nil </span>{
-                <span class="cov0" title="0">core.ErrorSnackbar(pg, err, "Error opening page")
-                return
-</span>        }
-        <span class="cov0" title="0">defer resp.Body.Close()
-        url = resp.Request.URL.String()
-        pg.Context.PageURL = url
-        pg.History = append(pg.History, url)
-        pg.DeleteChildren()
-        err = htmlcore.ReadHTML(pg.Context, pg, resp.Body)
-        if err != nil </span>{
-                <span class="cov0" title="0">core.ErrorSnackbar(pg, err, "Error opening page")
-                return
-</span>        }
-        <span class="cov0" title="0">pg.Update()</span>
+        // a link clicked with the meta or control key opens in a new tab,
+        // as in browsers
+        <span class="cov8" title="1">if e != nil &amp;&amp; pg.OpenNewTab != nil &amp;&amp; e.HasAnyModifier(key.Meta, key.Control) </span>{
+                <span class="cov8" title="1">if cur := pg.currentURL(); cur != "" </span>{
+                        <span class="cov8" title="1">if u, err := htmlcore.ParseRelativeURL(url, cur); err == nil </span>{
+                                <span class="cov8" title="1">url = u.String()
+</span>                        }
+                }
+                <span class="cov8" title="1">pg.OpenNewTab(url)
+                return</span>
+        }
+        // a link to a fragment of the page that is shown scrolls to it
+        <span class="cov8" title="1">if cur := pg.currentURL(); cur != "" &amp;&amp; pg.loading == "" </span>{
+                <span class="cov8" title="1">if u, err := htmlcore.ParseRelativeURL(url, cur); err == nil &amp;&amp; u.Fragment != "" </span>{
+                        <span class="cov8" title="1">c, err := neturl.Parse(cur)
+                        if err == nil &amp;&amp; u.Scheme == c.Scheme &amp;&amp; u.Host == c.Host &amp;&amp; u.Path == c.Path &amp;&amp; u.RawQuery == c.RawQuery </span>{
+                                <span class="cov8" title="1">pg.History = append(pg.History[:min(pg.Current+1, len(pg.History))], u.String())
+                                pg.Current = len(pg.History) - 1
+                                pg.scrollToFragment(u.Fragment)
+                                pg.opened(u.String())
+                                return
+</span>                        }
+                }
+        }
+        <span class="cov8" title="1">pg.open(url, historyNew, 0, 0)</span>
 }
 
+// scrollToFragment scrolls to the widget of the element with the given id
+// (or the a element with the given name), returning whether there is one.
+func (pg *Page) scrollToFragment(id string) bool {
+        <span class="cov8" title="1">if id == "" </span>{
+                <span class="cov0" title="0">return false
+</span>        }
+        <span class="cov8" title="1">var target core.Widget
+        pg.WalkDown(func(n tree.Node) bool </span>{
+                <span class="cov8" title="1">w, ok := n.(core.Widget)
+                if !ok </span>{
+                        <span class="cov0" title="0">return tree.Continue
+</span>                }
+                <span class="cov8" title="1">wb := w.AsWidget()
+                if pid, _ := wb.Property("id").(string); pid == id </span>{
+                        <span class="cov8" title="1">target = w
+                        return tree.Break
+</span>                }
+                <span class="cov8" title="1">if name, _ := wb.Property("name").(string); name == id &amp;&amp; wb.Property("tag") == "a" </span>{
+                        <span class="cov0" title="0">target = w
+                        return tree.Break
+</span>                }
+                <span class="cov8" title="1">return tree.Continue</span>
+        })
+        <span class="cov8" title="1">if target == nil </span>{
+                <span class="cov0" title="0">return false
+</span>        }
+        <span class="cov8" title="1">target.AsWidget().ScrollThisToTop()
+        return true</span>
+}
+
+// Back opens the previous page in the history, if there is one.
+func (pg *Page) Back() {
+        <span class="cov8" title="1">if pg.Current &gt; 0 </span>{
+                <span class="cov8" title="1">pg.open(pg.History[pg.Current-1], historyAt, pg.Current-1, 0)
+</span>        }
+}
+
+// Forward opens the next page in the history, after going back.
+func (pg *Page) Forward() {
+        <span class="cov8" title="1">if pg.Current &lt; len(pg.History)-1 </span>{
+                <span class="cov8" title="1">pg.open(pg.History[pg.Current+1], historyAt, pg.Current+1, 0)
+</span>        }
+}
+
+// Reload opens the current page again.
+func (pg *Page) Reload() {
+        <span class="cov8" title="1">if pg.Current &lt; len(pg.History) </span>{
+                <span class="cov8" title="1">pg.open(pg.History[pg.Current], historyAt, pg.Current, 0)
+</span>        }
+}
+
+// Stop stops the opening of a page, keeping the page that is shown.
+func (pg *Page) Stop() {
+        <span class="cov8" title="1">if pg.loading == "" </span>{
+                <span class="cov8" title="1">return
+</span>        }
+        <span class="cov8" title="1">pg.load.Add(1) // cancels it
+        pg.loading = ""
+        pg.opened(pg.currentURL())</span>
+}
+
+// IsLoading returns whether a page is being opened.
+func (pg *Page) IsLoading() bool {
+        <span class="cov8" title="1">return pg.loading != ""
+</span>}
+
+// currentURL returns the URL of the page that is shown, if any.
+func (pg *Page) currentURL() string {
+        <span class="cov8" title="1">if pg.Current &lt; len(pg.History) </span>{
+                <span class="cov8" title="1">return pg.History[pg.Current]
+</span>        }
+        <span class="cov8" title="1">return ""</span>
+}
+
+// opened calls [Page.OnOpen] with the given url, if it is set.
+func (pg *Page) opened(url string) {
+        <span class="cov8" title="1">if pg.OnOpen != nil </span>{
+                <span class="cov8" title="1">pg.OnOpen(url)
+</span>        }
+}
+
+// maxRedirects is the largest number of meta refresh redirects
+// that are followed from a page.
+const maxRedirects = 5
+
+// open opens the given url in another goroutine, with the given change to
+// the history (at the given index for [historyAt]), after the given number
+// of meta refresh redirects. It is read with a new context into a new frame,
+// which replaces the content of the page when it has been read, unless the
+// opening of another page has started (or it was stopped) by then.
+func (pg *Page) open(url string, mode historyMode, index, redirects int) {
+        <span class="cov8" title="1">gen := pg.load.Add(1)
+        canceled := func() bool </span>{ <span class="cov8" title="1">return pg.load.Load() != gen }</span>
+        <span class="cov8" title="1">pg.loading = url
+        pg.opened(url)
+        ctx := pg.Context.NewPage()
+        ctx.MediaWidth = pg.viewportWidth()
+        if ctx.MediaWidth &lt;= 0 </span>{ // before the page has a size, as it is read in another goroutine
+                <span class="cov8" title="1">ctx.MediaWidth = htmlcore.ScreenMediaWidth()
+</span>        }
+        <span class="cov8" title="1">get := ctx.GetURL
+        ctx.GetURL = func(u string) (*http.Response, error) </span>{
+                <span class="cov8" title="1">if canceled() </span>{
+                        <span class="cov8" title="1">return nil, errStopped
+</span>                }
+                <span class="cov8" title="1">return get(u)</span>
+        }
+        <span class="cov8" title="1">pg.loads.Add(1)
+        go func() </span>{
+                <span class="cov8" title="1">defer pg.loads.Done()
+                final := url
+                content := core.NewFrame()
+                content.SetName("content")
+                content.Styler(func(s *styles.Style) </span>{
+                        <span class="cov8" title="1">s.Grow.Set(1, 1)
+                        s.Direction = styles.Column
+                        s.Padding.Zero()
+                        s.Gap.Zero()
+</span>                })
+                <span class="cov8" title="1">resp, err := htmlcore.Get(ctx, url)
+                if err == nil </span>{
+                        <span class="cov8" title="1">defer resp.Body.Close()
+                        final = resp.Request.URL.String()
+                        ctx.PageURL = final
+                        err = htmlcore.ReadHTML(ctx, content, resp.Body)
+</span>                }
+                <span class="cov8" title="1">if canceled() </span>{
+                        <span class="cov8" title="1">return
+</span>                }
+                <span class="cov8" title="1">&lt;-pg.shown // AsyncLock is not safe before then
+                pg.AsyncLock()
+                defer pg.AsyncUnlock()
+                if canceled() </span>{
+                        <span class="cov0" title="0">return
+</span>                }
+                <span class="cov8" title="1">pg.loading = ""
+                if err != nil </span>{
+                        <span class="cov0" title="0">core.ErrorSnackbar(pg, err, "Error opening page")
+                        pg.opened(pg.currentURL())
+                        return
+</span>                }
+                // a page that redirects (as to a version for browsers without
+                // JavaScript) is replaced by the page that it redirects to
+                <span class="cov8" title="1">if ref := ctx.RefreshURL; ref != "" &amp;&amp; redirects &lt; maxRedirects </span>{
+                        <span class="cov0" title="0">if u, err := htmlcore.ParseRelativeURL(ref, final); err == nil &amp;&amp; u.String() != final </span>{
+                                <span class="cov0" title="0">pg.open(u.String(), mode, index, redirects+1)
+                                return
+</span>                        }
+                }
+                <span class="cov8" title="1">switch mode </span>{
+                case historyNew:
+                        <span class="cov8" title="1">pg.History = append(pg.History[:min(pg.Current+1, len(pg.History))], final)
+                        pg.Current = len(pg.History) - 1</span>
+                case historyAt:
+                        <span class="cov8" title="1">pg.Current = index
+                        pg.History[index] = final</span>
+                }
+                <span class="cov8" title="1">pg.Context.PageURL = final
+                pg.Title = ctx.Title
+                pg.DeleteChildren()
+                pg.AddChild(content)
+                pg.Update()
+                if u, err := neturl.Parse(final); err == nil &amp;&amp; u.Fragment != "" </span>{
+                        // after it is laid out, as for scrolling to its position
+                        <span class="cov0" title="0">pg.Defer(func() </span>{ <span class="cov0" title="0">pg.scrollToFragment(u.Fragment) }</span>)
+                } else <span class="cov8" title="1">if mode == historyNew </span>{
+                        <span class="cov8" title="1">pg.scrollToTop()
+</span>                }
+                <span class="cov8" title="1">pg.opened(final)</span>
+        }()
+}
+
+// scrollToTop scrolls the frames that the page is in (and the page) to
+// the top, as for a new page.
+func (pg *Page) scrollToTop() {
+        <span class="cov8" title="1">for n := tree.Node(pg); n != nil; n = n.AsTree().Parent </span>{
+                <span class="cov8" title="1">if fr := core.AsFrame(n); fr != nil </span>{
+                        <span class="cov8" title="1">fr.ScrollDimToContentStart(math32.Y)
+                        fr.ScrollDimToContentStart(math32.X)
+</span>                }
+        }
+}
+
+// setShown records that the page (or the window that it is in, as for a
+// tab in the background) has been shown, so that pages can be opened in it.
+func (pg *Page) setShown() {
+        <span class="cov8" title="1">pg.shownOnce.Do(func() </span>{ <span class="cov8" title="1">close(pg.shown) }</span>)
+}
+
+// wait waits for the opening of pages to finish, for tests.
+func (pg *Page) wait() {
+        <span class="cov8" title="1">pg.loads.Wait()
+</span>}
+
+// MakeToolbar adds the toolbar items for the page (back, forward,
+// reload or stop, and the address field) to the given plan.
 func (pg *Page) MakeToolbar(p *tree.Plan) {
-        <span class="cov0" title="0">tree.AddInit(p, "back", func(w *core.Button) </span>{
-                <span class="cov0" title="0">w.OnClick(func(e events.Event) </span>{
-                        <span class="cov0" title="0">if len(pg.History) &gt; 1 </span>{
-                                <span class="cov0" title="0">pg.OpenURL(pg.History[len(pg.History)-2], e)
-                                e.SetHandled()
+        <span class="cov8" title="1">makeToolbar(p, func() *Page </span>{ <span class="cov8" title="1">return pg }</span>)
+}
+
+// makeToolbar adds the toolbar items for the page that the given function
+// returns, which is the current one when they are used (as for tabs),
+// or nil if there is none.
+func makeToolbar(p *tree.Plan, page func() *Page) {
+        <span class="cov8" title="1">tree.AddAt(p, "back", func(w *core.Button) </span>{
+                <span class="cov8" title="1">w.SetIcon(icons.ArrowBack).SetTooltip("Back")
+                w.OnClick(func(e events.Event) </span>{
+                        <span class="cov0" title="0">e.SetHandled()
+                        if pg := page(); pg != nil </span>{
+                                <span class="cov0" title="0">pg.Back()
 </span>                        }
                 })
+                <span class="cov8" title="1">w.Updater(func() </span>{
+                        <span class="cov8" title="1">pg := page()
+                        w.SetEnabled(pg != nil &amp;&amp; pg.Current &gt; 0)
+</span>                })
         })
+        <span class="cov8" title="1">tree.AddAt(p, "forward", func(w *core.Button) </span>{
+                <span class="cov8" title="1">w.SetIcon(icons.ArrowForward).SetTooltip("Forward")
+                w.OnClick(func(e events.Event) </span>{
+                        <span class="cov0" title="0">e.SetHandled()
+                        if pg := page(); pg != nil </span>{
+                                <span class="cov0" title="0">pg.Forward()
+</span>                        }
+                })
+                <span class="cov8" title="1">w.Updater(func() </span>{
+                        <span class="cov8" title="1">pg := page()
+                        w.SetEnabled(pg != nil &amp;&amp; pg.Current &lt; len(pg.History)-1)
+</span>                })
+        })
+        <span class="cov8" title="1">tree.AddAt(p, "reload", func(w *core.Button) </span>{
+                <span class="cov8" title="1">w.OnClick(func(e events.Event) </span>{
+                        <span class="cov0" title="0">e.SetHandled()
+                        pg := page()
+                        switch </span>{
+                        case pg == nil:<span class="cov0" title="0"></span>
+                        case pg.IsLoading():
+                                <span class="cov0" title="0">pg.Stop()</span>
+                        default:
+                                <span class="cov0" title="0">pg.Reload()</span>
+                        }
+                })
+                <span class="cov8" title="1">w.Updater(func() </span>{
+                        <span class="cov8" title="1">pg := page()
+                        if pg != nil &amp;&amp; pg.IsLoading() </span>{
+                                <span class="cov8" title="1">w.SetIcon(icons.Close).SetTooltip("Stop loading this page")
+</span>                        } else {
+                                <span class="cov8" title="1">w.SetIcon(icons.Refresh).SetTooltip("Reload this page")
+</span>                        }
+                        <span class="cov8" title="1">w.SetEnabled(pg != nil &amp;&amp; (pg.IsLoading() || len(pg.History) &gt; 0))</span>
+                })
+        })
+        <span class="cov8" title="1">tree.AddAt(p, "url", func(w *core.TextField) </span>{
+                <span class="cov8" title="1">w.SetPlaceholder("Address or search")
+                w.Styler(func(s *styles.Style) </span>{
+                        <span class="cov8" title="1">s.Grow.Set(1, 0)
+                        s.Min.X.Em(30)
+                        s.Max.X.Ch(80)
+</span>                })
+                <span class="cov8" title="1">w.Updater(func() </span>{
+                        <span class="cov8" title="1">pg := page()
+                        switch </span>{
+                        case pg == nil:
+                                <span class="cov0" title="0">w.SetText("")</span>
+                        case pg.loading != "":
+                                <span class="cov8" title="1">w.SetText(pg.loading)</span>
+                        default:
+                                <span class="cov8" title="1">w.SetText(pg.currentURL())</span>
+                        }
+                })
+                <span class="cov8" title="1">w.OnChange(func(e events.Event) </span>{
+                        <span class="cov0" title="0">pg := page()
+                        text := strings.TrimSpace(w.Text())
+                        if pg == nil || text == "" || text == pg.currentURL() </span>{
+                                <span class="cov0" title="0">return
+</span>                        }
+                        <span class="cov0" title="0">pg.OpenURL(LocationURL(text), e)</span>
+                })
+        })
+}
 
-        // TODO(kai/abc)
-        // ch := tb.AppChooser()
-        // ch.AllowNew = true
-        // ch.ItemsFunc = func() {
-        //         ch.Items = make([]any, len(pg.History))
-        //         for i, u := range pg.History {
-        //                 // we reverse the order
-        //                 ch.Items[len(pg.History)-i-1] = u
-        //         }
-        // }
-        // ch.OnChange(func(e events.Event) {
-        //         u, is := htmlcore.ParseURL(ch.CurLabel)
-        //         if is {
-        //                 pg.OpenURL(u.String())
-        //         } else {
-        //                 q := url.QueryEscape(ch.CurLabel)
-        //                 pg.OpenURL("https://google.com/search?q=" + q)
-        //         }
-        //         e.SetHandled()
-        // })
+// LocationURL returns the URL for the given location, as typed in the
+// address field or given on the command line: a URL (with a scheme), a
+// local file (an absolute or relative path, or one that exists), as a
+// file:// URL, a domain (with a dot), as https, or otherwise a search.
+func LocationURL(loc string) string {
+        <span class="cov8" title="1">loc = strings.TrimSpace(loc)
+        if strings.Contains(loc, "://") || strings.HasPrefix(loc, "about:") || strings.HasPrefix(loc, "data:") </span>{
+                <span class="cov8" title="1">return loc
+</span>        }
+        <span class="cov8" title="1">path := loc
+        if rest, ok := strings.CutPrefix(path, "~/"); ok </span>{
+                <span class="cov0" title="0">if home, err := os.UserHomeDir(); err == nil </span>{
+                        <span class="cov0" title="0">path = filepath.Join(home, rest)
+</span>                }
+        }
+        <span class="cov8" title="1">isPath := filepath.IsAbs(path) || strings.HasPrefix(loc, "./") || strings.HasPrefix(loc, "../") || strings.HasPrefix(loc, "~/")
+        if _, err := os.Stat(path); err == nil </span>{
+                <span class="cov8" title="1">isPath = true
+</span>        }
+        <span class="cov8" title="1">if isPath </span>{
+                <span class="cov8" title="1">if abs, err := filepath.Abs(path); err == nil </span>{
+                        <span class="cov8" title="1">return (&amp;neturl.URL{Scheme: "file", Path: filepath.ToSlash(abs)}).String()
+</span>                }
+        }
+        <span class="cov8" title="1">if strings.Contains(loc, ".") &amp;&amp; !strings.Contains(loc, " ") </span>{
+                <span class="cov8" title="1">return "https://" + loc
+</span>        }
+        <span class="cov8" title="1">return "https://html.duckduckgo.com/html/?q=" + neturl.QueryEscape(loc)</span> // works without JavaScript
+}
+
+// viewportWidth returns the width of the page in dp, which is the width of
+// the viewport for the @media rules of its style sheets, or 0 (for the
+// width of the screen) if it does not have one yet.
+func (pg *Page) viewportWidth() float32 {
+        <span class="cov8" title="1">dp := pg.Styles.UnitContext.Dots(units.UnitDp)
+        if w := pg.Geom.Size.Alloc.Content.X; w &gt; 0 &amp;&amp; dp &gt; 0 </span>{
+                <span class="cov8" title="1">return w / dp
+</span>        }
+        <span class="cov8" title="1">if pg.Scene == nil </span>{
+                <span class="cov0" title="0">return 0
+</span>        }
+        <span class="cov8" title="1">if rw := pg.Scene.RenderWindow(); rw != nil &amp;&amp; rw.SystemWindow != nil &amp;&amp; dp &gt; 0 </span>{
+                <span class="cov8" title="1">return float32(rw.SystemWindow.Size().X) / dp
+</span>        }
+        <span class="cov8" title="1">return 0</span>
 }
 </pre>
 		
-		<pre class="file" id="file166" style="display: none">// Code generated by "core generate -add-types"; DO NOT EDIT.
+		<pre class="file" id="file167" style="display: none">// Code generated by "core generate -add-types"; DO NOT EDIT.
 
 package web
 
@@ -45472,11 +46010,20 @@ import (
         "cogentcore.org/core/types"
 )
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.Page", IDName: "page", Doc: "Page represents one web browser page.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "History", Doc: "The history of URLs that have been visited. The oldest page is first."}, {Name: "Context", Doc: "Context is the page's [htmlcore.Context]."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.Browser", IDName: "browser", Doc: "Browser is a web browser with tabs, each of which has a [Page].\nIts toolbar ([Browser.MakeToolbar]) is for the page of the current tab.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Tabs", Doc: "Tabs has the tabs of the pages."}, {Name: "OnOpen", Doc: "OnOpen, if set, is called when a page of a tab starts opening or is\nopened (see [Page.OnOpen]) and when another tab is selected, as for\nupdating a toolbar."}, {Name: "PageFunc", Doc: "PageFunc, if set, is called with the page of each new tab,\nas for setting its [htmlcore.Context]."}, {Name: "pages", Doc: "pages are the pages of the tabs, in their order."}}})
+
+// NewBrowser returns a new [Browser] with the given optional parent:
+// Browser is a web browser with tabs, each of which has a [Page].
+// Its toolbar ([Browser.MakeToolbar]) is for the page of the current tab.
+func NewBrowser(parent ...tree.Node) *Browser { <span class="cov8" title="1">return tree.New[Browser](parent...) }</span>
+
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.Page", IDName: "page", Doc: "Page represents one web browser page.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "History", Doc: "The history of URLs that have been visited. The oldest page is first."}, {Name: "Current", Doc: "Current is the index in [Page.History] of the page that is shown,\nwhich is before the end of it after going back."}, {Name: "Context", Doc: "Context has the settings of the [htmlcore.Context] that each page is\nread with (a new one for each page, made by [htmlcore.Context.NewPage])."}, {Name: "OpenNewTab", Doc: "OpenNewTab, if set, opens the given (absolute) URL in a new tab, for\nlinks that are clicked with the meta or control key."}, {Name: "Title", Doc: "Title is the title of the page that is shown (of its title element)."}, {Name: "OnOpen", Doc: "OnOpen, if set, is called with the URL of a page when it starts\nopening and when it is opened (or stopped), as for updating a toolbar."}, {Name: "loading", Doc: "loading is the URL of the page that is being opened, if any."}, {Name: "load", Doc: "load is the number of the latest page that has started opening, so\nthat the opening of another one (and stopping) cancels earlier ones."}, {Name: "loads", Doc: "loads is the opening of pages in progress, for tests."}, {Name: "shown", Doc: "shown is closed when the page is first shown, which the opening of\na page waits for before it updates the page (with AsyncLock)."}, {Name: "shownOnce"}}})
 
 // NewPage returns a new [Page] with the given optional parent:
 // Page represents one web browser page.
-func NewPage(parent ...tree.Node) *Page { <span class="cov0" title="0">return tree.New[Page](parent...) }</span>
+func NewPage(parent ...tree.Node) *Page { <span class="cov8" title="1">return tree.New[Page](parent...) }</span>
+
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.historyMode", IDName: "history-mode", Doc: "historyMode is how the opening of a page changes the history."})
 </pre>
 		
 		</div>
