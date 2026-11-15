@@ -379,7 +379,7 @@
 				
 				<option value="file161">cogentcore.org/cogent/web/browser.go (89.9%)</option>
 				
-				<option value="file162">cogentcore.org/cogent/web/cache.go (92.3%)</option>
+				<option value="file162">cogentcore.org/cogent/web/cache.go (93.4%)</option>
 				
 				<option value="file163">cogentcore.org/cogent/web/cmd/web/web.go (0.0%)</option>
 				
@@ -393,49 +393,53 @@
 				
 				<option value="file168">cogentcore.org/cogent/web/http.go (88.9%)</option>
 				
-				<option value="file169">cogentcore.org/cogent/web/page.go (84.6%)</option>
+				<option value="file169">cogentcore.org/cogent/web/page.go (84.7%)</option>
 				
-				<option value="file170">cogentcore.org/cogent/web/pagescript.go (78.8%)</option>
+				<option value="file170">cogentcore.org/cogent/web/pagescript.go (78.5%)</option>
 				
-				<option value="file171">cogentcore.org/cogent/web/script/dom.go (81.8%)</option>
+				<option value="file171">cogentcore.org/cogent/web/prefetch.go (98.0%)</option>
 				
-				<option value="file172">cogentcore.org/cogent/web/script/engine.go (69.1%)</option>
+				<option value="file172">cogentcore.org/cogent/web/script/composed.go (3.0%)</option>
 				
-				<option value="file173">cogentcore.org/cogent/web/script/frames.go (85.5%)</option>
+				<option value="file173">cogentcore.org/cogent/web/script/dom.go (81.8%)</option>
 				
-				<option value="file174">cogentcore.org/cogent/web/script/importmap.go (72.7%)</option>
+				<option value="file174">cogentcore.org/cogent/web/script/engine.go (67.0%)</option>
 				
-				<option value="file175">cogentcore.org/cogent/web/script/intl.go (88.9%)</option>
+				<option value="file175">cogentcore.org/cogent/web/script/frames.go (85.5%)</option>
 				
-				<option value="file176">cogentcore.org/cogent/web/script/jsactivity.go (44.6%)</option>
+				<option value="file176">cogentcore.org/cogent/web/script/importmap.go (72.7%)</option>
 				
-				<option value="file177">cogentcore.org/cogent/web/script/media.go (76.4%)</option>
+				<option value="file177">cogentcore.org/cogent/web/script/intl.go (88.9%)</option>
 				
-				<option value="file178">cogentcore.org/cogent/web/script/mediaplayer.go (30.6%)</option>
+				<option value="file178">cogentcore.org/cogent/web/script/jsactivity.go (44.6%)</option>
 				
-				<option value="file179">cogentcore.org/cogent/web/script/module.go (45.8%)</option>
+				<option value="file179">cogentcore.org/cogent/web/script/media.go (76.4%)</option>
 				
-				<option value="file180">cogentcore.org/cogent/web/script/modules.go (85.6%)</option>
+				<option value="file180">cogentcore.org/cogent/web/script/mediaplayer.go (30.6%)</option>
 				
-				<option value="file181">cogentcore.org/cogent/web/script/mse.go (68.7%)</option>
+				<option value="file181">cogentcore.org/cogent/web/script/module.go (45.8%)</option>
 				
-				<option value="file182">cogentcore.org/cogent/web/script/navigator.go (75.0%)</option>
+				<option value="file182">cogentcore.org/cogent/web/script/modules.go (85.6%)</option>
 				
-				<option value="file183">cogentcore.org/cogent/web/script/net.go (74.9%)</option>
+				<option value="file183">cogentcore.org/cogent/web/script/mse.go (68.7%)</option>
 				
-				<option value="file184">cogentcore.org/cogent/web/script/ports.go (90.0%)</option>
+				<option value="file184">cogentcore.org/cogent/web/script/navigator.go (75.0%)</option>
 				
-				<option value="file185">cogentcore.org/cogent/web/script/worker.go (83.3%)</option>
+				<option value="file185">cogentcore.org/cogent/web/script/net.go (74.9%)</option>
 				
-				<option value="file186">cogentcore.org/cogent/web/settings.go (66.7%)</option>
+				<option value="file186">cogentcore.org/cogent/web/script/ports.go (90.0%)</option>
 				
-				<option value="file187">cogentcore.org/cogent/web/sites.go (76.9%)</option>
+				<option value="file187">cogentcore.org/cogent/web/script/worker.go (83.3%)</option>
 				
-				<option value="file188">cogentcore.org/cogent/web/typegen.go (66.7%)</option>
+				<option value="file188">cogentcore.org/cogent/web/settings.go (66.7%)</option>
 				
-				<option value="file189">cogentcore.org/cogent/web/video.go (84.7%)</option>
+				<option value="file189">cogentcore.org/cogent/web/sites.go (76.9%)</option>
 				
-				<option value="file190">cogentcore.org/cogent/web/webfonts.go (100.0%)</option>
+				<option value="file190">cogentcore.org/cogent/web/typegen.go (66.7%)</option>
+				
+				<option value="file191">cogentcore.org/cogent/web/video.go (85.8%)</option>
+				
+				<option value="file192">cogentcore.org/cogent/web/webfonts.go (100.0%)</option>
 				
 				</select>
 			</div>
@@ -44962,6 +44966,10 @@ type resourceCache struct {
         mu    sync.Mutex
         items map[string]*cachedResource
 
+        // pending has the resources that are being gotten, with a channel
+        // that is closed when they have been.
+        pending map[string]chan struct{}
+
         // trace, if set, is called with each resource that is gotten (not
         // from the cache), with how long getting it took, for the verbose
         // console.
@@ -44977,55 +44985,41 @@ type cachedResource struct {
         err    error // the error getting it, if any
 }
 
-// Get returns the response for the given URL, from the cache if it is in it.
+// Get returns the response for the given URL, from the cache if it is in it,
+// or once it has been gotten, if it is being gotten (as by [prefetch]).
 func (rc *resourceCache) Get(url string) (*http.Response, error) {
         <span class="cov8" title="1">rc.mu.Lock()
         r := rc.items[url]
-        rc.mu.Unlock()
         if r == nil </span>{
-                <span class="cov8" title="1">start := time.Now()
-                resp, err := rc.get(url)
-                traced := func(status, size int, typ string, err error) </span>{
-                        <span class="cov8" title="1">if t := rc.trace.Load(); t != nil </span>{
-                                <span class="cov8" title="1">(*t)(url, status, size, time.Since(start), typ, err)
-</span>                        }
-                }
-                <span class="cov8" title="1">if err != nil </span>{
-                        <span class="cov8" title="1">if !errors.Is(err, errStopped) </span>{
-                                <span class="cov8" title="1">traced(0, 0, "", err)
-</span>                        }
-                        <span class="cov8" title="1">if errors.Is(err, errStopped) </span>{
-                                <span class="cov8" title="1">return nil, err
-</span>                        }
-                        // a resource that can not be gotten is not tried again for the
-                        // page (each of the reads of the page that its scripts make
-                        // got all of those of nytimes.com again, for seconds)
-                        <span class="cov8" title="1">rc.mu.Lock()
-                        if rc.items == nil </span>{
+                <span class="cov8" title="1">if wait := rc.pending[url]; wait != nil </span>{
+                        <span class="cov8" title="1">rc.mu.Unlock()
+                        &lt;-wait
+                        return rc.Get(url)
+</span>                }
+                <span class="cov8" title="1">if rc.pending == nil </span>{
+                        <span class="cov8" title="1">rc.pending = map[string]chan struct{}{}
+</span>                }
+                <span class="cov8" title="1">done := make(chan struct{})
+                rc.pending[url] = done
+                rc.mu.Unlock()
+                var err error
+                r, err = rc.fetch(url)
+                rc.mu.Lock()
+                delete(rc.pending, url)
+                if r != nil </span>{
+                        <span class="cov8" title="1">if rc.items == nil </span>{
                                 <span class="cov8" title="1">rc.items = map[string]*cachedResource{}
 </span>                        }
-                        <span class="cov8" title="1">rc.items[url] = &amp;cachedResource{err: err}
-                        rc.mu.Unlock()
-                        return nil, err</span>
+                        <span class="cov8" title="1">rc.items[url] = r</span>
                 }
-                <span class="cov8" title="1">body, err := io.ReadAll(resp.Body)
-                resp.Body.Close()
-                traced(resp.StatusCode, len(body), resp.Header.Get("Content-Type"), err)
-                if err != nil </span>{
-                        <span class="cov0" title="0">return nil, err
+                <span class="cov8" title="1">rc.mu.Unlock()
+                close(done)
+                if r == nil </span>{
+                        <span class="cov8" title="1">return nil, err
 </span>                }
-                // (also those of an error status, which are not gotten again)
-                <span class="cov8" title="1">r = &amp;cachedResource{status: resp.StatusCode, header: resp.Header, body: body}
-                if resp.Request != nil </span>{
-                        <span class="cov8" title="1">r.url = resp.Request.URL
-</span>                }
-                <span class="cov8" title="1">rc.mu.Lock()
-                if rc.items == nil </span>{
-                        <span class="cov8" title="1">rc.items = map[string]*cachedResource{}
-</span>                }
-                <span class="cov8" title="1">rc.items[url] = r
-                rc.mu.Unlock()</span>
-        }
+        } else {
+                <span class="cov8" title="1">rc.mu.Unlock()
+</span>        }
         <span class="cov8" title="1">if r.err != nil </span>{
                 <span class="cov8" title="1">return nil, r.err
 </span>        }
@@ -45035,6 +45029,41 @@ func (rc *resourceCache) Get(url string) (*http.Response, error) {
                 <span class="cov8" title="1">resp.Request = &amp;http.Request{URL: r.url}
 </span>        }
         <span class="cov8" title="1">return resp, nil</span>
+}
+
+// fetch gets the resource at the given URL, which is not in the cache,
+// returning it to cache, or nil and the error if it is not to be cached
+// (as when the page is stopped).
+func (rc *resourceCache) fetch(url string) (*cachedResource, error) {
+        <span class="cov8" title="1">start := time.Now()
+        resp, err := rc.get(url)
+        traced := func(status, size int, typ string, err error) </span>{
+                <span class="cov8" title="1">if t := rc.trace.Load(); t != nil </span>{
+                        <span class="cov8" title="1">(*t)(url, status, size, time.Since(start), typ, err)
+</span>                }
+        }
+        <span class="cov8" title="1">if err != nil </span>{
+                <span class="cov8" title="1">if errors.Is(err, errStopped) </span>{
+                        <span class="cov8" title="1">return nil, err
+</span>                }
+                <span class="cov8" title="1">traced(0, 0, "", err)
+</span>                // a resource that can not be gotten is not tried again for the
+                // page (each of the reads of the page that its scripts make got
+                // all of those of nytimes.com again, for seconds)
+                <span class="cov8" title="1">return &amp;cachedResource{err: err}, err</span>
+        }
+        <span class="cov8" title="1">body, err := io.ReadAll(resp.Body)
+        resp.Body.Close()
+        traced(resp.StatusCode, len(body), resp.Header.Get("Content-Type"), err)
+        if err != nil </span>{
+                <span class="cov0" title="0">return nil, err
+</span>        }
+        // (also those of an error status, which are not gotten again)
+        <span class="cov8" title="1">r := &amp;cachedResource{status: resp.StatusCode, header: resp.Header, body: body}
+        if resp.Request != nil </span>{
+                <span class="cov8" title="1">r.url = resp.Request.URL
+</span>        }
+        <span class="cov8" title="1">return r, nil</span>
 }
 
 // save writes the cached resources to the given directory, with an index
@@ -46672,8 +46701,12 @@ func (pg *Page) openPost(url string, post *postRequest, mode historyMode, index,
 </span>                                }
                         }
                         <span class="cov8" title="1">if err == nil </span>{
-                                <span class="cov8" title="1">err = htmlcore.ReadHTML(ctx, content, bytes.NewReader(page))
-</span>                        }
+                                // its resources, in parallel, as it is read
+                                <span class="cov8" title="1">if doc, perr := html.Parse(bytes.NewReader(page)); perr == nil </span>{
+                                        <span class="cov8" title="1">prefetch(ctx.PrefetchURLs(doc), ctx.GetURL, ctx.WebFonts, ctx.ImageCache, canceled)
+</span>                                }
+                                <span class="cov8" title="1">err = htmlcore.ReadHTML(ctx, content, bytes.NewReader(page))</span>
+                        }
                         <span class="cov8" title="1">if err == nil &amp;&amp; !canceled() </span>{
                                 <span class="cov8" title="1">pg.preLayoutContent(content)
 </span>                        }
@@ -46910,8 +46943,13 @@ func (pg *Page) checkMedia() {
                 <span class="cov8" title="1">pg.checkedHeight = h
 </span>        }
         <span class="cov8" title="1">pg.stopMediaTimer() // for an earlier size
+</span>        // (with the styles of its context locked, which its scripts may be
+        // changing; see htmlcore.Context.PrepareReread)
+        <span class="cov8" title="1">m.ctx.LockStyles()
         heightUsed := m.ctx.ViewportHeightUsed() &amp;&amp; pg.checkedHeight &gt; 0 &amp;&amp; math32.Abs(pg.checkedHeight-m.ctx.MediaHeight) &gt;= 1
-        if !m.ctx.MediaChanged(pg.checkedWidth) &amp;&amp; !heightUsed </span>{
+        changed := m.ctx.MediaChanged(pg.checkedWidth)
+        m.ctx.UnlockStyles()
+        if !changed &amp;&amp; !heightUsed </span>{
                 <span class="cov8" title="1">return
 </span>        }
         <span class="cov8" title="1">size := math32.Vec2(pg.checkedWidth, pg.checkedHeight)
@@ -47382,6 +47420,7 @@ import (
         neturl "net/url"
         "os"
         "path/filepath"
+        "runtime/debug"
         "slices"
         "strconv"
         "strings"
@@ -47589,6 +47628,10 @@ func (ps *pageScripts) read() (*core.Frame, error) {
         <span class="cov8" title="1">ctx.Hovered = func(n *html.Node) bool </span>{ <span class="cov8" title="1">return ps.hoverSet[n] }</span>
         // the children of shadow hosts that are in no slot are not rendered
         <span class="cov8" title="1">ctx.Unrendered = ps.engine.Unassigned
+</span>        // the page is read as its composed tree, with the content of the shadow
+        // roots of elements in their place, whose style sheets apply to them
+        <span class="cov8" title="1">ctx.ShadowScope = ps.engine.ShadowScope
+        ctx.ComposedParent = ps.engine.ComposedParent
 </span>        // details are toggled in the document, which is read again
         <span class="cov8" title="1">ctx.ToggleDetails = func(n *html.Node) bool </span>{
                 <span class="cov8" title="1">if ps.engine.Closed() </span>{ // in place, as the scripts were stopped
@@ -47610,6 +47653,7 @@ func (ps *pageScripts) read() (*core.Frame, error) {
         // elements in them, as of font-size: 1cqw, not to be shown at the
         // size of the viewport until the new widgets are laid out
         <span class="cov8" title="1">ctx.KeepContainerSizes(ps.ctx)
+        ps.prefetch(ctx)
 </span>        // the matches of the style rules of the elements that have not changed
         // are those of the last read (the most of its time, as for the many
         // times that npr.org was read again as it loaded)
@@ -47747,18 +47791,28 @@ func (ps *pageScripts) restyle(nodes []*html.Node) func() bool {
         <span class="cov8" title="1">if !ps.shown </span>{
                 <span class="cov0" title="0">return nil // (rendered once it is shown)
 </span>        }
-        <span class="cov8" title="1">return func() bool </span>{
+        <span class="cov8" title="1">if ps.ctx == nil </span>{
+                <span class="cov0" title="0">return nil
+</span>        }
+        // the declarations of the elements are found without the lock of the
+        // page (see htmlcore.Context.PrepareRestyle), and the widgets are
+        // styled again with it
+        <span class="cov8" title="1">start := time.Now()
+        apply := ps.ctx.PrepareRestyle(nodes)
+        prepared := time.Since(start)
+        return func() bool </span>{
                 <span class="cov8" title="1">pg := ps.pg
                 if pg.scripts != ps || ps.ctx == nil || pg.Scene == nil </span>{
                         <span class="cov0" title="0">return false
 </span>                }
                 <span class="cov8" title="1">start := time.Now()
-                if !ps.ctx.Restyle(nodes) </span>{
+                if apply == nil </span>{
                         <span class="cov8" title="1">ps.logFallback("restyle", "reading the changed elements again")
                         return false
 </span>                }
-                <span class="cov8" title="1">ps.restyles++
-                ps.renderTime += time.Since(start)
+                <span class="cov8" title="1">apply()
+                ps.restyles++
+                ps.renderTime += prepared + time.Since(start)
                 ps.laidOut = false // (laid out again for the boxes of the scripts)
                 return true</span>
         }
@@ -47791,6 +47845,21 @@ func restoreCursor(w core.Widget, cursor int) {
         <span class="cov8" title="1">tf.SetCursorPos(cursor)</span>
 }
 
+// applySafely calls the given function that puts the widgets of the
+// elements read again in the page, returning false if it panicked, for the
+// page to be read whole: it runs in the goroutine of the scripts, where a
+// panic stopped the app (as for a duplicate name of a widget on github.com).
+func (ps *pageScripts) applySafely(apply func()) (ok bool) {
+        <span class="cov8" title="1">defer func() </span>{
+                <span class="cov8" title="1">if r := recover(); r != nil </span>{
+                        <span class="cov0" title="0">ps.log(slog.LevelError, fmt.Sprintf("reading the changed elements again: %v\n%s", r, debug.Stack()))
+                        ok = false
+</span>                }
+        }()
+        <span class="cov8" title="1">apply()
+        return true</span>
+}
+
 // testReadHook, if set, is called before a page is read again (for tests).
 var testReadHook func(ps *pageScripts)
 
@@ -47807,6 +47876,28 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
                 <span class="cov0" title="0">return nil // (rendered once it is shown)
 </span>        }
         <span class="cov8" title="1">ps.resizeIfNeeded()
+        if ps.ctx == nil </span>{
+                <span class="cov0" title="0">return nil
+</span>        }
+        // the elements are styled and read again into new widgets without the
+        // lock of the page (see htmlcore.Context.PrepareReread), which took as
+        // long as a second as the scripts of nytimes.com changed it, in which
+        // the app did not respond; they are put in the page with it
+        <span class="cov8" title="1">start := time.Now()
+        var applyStyled func()
+        if len(styled) &gt; 0 </span>{
+                <span class="cov8" title="1">if applyStyled = ps.ctx.PrepareRestyle(styled); applyStyled == nil </span>{
+                        // (as for a change of their display, for which they are read
+                        // again as elements that have changed themselves)
+                        <span class="cov8" title="1">ps.logFallback("restyle", "reading the changed elements again")
+                        self = append(slices.Clip(self), styled...)
+</span>                }
+        }
+        <span class="cov8" title="1">ps.ctx.LockStyles()
+        ps.prefetch(ps.ctx)
+        ps.ctx.UnlockStyles()
+        applyReread := ps.ctx.PrepareReread(self, children)
+        prepared := time.Since(start)
         return func() bool </span>{
                 <span class="cov8" title="1">pg := ps.pg
                 if pg.scripts != ps || ps.ctx == nil || pg.Scene == nil || pg.NumChildren() != 1 </span>{
@@ -47817,11 +47908,8 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
                         <span class="cov0" title="0">return false
 </span>                }
                 <span class="cov8" title="1">start := time.Now()
-                if len(styled) &gt; 0 &amp;&amp; !ps.ctx.Restyle(styled) </span>{
-                        // (as for a change of their display, for which they are read
-                        // again as elements that have changed themselves)
-                        <span class="cov8" title="1">ps.logFallback("restyle", "reading the changed elements again")
-                        self = append(slices.Clip(self), styled...)
+                if applyStyled != nil </span>{
+                        <span class="cov8" title="1">applyStyled()
 </span>                }
                 // the element that has the focus, and the scroll positions, for
                 // the widgets that are made new; the pages of the frames are kept
@@ -47851,8 +47939,11 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
                                 <span class="cov8" title="1">tree.MoveToParent(fp, hold)
 </span>                        }
                 }
-                <span class="cov8" title="1">ok = ps.ctx.Reread(self, children)
-                opens := pg.attachFrames(content)
+                <span class="cov8" title="1">ok = applyReread != nil
+                if ok </span>{
+                        <span class="cov8" title="1">ok = ps.applySafely(applyReread)
+</span>                }
+                <span class="cov8" title="1">opens := pg.attachFrames(content)
                 pg.attachVideos(content) // (as a script sets the source of a video)
                 for _, fp := range pg.frames </span>{
                         <span class="cov8" title="1">fp.setShown()
@@ -47860,6 +47951,11 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
                 <span class="cov8" title="1">if !ok </span>{
                         <span class="cov8" title="1">ps.logFallback("reread", "reading the page whole")
                         return false
+</span>                }
+                <span class="cov8" title="1">if t := ps.ctx.Title; t != pg.Title &amp;&amp; pg.frame == nil </span>{
+                        // the title that the scripts set (see htmlcore.Context.Reread)
+                        <span class="cov8" title="1">pg.Title = t
+                        pg.opened(pg.currentURL())
 </span>                }
                 <span class="cov8" title="1">if pg.media != nil &amp;&amp; pg.media.ctx == ps.ctx </span>{
                         // the width is checked again for the media queries of the
@@ -47883,7 +47979,7 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
                         })
                 }
                 <span class="cov8" title="1">ps.rereads++
-                ps.renderTime += time.Since(start)
+                ps.renderTime += prepared + time.Since(start)
                 ps.widgets = nil
                 ps.laidOut = false
                 return true</span>
@@ -48833,12 +48929,29 @@ func (pg *Page) openScripts(ctx *htmlcore.Context, page []byte, final string, mo
         if Settings.BlockAds &amp;&amp; !strings.Contains(ctx.Style, adStyles) </span>{
                 <span class="cov0" title="0">ctx.Style += adStyles // (the slots of the ads that are blocked)
 </span>        }
+        // the images of the noscripts of lazy images are set as they are
+        // gotten, with the lock of the page, once it is shown
+        <span class="cov8" title="1">ctx.AsyncImages = func(f func()) </span>{
+                <span class="cov0" title="0">for range 300 </span>{
+                        <span class="cov0" title="0">if canceled() </span>{
+                                <span class="cov0" title="0">return
+</span>                        }
+                        <span class="cov0" title="0">if pg.AsyncLockIfShown() </span>{
+                                <span class="cov0" title="0">defer pg.AsyncUnlock()
+                                f()
+                                return
+</span>                        }
+                        <span class="cov0" title="0">time.Sleep(100 * time.Millisecond)</span> // (not shown yet)
+                }
+        }
         <span class="cov8" title="1">doc, err := htmlcore.ParseHTML(ctx, bytes.NewReader(page))
         if err != nil </span>{
                 <span class="cov0" title="0">ctx.Scripting = false
                 return false
 </span>        }
-        <span class="cov8" title="1">parsed := time.Since(lt.start)
+        // its resources, in parallel, as it is read
+        <span class="cov8" title="1">prefetch(ctx.PrefetchURLs(doc), ctx.GetURL, ctx.WebFonts, ctx.ImageCache, canceled)
+        parsed := time.Since(lt.start)
         ps, err := pg.newPageScripts(ctx, doc, final, openedBy, lt.start)
         if err != nil </span>{
                 <span class="cov0" title="0">slog.Error("web: running the scripts of the page", "url", final, "err", err)
@@ -49161,9 +49274,298 @@ func (ps *pageScripts) logFallback(kind, instead string) {
 </span>        }
         <span class="cov0" title="0">ps.log(slog.LevelDebug, fmt.Sprintf("%s of the page not possible (%s): %s", kind, why, instead))</span>
 }
+
+// prefetch gets the resources of the document that the given context
+// reads that are not in the cache of the page yet in parallel (see
+// [prefetch]), as it is read: the images that scripts add (as the
+// slideshows of npr.org) were gotten one at a time as it was read (8s).
+func (ps *pageScripts) prefetch(ctx *htmlcore.Context) {
+        <span class="cov8" title="1">prefetch(ctx.PrefetchURLs(ps.doc), ctx.GetURL, ctx.WebFonts, ctx.ImageCache, ps.engine.Closed)
+</span>}
 </pre>
 		
 		<pre class="file" id="file171" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package web
+
+import (
+        "io"
+        "net/http"
+        "strings"
+        "sync"
+
+        "cogentcore.org/core/htmlcore"
+)
+
+// prefetchWorkers is the number of resources of a page that are gotten at
+// once by [prefetch].
+const prefetchWorkers = 24
+
+// prefetch gets the given resources of a page (see
+// [htmlcore.Context.PrefetchURLs]) in parallel with the given function of
+// its cache, in which they are as the page is read, and the web fonts and
+// imports of the style sheets that it gets (see [htmlcore.StyleSheetURLs]),
+// until the page is canceled: as the preload scanners of browsers, as
+// reading a page gets its resources one at a time (the first read of
+// volkskrant.nl got 255 of them in 8s, each in 20-100ms, before it was
+// shown). The resources that are being gotten as the page is read are
+// waited for, not gotten again (see [resourceCache.Get]).
+//
+// The images that it gets are decoded into the given cache (if not nil),
+// in parallel, as they would be one at a time as the page is read.
+func prefetch(urls []string, get func(url string) (*http.Response, error), webFonts bool, images *htmlcore.ImageCache, canceled func() bool) {
+        <span class="cov8" title="1">if len(urls) == 0 </span>{
+                <span class="cov8" title="1">return
+</span>        }
+        <span class="cov8" title="1">var mu sync.Mutex
+        queue := append([]string{}, urls...)
+        seen := map[string]bool{}
+        for _, u := range urls </span>{
+                <span class="cov8" title="1">seen[u] = true
+</span>        }
+        <span class="cov8" title="1">next := func() (string, bool) </span>{
+                <span class="cov8" title="1">mu.Lock()
+                defer mu.Unlock()
+                if len(queue) == 0 || canceled() </span>{
+                        <span class="cov8" title="1">return "", false
+</span>                }
+                <span class="cov8" title="1">u := queue[0]
+                queue = queue[1:]
+                return u, true</span>
+        }
+        <span class="cov8" title="1">add := func(us []string) </span>{
+                <span class="cov8" title="1">mu.Lock()
+                defer mu.Unlock()
+                for _, u := range us </span>{
+                        <span class="cov8" title="1">if !seen[u] </span>{
+                                <span class="cov8" title="1">seen[u] = true
+                                queue = append(queue, u)
+</span>                        }
+                }
+        }
+        <span class="cov8" title="1">var wg sync.WaitGroup
+        var worker func()
+        worker = func() </span>{
+                <span class="cov8" title="1">defer wg.Done()
+                for </span>{
+                        <span class="cov8" title="1">u, ok := next()
+                        if !ok </span>{
+                                <span class="cov8" title="1">return
+</span>                        }
+                        <span class="cov8" title="1">resp, err := get(u)
+                        if err != nil </span>{
+                                <span class="cov0" title="0">continue</span>
+                        }
+                        <span class="cov8" title="1">ct := strings.ToLower(resp.Header.Get("Content-Type"))
+                        if images != nil &amp;&amp; strings.HasPrefix(ct, "image/") &amp;&amp; !strings.Contains(ct, "svg") </span>{
+                                <span class="cov8" title="1">if b, err := io.ReadAll(resp.Body); err == nil </span>{
+                                        <span class="cov8" title="1">images.Decode(u, b)
+</span>                                }
+                        }
+                        <span class="cov8" title="1">if strings.Contains(ct, "css") </span>{
+                                // its imports and web fonts, as it is added to the page
+                                <span class="cov8" title="1">b, err := io.ReadAll(resp.Body)
+                                if err == nil </span>{
+                                        <span class="cov8" title="1">more := htmlcore.StyleSheetURLs(string(b), u, webFonts)
+                                        add(more)
+</span>                                        // (more workers, if the others have stopped)
+                                        <span class="cov8" title="1">for range min(len(more), prefetchWorkers) </span>{
+                                                <span class="cov8" title="1">wg.Add(1)
+                                                go worker()
+</span>                                        }
+                                }
+                        }
+                        <span class="cov8" title="1">resp.Body.Close()</span>
+                }
+        }
+        <span class="cov8" title="1">for range min(len(urls), prefetchWorkers) </span>{
+                <span class="cov8" title="1">wg.Add(1)
+                go worker()
+</span>        }
+}
+</pre>
+		
+		<pre class="file" id="file172" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+// Use of this source code is governed by a BSD-style
+// license that can be found in the LICENSE file.
+
+package script
+
+import (
+        "sync"
+
+        "golang.org/x/net/html"
+)
+
+// The page is rendered as browsers render it, by its composed tree: the
+// content of the shadow root of each element that has one is in its place
+// (instead of its children), with the children that are assigned to each of
+// its slots in the slot (instead of the fallback content of the slot). As
+// the page is read into widgets (in a task, with no script running), the
+// nodes of the document are linked as the composed tree (see
+// [Engine.compose]), and then linked back as they were, so that the reader
+// of pages (htmlcore) reads, styles and reads again the composed tree with
+// the nodes of the document (as the posts of reddit.com, whose votes and
+// actions are in shadow roots, which were not rendered).
+
+// composition is the state of the composed tree of the last render.
+type composition struct {
+        mu sync.Mutex
+
+        // scope has the host of the shadow root that each node of a shadow
+        // tree is in (for the style sheets of shadow roots, which apply only to
+        // them; see [Engine.ShadowScope]).
+        scope map[*html.Node]*html.Node
+
+        // parent has the parent of each node in the composed tree, where it is
+        // not that of the document (see [Engine.ComposedParent]).
+        parent map[*html.Node]*html.Node
+}
+
+// links are the links of a node, saved to restore them.
+type links struct {
+        n                               *html.Node
+        parent, first, last, prev, next *html.Node
+}
+
+// save returns the links of the given node.
+func save(n *html.Node) links {
+        <span class="cov0" title="0">return links{n, n.Parent, n.FirstChild, n.LastChild, n.PrevSibling, n.NextSibling}
+</span>}
+
+// restore links the node as it was.
+func (l links) restore() {
+        <span class="cov0" title="0">l.n.Parent, l.n.FirstChild, l.n.LastChild, l.n.PrevSibling, l.n.NextSibling = l.parent, l.first, l.last, l.prev, l.next
+</span>}
+
+// compose links the nodes of the document as its composed tree, if it has
+// any shadow roots, and returns the function that links them back as they
+// were. It must be called in a task, as no script may run meanwhile.
+func (e *Engine) compose() func() {
+        <span class="cov8" title="1">if len(e.shadowRoots) == 0 </span>{
+                <span class="cov8" title="1">return func() </span>{<span class="cov8" title="1"></span>}
+        }
+        <span class="cov0" title="0">type assigned struct {
+                host, root *html.Node
+                slots      map[*html.Node][]*html.Node // the children assigned to each slot
+</span>        }
+        // the assignments of the children of the hosts to the slots of their
+        // shadow roots, and the scopes of the nodes, from the document as it is
+        <span class="cov0" title="0">scope := map[*html.Node]*html.Node{}
+        var as []assigned
+        for host, root := range e.shadowRoots </span>{
+                <span class="cov0" title="0">for n := range root.Descendants() </span>{
+                        <span class="cov0" title="0">scope[n] = host
+</span>                }
+                <span class="cov0" title="0">a := assigned{host: host, root: root, slots: map[*html.Node][]*html.Node{}}
+                for k := host.FirstChild; k != nil; k = k.NextSibling </span>{
+                        <span class="cov0" title="0">name := ""
+                        switch k.Type </span>{
+                        case html.ElementNode:
+                                <span class="cov0" title="0">name, _ = attr(k, "slot")</span>
+                        case html.TextNode:<span class="cov0" title="0"></span>
+                        default:
+                                <span class="cov0" title="0">continue</span>
+                        }
+                        <span class="cov0" title="0">if s := firstSlot(root, name); s != nil </span>{
+                                <span class="cov0" title="0">a.slots[s] = append(a.slots[s], k)
+</span>                        }
+                }
+                <span class="cov0" title="0">as = append(as, a)</span>
+        }
+        <span class="cov0" title="0">var saved []links
+        parents := map[*html.Node]*html.Node{}
+        for _, a := range as </span>{
+                <span class="cov0" title="0">saved = append(saved, save(a.host))
+                for k := a.host.FirstChild; k != nil; k = k.NextSibling </span>{
+                        <span class="cov0" title="0">saved = append(saved, save(k))
+</span>                }
+                <span class="cov0" title="0">for k := a.root.FirstChild; k != nil; k = k.NextSibling </span>{
+                        <span class="cov0" title="0">saved = append(saved, save(k))
+</span>                }
+                // the content of the shadow root is in place of the children
+                <span class="cov0" title="0">a.host.FirstChild, a.host.LastChild = a.root.FirstChild, a.root.LastChild
+                for k := a.root.FirstChild; k != nil; k = k.NextSibling </span>{
+                        <span class="cov0" title="0">k.Parent = a.host
+                        parents[k] = a.host
+</span>                }
+                // the children assigned to each slot are in place of its fallback
+                <span class="cov0" title="0">for s, ks := range a.slots </span>{
+                        <span class="cov0" title="0">saved = append(saved, save(s))
+                        for _, k := range ks </span>{
+                                <span class="cov0" title="0">saved = append(saved, save(k))
+</span>                        }
+                        <span class="cov0" title="0">s.FirstChild, s.LastChild = ks[0], ks[len(ks)-1]
+                        for i, k := range ks </span>{
+                                <span class="cov0" title="0">k.Parent = s
+                                k.PrevSibling, k.NextSibling = nil, nil
+                                if i &gt; 0 </span>{
+                                        <span class="cov0" title="0">k.PrevSibling = ks[i-1]
+</span>                                }
+                                <span class="cov0" title="0">if i &lt; len(ks)-1 </span>{
+                                        <span class="cov0" title="0">k.NextSibling = ks[i+1]
+</span>                                }
+                                <span class="cov0" title="0">parents[k] = s</span>
+                        }
+                }
+        }
+        <span class="cov0" title="0">e.composing = true
+        e.composed.mu.Lock()
+        e.composed.scope, e.composed.parent = scope, parents
+        e.composed.mu.Unlock()
+        return func() </span>{
+                <span class="cov0" title="0">e.composing = false
+                for i := len(saved) - 1; i &gt;= 0; i-- </span>{
+                        <span class="cov0" title="0">saved[i].restore()
+</span>                }
+        }
+}
+
+// firstSlot returns the first slot element of the given shadow tree of the
+// given name ("" for the default slot), in tree order, or nil.
+func firstSlot(root *html.Node, name string) *html.Node {
+        <span class="cov0" title="0">for n := range root.Descendants() </span>{
+                <span class="cov0" title="0">if n.Type == html.ElementNode &amp;&amp; n.Data == "slot" &amp;&amp; slotName(n) == name </span>{
+                        <span class="cov0" title="0">return n
+</span>                }
+        }
+        <span class="cov0" title="0">return nil</span>
+}
+
+// ShadowScope returns the host of the shadow root whose tree the given node
+// is in, or nil if it is in the document (not in a shadow tree), as of the
+// last render of the page. The style sheets of a shadow tree apply only to
+// it, and those of the document not to it.
+func (e *Engine) ShadowScope(n *html.Node) *html.Node {
+        <span class="cov0" title="0">e.composed.mu.Lock()
+        defer e.composed.mu.Unlock()
+        return e.composed.scope[n]
+</span>}
+
+// ComposedParent returns the parent of the given node in the composed tree
+// of the page (see [Engine.compose]), as of its last render: the host of a
+// shadow root for a top-level node of it, or the slot of a node that is
+// assigned to one, or else its parent in the document.
+func (e *Engine) ComposedParent(n *html.Node) *html.Node {
+        <span class="cov0" title="0">e.composed.mu.Lock()
+        p, ok := e.composed.parent[n]
+        e.composed.mu.Unlock()
+        if ok </span>{
+                <span class="cov0" title="0">return p
+</span>        }
+        <span class="cov0" title="0">return n.Parent</span>
+}
+
+// slotName returns the name of the given slot ("" for the default slot).
+func slotName(n *html.Node) string {
+        <span class="cov0" title="0">name, _ := attr(n, "name")
+        return name
+</span>}
+</pre>
+		
+		<pre class="file" id="file173" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -50300,8 +50702,8 @@ func (e *Engine) Unassigned(n *html.Node) bool {
 // slots of the shadow roots that it is in (see [Engine.Unassigned]), at
 // the given depth of slots in slots.
 func (e *Engine) unassigned(n *html.Node, depth int) bool {
-        <span class="cov8" title="1">if n == nil || n.Type != html.ElementNode || n.Parent == nil || depth &gt; 16 </span>{
-                <span class="cov0" title="0">return false
+        <span class="cov8" title="1">if e.composing || n == nil || n.Type != html.ElementNode || n.Parent == nil || depth &gt; 16 </span>{
+                <span class="cov0" title="0">return false // (in the composed tree, they are in their slots, or in none)
 </span>        }
         <span class="cov8" title="1">root := e.shadowRoots[n.Parent]
         if root == nil </span>{
@@ -50418,7 +50820,7 @@ func (e *Engine) Hover(from, to *html.Node, x, y float32) {
 }
 </pre>
 		
-		<pre class="file" id="file172" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file174" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -50624,6 +51026,11 @@ type Engine struct {
         // focusRequest is the element that a script last focused (with focus),
         // if the page has not been rendered since (see [Engine.TakeFocus]).
         focusRequest *html.Node
+
+        // composing is whether the nodes of the document are linked as its
+        // composed tree (see Engine.compose), and composed is the state of it.
+        composing bool
+        composed  composition
 
         // scrollPending is whether a task of Scrolled has not run yet.
         scrollPending atomic.Bool
@@ -51193,7 +51600,8 @@ func (e *Engine) renderIfDirty(lock func() bool, unlock func()) {
         <span class="cov8" title="1">if !e.needsRender() || e.opts.Render == nil || e.loading </span>{
                 <span class="cov0" title="0">return
 </span>        }
-        <span class="cov8" title="1">start := time.Now()
+        <span class="cov8" title="1">defer e.compose()() // (the page is read as its composed tree)
+        start := time.Now()
 </span>        // the time of rendering is not that of the scripts of the task
         <span class="cov8" title="1">if e.taskTimer != nil &amp;&amp; e.taskTimer.Stop() </span>{
                 <span class="cov8" title="1">e.taskLeft -= start.Sub(e.taskStart)
@@ -51321,8 +51729,16 @@ func (e *Engine) restyle(nodes []*html.Node, lock func() bool, unlock func()) bo
         <span class="cov0" title="0">if e.opts.Restyle == nil || len(nodes) == 0 </span>{
                 <span class="cov0" title="0">return false
 </span>        }
-        <span class="cov0" title="0">commit := e.opts.Restyle(nodes)
-        if commit == nil </span>{
+        <span class="cov0" title="0">var commit func() bool
+        prepare := func() </span>{ <span class="cov0" title="0">commit = e.opts.Restyle(nodes) }</span>
+        <span class="cov0" title="0">if lock == nil </span>{
+                <span class="cov0" title="0">if !e.withoutTaskLock(prepare) </span>{
+                        <span class="cov0" title="0">return false
+</span>                }
+        } else {
+                <span class="cov0" title="0">prepare()
+</span>        }
+        <span class="cov0" title="0">if commit == nil </span>{
                 <span class="cov0" title="0">return false
 </span>        }
         <span class="cov0" title="0">if lock == nil </span>{
@@ -51346,8 +51762,16 @@ func (e *Engine) reread(self, children, styled []*html.Node, lock func() bool, u
                 <span class="cov0" title="0">e.tracef("reading the page whole: an element is to get the focus")
                 return false // (the focus is given to the widget of the element as the page is rendered)
 </span>        }
-        <span class="cov8" title="1">commit := e.opts.Reread(self, children, styled)
-        if commit == nil </span>{
+        <span class="cov8" title="1">var commit func() bool
+        prepare := func() </span>{ <span class="cov8" title="1">commit = e.opts.Reread(self, children, styled) }</span>
+        <span class="cov8" title="1">if lock == nil </span>{
+                <span class="cov8" title="1">if !e.withoutTaskLock(prepare) </span>{
+                        <span class="cov0" title="0">return false
+</span>                }
+        } else {
+                <span class="cov0" title="0">prepare()
+</span>        }
+        <span class="cov8" title="1">if commit == nil </span>{
                 <span class="cov0" title="0">return false
 </span>        }
         <span class="cov8" title="1">if lock == nil </span>{
@@ -51716,9 +52140,42 @@ func (e *Engine) callBack(id int, args ...any) {
                 e.reportError(err)</span>
         })
 }
+
+// withoutTaskLock runs the given function, which prepares a render without
+// the lock of the page (as the elements that are read again, which can
+// take as long as a second), with the lock of the task released if it
+// holds it (as for a render that a script forces in its task, for the box
+// of an element), and takes it again, returning false if the page is gone.
+func (e *Engine) withoutTaskLock(f func()) bool {
+        <span class="cov8" title="1">e.lockMu.Lock()
+        held := e.taskLocked &amp;&amp; e.taskUnlock != nil
+        uses := e.lockUses
+        if held </span>{
+                <span class="cov0" title="0">if e.lockTimer != nil </span>{
+                        <span class="cov0" title="0">e.lockTimer.Stop()
+                        e.lockTimer = nil
+</span>                }
+                <span class="cov0" title="0">e.traceHold()
+                e.taskUnlock()
+                e.taskLocked = false
+                e.lockUses = 0</span>
+        }
+        <span class="cov8" title="1">e.lockMu.Unlock()
+        f()
+        if !held </span>{
+                <span class="cov8" title="1">return true
+</span>        }
+        <span class="cov0" title="0">if !e.lockTask() </span>{
+                <span class="cov0" title="0">return false
+</span>        }
+        <span class="cov0" title="0">e.lockMu.Lock()
+        e.lockUses = uses // (those of the calls that render it)
+        e.lockMu.Unlock()
+        return true</span>
+}
 </pre>
 		
-		<pre class="file" id="file173" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file175" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -52065,7 +52522,7 @@ func (e *Engine) defineFrames() {
 }
 </pre>
 		
-		<pre class="file" id="file174" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file176" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -52168,7 +52625,7 @@ func mapSpecifier(imports map[string]string, spec string) (string, bool) {
 }
 </pre>
 		
-		<pre class="file" id="file175" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file177" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -52265,7 +52722,7 @@ func (e *Engine) defineIntl() {
 }
 </pre>
 		
-		<pre class="file" id="file176" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file178" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -52446,7 +52903,7 @@ func shortScript(u string) string {
 }
 </pre>
 		
-		<pre class="file" id="file177" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file179" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -52686,7 +53143,7 @@ func (e *Engine) setMediaFuncs(set func(name string, f func(call goja.FunctionCa
 }
 </pre>
 		
-		<pre class="file" id="file178" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file180" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -52824,7 +53281,7 @@ func (e *Engine) setMediaPlayerFuncs(set func(name string, f func(call goja.Func
 }
 </pre>
 		
-		<pre class="file" id="file179" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file181" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -53035,7 +53492,7 @@ func buildError(msgs []api.Message) error {
 }
 </pre>
 		
-		<pre class="file" id="file180" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file182" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -53239,7 +53696,7 @@ func (e *Engine) transformModule(src, u, metaURL string) (string, []string, erro
 }
 </pre>
 		
-		<pre class="file" id="file181" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file183" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -53862,7 +54319,7 @@ func (e *Engine) setMSEFuncs(set func(name string, f func(call goja.FunctionCall
 }
 </pre>
 		
-		<pre class="file" id="file182" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file184" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -53916,7 +54373,7 @@ func navigatorLanguages(header string) []any {
 }
 </pre>
 		
-		<pre class="file" id="file183" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file185" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -54936,7 +55393,7 @@ func errorBody(resp *http.Response, data []byte) string {
 }
 </pre>
 		
-		<pre class="file" id="file184" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file186" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -55092,7 +55549,7 @@ func (e *Engine) definePorts() {
 }
 </pre>
 		
-		<pre class="file" id="file185" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file187" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -55279,7 +55736,7 @@ func (e *Engine) defineWorkers() {
 }
 </pre>
 		
-		<pre class="file" id="file186" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file188" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -55348,7 +55805,7 @@ func (se *SettingsData) Apply() {
 }
 </pre>
 		
-		<pre class="file" id="file187" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file189" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -55475,7 +55932,7 @@ func SetSite(u string, change func(ss *SiteSettings)) {
 }
 </pre>
 		
-		<pre class="file" id="file188" style="display: none">// Code generated by "core generate"; DO NOT EDIT.
+		<pre class="file" id="file190" style="display: none">// Code generated by "core generate"; DO NOT EDIT.
 
 package web
 
@@ -55510,7 +55967,7 @@ func NewPage(parent ...tree.Node) *Page { <span class="cov8" title="1">return tr
 var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.SettingsData", IDName: "settings-data", Doc: "SettingsData is the data type of the [Settings].", Directives: []types.Directive{{Tool: "types", Directive: "add"}}, Embeds: []types.Field{{Name: "SettingsBase"}}, Fields: []types.Field{{Name: "UserAgent", Doc: "UserAgent is the User-Agent header that is sent with the requests\nof pages, and that their scripts get as navigator.userAgent: the\nrequests made after it is changed send it, and the scripts of the\npages opened after then get it. Clear it for the default one."}, {Name: "VerboseConsole", Doc: "VerboseConsole makes the console show what the scripts of pages do,\nfor finding why a page does not work (as a captcha that only says\nthat something went wrong): the requests that they make and the\nscripts that they load, with their statuses and sizes, the messages\nthat they post to other windows (and those that are not delivered),\nand the properties that they get that the browser does not have,\nonce each. It applies to pages opened (or reloaded) after it is set."}, {Name: "BlockAds", Doc: "BlockAds blocks the requests of pages to the hosts of ads, of the\nauctions of ads, and of the analytics and tracking of pages (as\ncontent blockers do in browsers), which fail as for a network error:\ntheir scripts take much of the time that pages take to load."}, {Name: "Bookmarks", Doc: "Bookmarks are the bookmarks of pages, which are edited with\n[EditBookmarks]: the top-level ones are in the bookmarks bar of the\nbrowser, and groups have bookmarks in them."}}})
 </pre>
 		
-		<pre class="file" id="file189" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file191" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
@@ -55549,7 +56006,16 @@ import (
 // video are decoded before its box is laid out.
 const maxVideoWidth = 1280
 
-// pageVideo is the video of a video element of a page.
+// Audio elements are played the same way, as videos without frames: those
+// with controls are boxes of htmlcore (VideoBox.Audio) with the controls of
+// an audio player over them (see [video.Controls.SetAudio]); the others
+// (without controls, not displayed, as those that the scripts of pages make
+// with new Audio(url), not in the document) are played by the scripts. The
+// audio of an element is kept while the page is open (as browsers play an
+// audio element that is not in the document), until its source changes.
+
+// pageVideo is the video of a video element of a page, or the audio of an
+// audio element.
 type pageVideo struct {
         // page is the page of the video, whose lock is that of its widgets
         // (which are added to the scene of the page after they are made).
@@ -55631,12 +56097,17 @@ func (pg *Page) attachVideos(content *core.Frame) {
                 return tree.Break</span> // (its image and controls)
         })
         <span class="cov8" title="1">for n, pv := range pg.videos </span>{
-                <span class="cov8" title="1">if !seen[n] </span>{
+                <span class="cov8" title="1">if !seen[n] &amp;&amp; !pv.audio() </span>{
                         <span class="cov8" title="1">pv.close()
                         delete(pg.videos, n)
 </span>                }
         }
 }
+
+// audio returns whether it is the audio of an audio element.
+func (pv *pageVideo) audio() bool {
+        <span class="cov8" title="1">return pv.node.Data == "audio"
+</span>}
 
 // closeVideos closes all of the videos of the page.
 func (pg *Page) closeVideos() {
@@ -55661,6 +56132,7 @@ func (pg *Page) newVideo(n *html.Node, src string) *pageVideo {
                 Muted:   htmlcore.HasAttr(n, "muted"),
                 Loop:    htmlcore.HasAttr(n, "loop"),
                 OnFrame: func(f video.Frame) </span>{ <span class="cov8" title="1">pv.show(f.Image, f.Time) }</span>,
+                OnTime:  pv.timeUpdate, // (of audio)
                 OnEnd: func() {
                         <span class="cov8" title="1">pv.refreshControls()
                         pv.notify("timeupdate", "pause", "ended")
@@ -55707,7 +56179,7 @@ func (pg *Page) newVideo(n *html.Node, src string) *pageVideo {
 </span>                        }
                         <span class="cov8" title="1">pv.mu.Unlock()
                         pv.refreshControls()</span>
-                case !poster: // its first frame, until it plays
+                case !poster &amp;&amp; m.HasVideo: // its first frame, until it plays
                         <span class="cov8" title="1">if img, err := m.FirstFrame(pb.Width, 0); err == nil </span>{
                                 <span class="cov8" title="1">pv.show(img, 0)
 </span>                        }
@@ -55748,8 +56220,8 @@ func (pv *pageVideo) opening(m *video.Media) {
         pv.size = image.Pt(m.Width, m.Height)
         box := pv.box
         pv.mu.Unlock()
-        if box == nil || !pv.page.AsyncLockIfShown() </span>{
-                <span class="cov0" title="0">return
+        if box == nil || box.Audio || !pv.page.AsyncLockIfShown() </span>{
+                <span class="cov8" title="1">return
 </span>        }
         <span class="cov8" title="1">defer pv.page.AsyncUnlock()
         if box.This != nil </span>{
@@ -55769,12 +56241,12 @@ func (pv *pageVideo) frameWidth(m *video.Media) int {
         if box != nil &amp;&amp; pv.page.AsyncLockIfShown() </span>{ // (its geometry is of the lock)
                 <span class="cov8" title="1">sz := box.Geom.Size.Actual.Content
                 if sz.X &gt; 0 &amp;&amp; sz.Y &gt; 0 &amp;&amp; m.Width &gt; 0 &amp;&amp; m.Height &gt; 0 </span>{
-                        <span class="cov8" title="1">w = int(min(sz.X, sz.Y*float32(m.Width)/float32(m.Height)))
+                        <span class="cov0" title="0">w = int(min(sz.X, sz.Y*float32(m.Width)/float32(m.Height)))
 </span>                }
                 <span class="cov8" title="1">pv.page.AsyncUnlock()</span>
         }
         <span class="cov8" title="1">if w &gt; 0 </span>{
-                <span class="cov8" title="1">return min(w, m.Width)
+                <span class="cov0" title="0">return min(w, m.Width)
 </span>        }
         <span class="cov8" title="1">return min(m.Width, maxVideoWidth)</span>
 }
@@ -55790,14 +56262,17 @@ func (pv *pageVideo) attach(box *htmlcore.VideoBox) {
         <span class="cov8" title="1">pv.box = box
         frame, size := pv.frame, pv.size
         pv.mu.Unlock()
-        if size.X &gt; 0 </span>{
+        if size.X &gt; 0 &amp;&amp; !box.Audio </span>{
                 <span class="cov0" title="0">box.SetVideoSize(size.X, size.Y)
 </span>        }
-        <span class="cov8" title="1">if frame != nil </span>{
+        <span class="cov8" title="1">if frame != nil &amp;&amp; box.Image != nil </span>{
                 <span class="cov0" title="0">box.Image.SetImage(frame)
 </span>        }
         <span class="cov8" title="1">c := video.NewControls(box)
-        c.SetPlayer(box, pv)
+        if box.Audio </span>{
+                <span class="cov8" title="1">c.SetAudio()
+</span>        }
+        <span class="cov8" title="1">c.SetPlayer(box, pv)
         pv.mu.Lock()
         pv.controls = c
         pv.mu.Unlock()</span>
@@ -55810,8 +56285,12 @@ func (pv *pageVideo) show(frame *image.RGBA, t time.Duration) {
         box, closed, c := pv.box, pv.closed, pv.controls
         pv.frame = frame
         pv.mu.Unlock()
-        if closed || box == nil || !pv.page.AsyncLockIfShown() </span>{
+        if closed </span>{
                 <span class="cov0" title="0">return
+</span>        }
+        <span class="cov8" title="1">if box == nil || box.Image == nil || !pv.page.AsyncLockIfShown() </span>{
+                <span class="cov0" title="0">pv.scriptTime() // (as of a video that is not shown)
+                return
 </span>        }
         <span class="cov8" title="1">defer pv.page.AsyncUnlock()
         if box.This == nil </span>{ // (deleted, as the page closed)
@@ -55835,7 +56314,27 @@ func (pv *pageVideo) show(frame *image.RGBA, t time.Duration) {
         <span class="cov8" title="1">if c != nil </span>{
                 <span class="cov8" title="1">c.SetTime(t)
 </span>        }
-        // the time for the scripts, four times a second, as browsers do
+        <span class="cov8" title="1">pv.scriptTime()</span>
+}
+
+// timeUpdate shows the given current time of audio as it plays (in the
+// goroutine of the playback), in its controls, if any, and for the scripts.
+func (pv *pageVideo) timeUpdate(t time.Duration) {
+        <span class="cov8" title="1">pv.mu.Lock()
+        box, closed, c := pv.box, pv.closed, pv.controls
+        pv.mu.Unlock()
+        if !closed &amp;&amp; box != nil &amp;&amp; c != nil &amp;&amp; pv.page.AsyncLockIfShown() </span>{
+                <span class="cov8" title="1">if box.This != nil </span>{
+                        <span class="cov8" title="1">c.SetTime(t)
+</span>                }
+                <span class="cov8" title="1">pv.page.AsyncUnlock()</span>
+        }
+        <span class="cov8" title="1">pv.scriptTime()</span>
+}
+
+// scriptTime sends the timeupdate event to the scripts of the page, four
+// times a second, as browsers do.
+func (pv *pageVideo) scriptTime() {
         <span class="cov8" title="1">pv.mu.Lock()
         update := time.Since(pv.lastTimeUpdate) &gt;= 250*time.Millisecond
         if update </span>{
@@ -55854,7 +56353,7 @@ func (pv *pageVideo) refreshControls() {
         c := pv.controls
         pv.mu.Unlock()
         if c == nil || !pv.page.AsyncLockIfShown() </span>{
-                <span class="cov0" title="0">return
+                <span class="cov8" title="1">return
 </span>        }
         <span class="cov8" title="1">defer pv.page.AsyncUnlock()
         c.Refresh()</span>
@@ -56135,12 +56634,12 @@ func (pg *Page) MediaTime(n *html.Node) float64 {
 
 // MediaVolume sets the volume of the media of the given video element.
 func (pg *Page) MediaVolume(n *html.Node, volume float64, muted bool) {
-        <span class="cov0" title="0">if pv := pg.videos[n]; pv != nil </span>{
-                <span class="cov0" title="0">if pb := pv.pb(); pb != nil </span>{
+        <span class="cov8" title="1">if pv := pg.videos[n]; pv != nil </span>{
+                <span class="cov8" title="1">if pb := pv.pb(); pb != nil </span>{
                         <span class="cov0" title="0">pb.SetVolume(float32(volume))
                         pb.SetMuted(muted)
 </span>                }
-                <span class="cov0" title="0">pv.refreshControlsLocked()</span>
+                <span class="cov8" title="1">pv.refreshControlsLocked()</span>
         }
 }
 
@@ -56162,7 +56661,7 @@ func (pg *Page) Destroy() {
 </span>}
 </pre>
 		
-		<pre class="file" id="file190" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
+		<pre class="file" id="file192" style="display: none">// Copyright (c) 2026, Cogent Core. All rights reserved.
 // Use of this source code is governed by a BSD-style
 // license that can be found in the LICENSE file.
 
