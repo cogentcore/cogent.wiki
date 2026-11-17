@@ -107,9 +107,9 @@
 				
 				<option value="file25">cogentcore.org/cogent/canvas/shapes.go (71.7%)</option>
 				
-				<option value="file26">cogentcore.org/cogent/canvas/sprites.go (96.5%)</option>
+				<option value="file26">cogentcore.org/cogent/canvas/sprites.go (96.0%)</option>
 				
-				<option value="file27">cogentcore.org/cogent/canvas/svg.go (85.9%)</option>
+				<option value="file27">cogentcore.org/cogent/canvas/svg.go (85.4%)</option>
 				
 				<option value="file28">cogentcore.org/cogent/canvas/text.go (93.7%)</option>
 				
@@ -169,7 +169,7 @@
 				
 				<option value="file56">cogentcore.org/cogent/code/commandbufs.go (78.2%)</option>
 				
-				<option value="file57">cogentcore.org/cogent/code/commandsmenu.go (76.3%)</option>
+				<option value="file57">cogentcore.org/cogent/code/commandsmenu.go (75.3%)</option>
 				
 				<option value="file58">cogentcore.org/cogent/code/console.go (0.0%)</option>
 				
@@ -181,11 +181,11 @@
 				
 				<option value="file62">cogentcore.org/cogent/code/events.go (42.1%)</option>
 				
-				<option value="file63">cogentcore.org/cogent/code/files.go (77.8%)</option>
+				<option value="file63">cogentcore.org/cogent/code/files.go (78.8%)</option>
 				
 				<option value="file64">cogentcore.org/cogent/code/filetree.go (28.6%)</option>
 				
-				<option value="file65">cogentcore.org/cogent/code/filewatch.go (86.4%)</option>
+				<option value="file65">cogentcore.org/cogent/code/filewatch.go (87.9%)</option>
 				
 				<option value="file66">cogentcore.org/cogent/code/findpanel.go (82.9%)</option>
 				
@@ -201,7 +201,7 @@
 				
 				<option value="file72">cogentcore.org/cogent/code/languages.go (53.3%)</option>
 				
-				<option value="file73">cogentcore.org/cogent/code/lsp.go (75.9%)</option>
+				<option value="file73">cogentcore.org/cogent/code/lsp.go (76.1%)</option>
 				
 				<option value="file74">cogentcore.org/cogent/code/lsp/backend.go (82.8%)</option>
 				
@@ -307,7 +307,7 @@
 				
 				<option value="file125">cogentcore.org/cogent/lists/keymap.go (71.8%)</option>
 				
-				<option value="file126">cogentcore.org/cogent/lists/lists.go (90.4%)</option>
+				<option value="file126">cogentcore.org/cogent/lists/lists.go (91.0%)</option>
 				
 				<option value="file127">cogentcore.org/cogent/lists/merge.go (97.8%)</option>
 				
@@ -8917,7 +8917,7 @@ func (sv *SVG) DrawSpriteNodeCtrl(es *EditState, sp *core.Sprite, subtyp Sprites
                 case idx == es.CtrlDragIndex &amp;&amp; subtyp == es.CtrlDrag:
                         <span class="cov8" title="1">pc.Fill.Color = colors.Scheme.Primary.Base</span>
                 case es.CtrlHover == idx &amp;&amp; subtyp == es.CtrlHoverType:
-                        <span class="cov8" title="1">pc.Fill.Color = colors.Scheme.Select.Container</span>
+                        <span class="cov0" title="0">pc.Fill.Color = colors.Scheme.Select.Container</span>
                 case subtyp == SpCube2:
                         <span class="cov8" title="1">pc.Fill.Color = colors.Scheme.Warn.Container</span>
                 default:
@@ -9342,10 +9342,10 @@ func (sv *SVG) Init() {
 </span>                }
                 <span class="cov8" title="1">itm := es.FirstSelected()
                 if itm == nil </span>{
-                        <span class="cov8" title="1">itm = sv.SelectContainsPoint(e.Pos(), false, true) // not leavesonly, yes exclude existing sels
+                        <span class="cov0" title="0">itm = sv.SelectContainsPoint(e.Pos(), false, true) // not leavesonly, yes exclude existing sels
 </span>                }
                 <span class="cov8" title="1">if itm == nil </span>{
-                        <span class="cov8" title="1">return
+                        <span class="cov0" title="0">return
 </span>                }
                 <span class="cov8" title="1">sv.EditNode(itm)
                 sv.Canvas.SelectNodeInTree(itm, events.SelectOne)</span>
@@ -16050,7 +16050,7 @@ func (cv *Code) runCommandOutput(cmdline, dir string, done func()) {
                         err = cmd.Wait()
 </span>                }
                 <span class="cov8" title="1">if !cv.AsyncLockIfShown() </span>{
-                        <span class="cov0" title="0">return
+                        <span class="cov8" title="1">return
 </span>                }
                 <span class="cov8" title="1">defer cv.AsyncUnlock()
                 cv.RunningCmds.DeleteByName(name)
@@ -16086,14 +16086,14 @@ func (cv *Code) commandStatus(name string, buf *lines.Lines, cmdline string, err
         case err == nil:
                 <span class="cov8" title="1">status.AddSpan(&amp;bold, []rune(" successful")).AddSpan(sty, when)</span>
         case ok:
-                <span class="cov8" title="1">status.AddSpan(&amp;bold, []rune(" failed")).AddSpan(sty, when).AddSpan(sty, []rune(" with error: "+ee.Error()))</span>
+                <span class="cov0" title="0">status.AddSpan(&amp;bold, []rune(" failed")).AddSpan(sty, when).AddSpan(sty, []rune(" with error: "+ee.Error()))</span>
         default:
                 <span class="cov0" title="0">status.AddSpan(&amp;bold, []rune(" exec error")).AddSpan(sty, when).AddSpan(sty, []rune(" error: "+err.Error()))</span>
         }
         <span class="cov8" title="1">buf.SetReadOnly(true)
         buf.AppendTextMarkup([][]rune{{}, status.Join()}, []rich.Text{rich.NewText(sty, nil), status})
         if err != nil </span>{
-                <span class="cov8" title="1">cv.SelectTabByName(name)
+                <span class="cov0" title="0">cv.SelectTabByName(name)
 </span>        }
         <span class="cov8" title="1">cv.SetStatus(string(status.Join()))</span>
 }
@@ -18274,7 +18274,7 @@ func (cv *Code) OpenLines(fpath string) *lines.Lines {
         <span class="cov8" title="1">cv.ConfigLines(ln)
         cv.OpenFiles.Add(ln)
         if !cv.InRootPath(fpath) </span>{
-                <span class="cov0" title="0">cv.Files.AddExternalFile(fpath)
+                <span class="cov8" title="1">cv.Files.AddExternalFile(fpath)
 </span>        }
         <span class="cov8" title="1">fn := cv.FileNodeForFile(fpath)
         if fn != nil </span>{
@@ -18289,15 +18289,19 @@ func (cv *Code) OpenLines(fpath string) *lines.Lines {
 // InRootPath returns true if the given path, which must be an absolute path,
 // is under the current file browser root path.
 func (cv *Code) InRootPath(fpath string) bool {
-        <span class="cov8" title="1">return strings.HasPrefix(fpath, string(cv.Files.Filepath))
-</span>}
+        <span class="cov8" title="1">root := string(cv.Files.Filepath)
+        if root == "" </span>{
+                <span class="cov8" title="1">return false
+</span>        }
+        <span class="cov8" title="1">return fpath == root || strings.HasPrefix(fpath, strings.TrimSuffix(root, string(filepath.Separator))+string(filepath.Separator))</span>
+}
 
 // RecycleFile either opens given file or returns already open one.
 // Returns true if it is a new file, false otherwise.
 // If file is outside the current root path, it is also added to
 // external files in the file browser. Can return nil if not openable.
 func (cv *Code) RecycleFile(fpath string) (*lines.Lines, bool) {
-        <span class="cov8" title="1">fpath, _ = filepath.Abs(fpath)
+        <span class="cov8" title="1">fpath = cv.canonicalPath(fpath)
         ln := cv.OpenFiles.At(fpath)
         if ln == nil </span>{
                 <span class="cov8" title="1">return cv.OpenLines(fpath), true
@@ -18305,10 +18309,33 @@ func (cv *Code) RecycleFile(fpath string) (*lines.Lines, bool) {
         <span class="cov8" title="1">return cv.OpenFiles.Add(ln), false</span> // moves to top
 }
 
-// GetOpenFile either returns the Lines for a file in OpenFiles.
+// GetOpenFile returns the Lines of the given file if it is in OpenFiles,
+// also by another path to it through symbolic links (see
+// [Code.canonicalPath]), or nil.
 func (cv *Code) GetOpenFile(fpath string) *lines.Lines {
-        <span class="cov8" title="1">return cv.OpenFiles.At(fpath)
-</span>}
+        <span class="cov8" title="1">if ln := cv.OpenFiles.At(fpath); ln != nil </span>{
+                <span class="cov8" title="1">return ln
+</span>        }
+        <span class="cov8" title="1">if cp := cv.canonicalPath(fpath); cp != fpath </span>{
+                <span class="cov8" title="1">return cv.OpenFiles.At(cp)
+</span>        }
+        <span class="cov8" title="1">return nil</span>
+}
+
+// canonicalPath returns the absolute path by which the given file is
+// opened, so that it is opened once whatever the path it is opened by:
+// a path under the root of the file tree is kept as it is, as the paths
+// of the tree, and the symbolic links of the directory of any other path
+// are evaluated, as the tree evaluates those of its root. A file of the
+// project opened by a path through a symbolic link, as ~/proj for
+// ~/src/proj, was opened a second time, and found twice by Find.
+func (cv *Code) canonicalPath(fpath string) string {
+        <span class="cov8" title="1">fpath, _ = filepath.Abs(fpath)
+        if cv.Files != nil &amp;&amp; cv.InRootPath(fpath) </span>{
+                <span class="cov8" title="1">return fpath
+</span>        }
+        <span class="cov8" title="1">return realPath(fpath)</span>
+}
 
 // SaveActiveView saves the contents of the currently active texteditor.
 func (cv *Code) SaveActiveView() { //types:add
@@ -18704,7 +18731,7 @@ func (cv *Code) CloseOpenFiles(fnames []string) {
 
 // CloseOpenFile closes given file if it is open.
 func (cv *Code) CloseOpenFile(fname string) {
-        <span class="cov8" title="1">ln := cv.OpenFiles.At(fname)
+        <span class="cov8" title="1">ln := cv.GetOpenFile(fname)
         if ln == nil </span>{
                 <span class="cov8" title="1">return
 </span>        }
@@ -19087,7 +19114,7 @@ func realPath(fname string) string {
         if d, err := filepath.EvalSymlinks(dir); err == nil </span>{
                 <span class="cov8" title="1">return filepath.Join(d, base)
 </span>        }
-        <span class="cov0" title="0">return fname</span>
+        <span class="cov8" title="1">return fname</span>
 }
 
 // fileAffected returns whether the given file may have been changed
@@ -21241,7 +21268,7 @@ func (ls *LangService) receiveDiags(fd lang.FileDiags) {
                 <span class="cov8" title="1">ls.cv.AsyncLock()
                 ln = ls.cv.GetOpenFile(fd.Filename)
                 if ln == nil </span>{ // only for the Problems tab
-                        <span class="cov0" title="0">ls.updateProblems(false)
+                        <span class="cov8" title="1">ls.updateProblems(false)
 </span>                }
                 <span class="cov8" title="1">ls.cv.AsyncUnlock()</span>
         } else {
@@ -37894,13 +37921,13 @@ func (ls *Lists) makeListTools(p *tree.Plan) {
 func (ls *Lists) makeItemTools(p *tree.Plan) {
         <span class="cov8" title="1">table := func(f func(tt *core.TreeTable, idx int)) func(e events.Event) </span>{
                 <span class="cov8" title="1">return func(e events.Event) </span>{
-                        <span class="cov0" title="0">if tt := ls.table; tt != nil </span>{
-                                <span class="cov0" title="0">f(tt, tt.SelectedIndex)
+                        <span class="cov8" title="1">if tt := ls.table; tt != nil </span>{
+                                <span class="cov8" title="1">f(tt, tt.SelectedIndex)
 </span>                        }
                 }
         }
         <span class="cov8" title="1">tree.Add(p, func(w *core.Button) </span>{
-                <span class="cov8" title="1">w.SetText("Add item").SetIcon(icons.Add).SetKey(keymap.InsertAfter).
+                <span class="cov8" title="1">w.SetIcon(icons.Add).SetKey(keymap.InsertAfter).
                         SetTooltip("Add an item after the selected one, or at the end")
                 w.OnClick(table(func(tt *core.TreeTable, idx int) </span>{
                         <span class="cov0" title="0">if idx &lt; 0 </span>{
@@ -37911,12 +37938,21 @@ func (ls *Lists) makeItemTools(p *tree.Plan) {
                 }))
         })
         <span class="cov8" title="1">tree.Add(p, func(w *core.Button) </span>{
-                <span class="cov8" title="1">w.SetText("Add sub-item").SetIcon(icons.SubdirectoryArrowRight).SetKey(keymap.InsertChild).
-                        SetTooltip("Add an item in the selected one, such as an item in a category")
+                <span class="cov8" title="1">w.SetText("sub").SetIcon(icons.Add).SetKey(keymap.InsertChild).
+                        SetTooltip("Add a sub-item in the selected item, such as an item in a category")
                 w.OnClick(table(func(tt *core.TreeTable, idx int) </span>{
                         <span class="cov0" title="0">tt.AddChild(idx)
 </span>                }))
         })
+        <span class="cov8" title="1">tree.Add(p, func(w *core.Button) </span>{
+                // no key: the delete key edits the text of an item
+                <span class="cov8" title="1">w.SetIcon(icons.Delete).
+                        SetTooltip("Delete the selected items, with the items in them")
+                w.OnClick(table(func(tt *core.TreeTable, idx int) </span>{
+                        <span class="cov8" title="1">tt.DeleteSelected()
+</span>                }))
+        })
+        <span class="cov8" title="1">tree.Add(p, func(w *core.Separator) </span>{<span class="cov8" title="1"></span>})
         <span class="cov8" title="1">tree.Add(p, func(w *core.Button) </span>{
                 <span class="cov8" title="1">w.SetIcon(icons.FormatIndentIncrease).SetShortcut(key.Chord("Command+]").PlatformChord()).
                         SetTooltip("Indent: move the selected items into the item before them")
