@@ -169,7 +169,7 @@
 				
 				<option value="file56">cogentcore.org/cogent/code/commandbufs.go (78.2%)</option>
 				
-				<option value="file57">cogentcore.org/cogent/code/commandsmenu.go (75.3%)</option>
+				<option value="file57">cogentcore.org/cogent/code/commandsmenu.go (76.3%)</option>
 				
 				<option value="file58">cogentcore.org/cogent/code/console.go (0.0%)</option>
 				
@@ -201,7 +201,7 @@
 				
 				<option value="file72">cogentcore.org/cogent/code/languages.go (53.3%)</option>
 				
-				<option value="file73">cogentcore.org/cogent/code/lsp.go (76.1%)</option>
+				<option value="file73">cogentcore.org/cogent/code/lsp.go (75.9%)</option>
 				
 				<option value="file74">cogentcore.org/cogent/code/lsp/backend.go (82.8%)</option>
 				
@@ -253,7 +253,7 @@
 				
 				<option value="file98">cogentcore.org/cogent/code/symbolspanel.go (69.9%)</option>
 				
-				<option value="file99">cogentcore.org/cogent/code/terminal.go (75.0%)</option>
+				<option value="file99">cogentcore.org/cogent/code/terminal.go (74.4%)</option>
 				
 				<option value="file100">cogentcore.org/cogent/code/texteditor.go (45.3%)</option>
 				
@@ -403,7 +403,7 @@
 				
 				<option value="file173">cogentcore.org/cogent/web/script/dom.go (90.7%)</option>
 				
-				<option value="file174">cogentcore.org/cogent/web/script/engine.go (93.9%)</option>
+				<option value="file174">cogentcore.org/cogent/web/script/engine.go (94.1%)</option>
 				
 				<option value="file175">cogentcore.org/cogent/web/script/frames.go (85.5%)</option>
 				
@@ -16050,7 +16050,7 @@ func (cv *Code) runCommandOutput(cmdline, dir string, done func()) {
                         err = cmd.Wait()
 </span>                }
                 <span class="cov8" title="1">if !cv.AsyncLockIfShown() </span>{
-                        <span class="cov8" title="1">return
+                        <span class="cov0" title="0">return
 </span>                }
                 <span class="cov8" title="1">defer cv.AsyncUnlock()
                 cv.RunningCmds.DeleteByName(name)
@@ -16086,14 +16086,14 @@ func (cv *Code) commandStatus(name string, buf *lines.Lines, cmdline string, err
         case err == nil:
                 <span class="cov8" title="1">status.AddSpan(&amp;bold, []rune(" successful")).AddSpan(sty, when)</span>
         case ok:
-                <span class="cov0" title="0">status.AddSpan(&amp;bold, []rune(" failed")).AddSpan(sty, when).AddSpan(sty, []rune(" with error: "+ee.Error()))</span>
+                <span class="cov8" title="1">status.AddSpan(&amp;bold, []rune(" failed")).AddSpan(sty, when).AddSpan(sty, []rune(" with error: "+ee.Error()))</span>
         default:
                 <span class="cov0" title="0">status.AddSpan(&amp;bold, []rune(" exec error")).AddSpan(sty, when).AddSpan(sty, []rune(" error: "+err.Error()))</span>
         }
         <span class="cov8" title="1">buf.SetReadOnly(true)
         buf.AppendTextMarkup([][]rune{{}, status.Join()}, []rich.Text{rich.NewText(sty, nil), status})
         if err != nil </span>{
-                <span class="cov0" title="0">cv.SelectTabByName(name)
+                <span class="cov8" title="1">cv.SelectTabByName(name)
 </span>        }
         <span class="cov8" title="1">cv.SetStatus(string(status.Join()))</span>
 }
@@ -21214,8 +21214,8 @@ func (ls *LangService) consumeEvents() {
                 case &lt;-ls.quit:
                         <span class="cov8" title="1">return</span>
                 case fe, ok := &lt;-ls.lspB.AppliedEdits():
-                        <span class="cov8" title="1">if !ok </span>{
-                                <span class="cov8" title="1">return
+                        <span class="cov0" title="0">if !ok </span>{
+                                <span class="cov0" title="0">return
 </span>                        }
                         // edits are already applied to the buffers and files by the
                         // backend; here we only refresh the affected views:
@@ -21224,7 +21224,7 @@ func (ls *LangService) consumeEvents() {
                         ls.cv.AsyncUnlock()</span>
                 case fd, ok := &lt;-ls.lspB.Diagnostics():
                         <span class="cov8" title="1">if !ok </span>{
-                                <span class="cov0" title="0">return
+                                <span class="cov8" title="1">return
 </span>                        }
                         <span class="cov8" title="1">ls.receiveDiags(fd)</span>
                 }
@@ -32817,7 +32817,7 @@ func (cv *Code) cdDefaultTerminal() {
         <span class="cov8" title="1">if tm.IsRunning() </span>{
                 <span class="cov8" title="1">tm.Cd(string(cv.ProjectRoot))
 </span>        } else {
-                <span class="cov8" title="1">tm.SetDir(string(cv.ProjectRoot))
+                <span class="cov0" title="0">tm.SetDir(string(cv.ProjectRoot))
 </span>        }
 }
 
@@ -51777,7 +51777,7 @@ func (e *Engine) releaseIdleLock() {
         defer e.lockMu.Unlock()
         e.lockTimer = nil
         if !e.taskLocked || e.lockUses &gt; 0 || e.taskUnlock == nil </span>{
-                <span class="cov0" title="0">return
+                <span class="cov8" title="1">return
 </span>        }
         <span class="cov8" title="1">if idle := time.Since(e.lockUsed); idle &lt; lockIdle </span>{
                 <span class="cov8" title="1">e.lockTimer = time.AfterFunc(lockIdle-idle, e.releaseIdleLock)
