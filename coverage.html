@@ -95,7 +95,7 @@
 				
 				<option value="file19">cogentcore.org/cogent/canvas/paint.go (87.6%)</option>
 				
-				<option value="file20">cogentcore.org/cogent/canvas/path.go (85.4%)</option>
+				<option value="file20">cogentcore.org/cogent/canvas/path.go (86.1%)</option>
 				
 				<option value="file21">cogentcore.org/cogent/canvas/physize.go (100.0%)</option>
 				
@@ -107,9 +107,9 @@
 				
 				<option value="file25">cogentcore.org/cogent/canvas/shapes.go (71.7%)</option>
 				
-				<option value="file26">cogentcore.org/cogent/canvas/sprites.go (96.0%)</option>
+				<option value="file26">cogentcore.org/cogent/canvas/sprites.go (96.5%)</option>
 				
-				<option value="file27">cogentcore.org/cogent/canvas/svg.go (85.4%)</option>
+				<option value="file27">cogentcore.org/cogent/canvas/svg.go (85.9%)</option>
 				
 				<option value="file28">cogentcore.org/cogent/canvas/text.go (93.7%)</option>
 				
@@ -169,7 +169,7 @@
 				
 				<option value="file56">cogentcore.org/cogent/code/commandbufs.go (78.2%)</option>
 				
-				<option value="file57">cogentcore.org/cogent/code/commandsmenu.go (75.3%)</option>
+				<option value="file57">cogentcore.org/cogent/code/commandsmenu.go (76.3%)</option>
 				
 				<option value="file58">cogentcore.org/cogent/code/console.go (0.0%)</option>
 				
@@ -201,9 +201,9 @@
 				
 				<option value="file72">cogentcore.org/cogent/code/languages.go (53.3%)</option>
 				
-				<option value="file73">cogentcore.org/cogent/code/lsp.go (75.6%)</option>
+				<option value="file73">cogentcore.org/cogent/code/lsp.go (75.9%)</option>
 				
-				<option value="file74">cogentcore.org/cogent/code/lsp/backend.go (82.8%)</option>
+				<option value="file74">cogentcore.org/cogent/code/lsp/backend.go (83.1%)</option>
 				
 				<option value="file75">cogentcore.org/cogent/code/lsp/complete.go (89.8%)</option>
 				
@@ -235,7 +235,7 @@
 				
 				<option value="file89">cogentcore.org/cogent/code/lsppanels.go (79.8%)</option>
 				
-				<option value="file90">cogentcore.org/cogent/code/lspview.go (80.0%)</option>
+				<option value="file90">cogentcore.org/cogent/code/lspview.go (80.5%)</option>
 				
 				<option value="file91">cogentcore.org/cogent/code/menusymbols.go (80.6%)</option>
 				
@@ -253,7 +253,7 @@
 				
 				<option value="file98">cogentcore.org/cogent/code/symbolspanel.go (69.9%)</option>
 				
-				<option value="file99">cogentcore.org/cogent/code/terminal.go (75.0%)</option>
+				<option value="file99">cogentcore.org/cogent/code/terminal.go (74.4%)</option>
 				
 				<option value="file100">cogentcore.org/cogent/code/texteditor.go (45.3%)</option>
 				
@@ -277,7 +277,7 @@
 				
 				<option value="file110">cogentcore.org/cogent/files/dirtable_dnd.go (63.2%)</option>
 				
-				<option value="file111">cogentcore.org/cogent/files/dirwatch_fswatcher.go (85.7%)</option>
+				<option value="file111">cogentcore.org/cogent/files/dirwatch_fswatcher.go (90.5%)</option>
 				
 				<option value="file112">cogentcore.org/cogent/files/favorites.go (94.5%)</option>
 				
@@ -407,7 +407,7 @@
 				
 				<option value="file175">cogentcore.org/cogent/web/script/dom.go (90.7%)</option>
 				
-				<option value="file176">cogentcore.org/cogent/web/script/engine.go (93.9%)</option>
+				<option value="file176">cogentcore.org/cogent/web/script/engine.go (94.1%)</option>
 				
 				<option value="file177">cogentcore.org/cogent/web/script/frames.go (85.5%)</option>
 				
@@ -6601,7 +6601,7 @@ func (sv *SVG) UpdateNodeSprites() {
                                 sv.NeedsRender()
 </span>                        })
                         <span class="cov8" title="1">sp.On(events.MouseLeave, func(e events.Event) </span>{
-                                <span class="cov0" title="0">es.NodeHover = -1
+                                <span class="cov8" title="1">es.NodeHover = -1
                                 e.SetHandled()
                                 sv.NeedsRender()
 </span>                        })
@@ -8890,7 +8890,7 @@ func (sv *SVG) DrawSpriteNodePoint(es *EditState, sp *core.Sprite, bbtyp Sprites
                 case es.NodeIsSelected(idx):
                         <span class="cov8" title="1">pc.Fill.Color = colors.Scheme.Primary.Base</span>
                 case es.NodeHover == idx:
-                        <span class="cov0" title="0">pc.Fill.Color = colors.Scheme.Select.Container</span>
+                        <span class="cov8" title="1">pc.Fill.Color = colors.Scheme.Select.Container</span>
                 default:
                         <span class="cov8" title="1">pc.Fill.Color = nil</span>
                 }
@@ -9352,10 +9352,10 @@ func (sv *SVG) Init() {
 </span>                }
                 <span class="cov8" title="1">itm := es.FirstSelected()
                 if itm == nil </span>{
-                        <span class="cov0" title="0">itm = sv.SelectContainsPoint(e.Pos(), false, true) // not leavesonly, yes exclude existing sels
+                        <span class="cov8" title="1">itm = sv.SelectContainsPoint(e.Pos(), false, true) // not leavesonly, yes exclude existing sels
 </span>                }
                 <span class="cov8" title="1">if itm == nil </span>{
-                        <span class="cov0" title="0">return
+                        <span class="cov8" title="1">return
 </span>                }
                 <span class="cov8" title="1">sv.EditNode(itm)
                 sv.Canvas.SelectNodeInTree(itm, events.SelectOne)</span>
@@ -16064,7 +16064,7 @@ func (cv *Code) runCommandOutput(cmdline, dir string, done func()) {
                         err = cmd.Wait()
 </span>                }
                 <span class="cov8" title="1">if !cv.AsyncLockIfShown() </span>{
-                        <span class="cov8" title="1">return
+                        <span class="cov0" title="0">return
 </span>                }
                 <span class="cov8" title="1">defer cv.AsyncUnlock()
                 cv.RunningCmds.DeleteByName(name)
@@ -16100,14 +16100,14 @@ func (cv *Code) commandStatus(name string, buf *lines.Lines, cmdline string, err
         case err == nil:
                 <span class="cov8" title="1">status.AddSpan(&amp;bold, []rune(" successful")).AddSpan(sty, when)</span>
         case ok:
-                <span class="cov0" title="0">status.AddSpan(&amp;bold, []rune(" failed")).AddSpan(sty, when).AddSpan(sty, []rune(" with error: "+ee.Error()))</span>
+                <span class="cov8" title="1">status.AddSpan(&amp;bold, []rune(" failed")).AddSpan(sty, when).AddSpan(sty, []rune(" with error: "+ee.Error()))</span>
         default:
                 <span class="cov0" title="0">status.AddSpan(&amp;bold, []rune(" exec error")).AddSpan(sty, when).AddSpan(sty, []rune(" error: "+err.Error()))</span>
         }
         <span class="cov8" title="1">buf.SetReadOnly(true)
         buf.AppendTextMarkup([][]rune{{}, status.Join()}, []rich.Text{rich.NewText(sty, nil), status})
         if err != nil </span>{
-                <span class="cov0" title="0">cv.SelectTabByName(name)
+                <span class="cov8" title="1">cv.SelectTabByName(name)
 </span>        }
         <span class="cov8" title="1">cv.SetStatus(string(status.Join()))</span>
 }
@@ -21288,7 +21288,7 @@ func (ls *LangService) receiveDiags(fd lang.FileDiags) {
                 <span class="cov8" title="1">ls.cv.AsyncLock()
                 ln = ls.cv.GetOpenFile(fd.Filename)
                 if ln == nil </span>{ // only for the Problems tab
-                        <span class="cov0" title="0">ls.updateProblems(false)
+                        <span class="cov8" title="1">ls.updateProblems(false)
 </span>                }
                 <span class="cov8" title="1">ls.cv.AsyncUnlock()</span>
         } else {
@@ -22340,7 +22340,7 @@ func regionFromLSP(ln *lines.Lines, r Range) textpos.Region {
         <span class="cov8" title="1">st := posFromLSP(ln, r.Start)
         ed := posFromLSP(ln, r.End)
         if ed.IsLess(st) </span>{
-                <span class="cov0" title="0">ed = st
+                <span class="cov8" title="1">ed = st
 </span>        }
         <span class="cov8" title="1">return textpos.Region{Start: st, End: ed}</span>
 }
@@ -30630,7 +30630,7 @@ func callParen(prefix string) int {
                                 <span class="cov8" title="1">if r == '(' </span>{
                                         <span class="cov8" title="1">return i
 </span>                                }
-                                <span class="cov0" title="0">return -1</span>
+                                <span class="cov8" title="1">return -1</span>
                         }
                         <span class="cov8" title="1">depth--</span>
                 }
@@ -32837,7 +32837,7 @@ func (cv *Code) cdDefaultTerminal() {
         <span class="cov8" title="1">if tm.IsRunning() </span>{
                 <span class="cov8" title="1">tm.Cd(string(cv.ProjectRoot))
 </span>        } else {
-                <span class="cov8" title="1">tm.SetDir(string(cv.ProjectRoot))
+                <span class="cov0" title="0">tm.SetDir(string(cv.ProjectRoot))
 </span>        }
 }
 
@@ -35588,7 +35588,7 @@ func watchDir(ctx context.Context, dir string, changed func()) error {
 </span>        }
         <span class="cov8" title="1">go func() </span>{
                 <span class="cov8" title="1">if err := w.Watch(ctx); err != nil </span>{
-                        <span class="cov0" title="0">slog.Error("Files: file watcher failed", "Dir", dir, "Error", err)
+                        <span class="cov8" title="1">slog.Error("Files: file watcher failed", "Dir", dir, "Error", err)
 </span>                }
         }()
         <span class="cov8" title="1">go func() </span>{
@@ -44768,10 +44768,10 @@ func Source() fs.FS {
 // NewSite makes the website in the given body, and returns its content.
 func NewSite(b *core.Body) *content.Content {
         <span class="cov8" title="1">ct := content.NewContent(b)
-        ct.Context.ElementHandlers["cogent-apps"] = func(ctx *htmlcore.Context) bool </span>{
+        ct.Context.AddElementHandler("cogent-apps", func(ctx *htmlcore.Context) bool </span>{
                 <span class="cov8" title="1">appsGrid(ctx)
                 return true
-</span>        }
+</span>        })
         <span class="cov8" title="1">ct.SetSource(Source())
         b.AddTopBar(func(bar *core.Frame) </span>{
                 <span class="cov8" title="1">tb := core.NewToolbar(bar)
@@ -44798,7 +44798,7 @@ func NewSite(b *core.Body) *content.Content {
 // the home page: for each app, its icon and name, which link to the app on
 // the web, its description, and a link to its documentation, if it has any.
 func appsGrid(ctx *htmlcore.Context) {
-        <span class="cov8" title="1">grid := core.NewFrame(ctx.BlockParent)
+        <span class="cov8" title="1">grid := core.NewFrame(ctx.BlockParent())
         grid.Styler(func(s *styles.Style) </span>{
                 <span class="cov8" title="1">s.Wrap = true
                 s.Grow.Set(1, 0)
@@ -45078,7 +45078,7 @@ import (
 // are blocked (as the gray boxes of the ads of nytimes.com, for 20s, until
 // its scripts collapsed them), and the elements that only have them, as
 // the cosmetic filters of content blockers: they are styles of the pages
-// (see htmlcore.Context.Style) with BlockAds. (:haschild is that of
+// (see htmlengine.Context.Style) with BlockAds. (:haschild is that of
 // cascadia, as it has no relative :has, as :has(&gt; x), whose rule would
 // be dropped with the others.)
 const adStyles = `[data-testid="StandardAd"], .place-ad, [id^="dfp-ad-"], [id^="div-gpt-ad"],
@@ -45514,7 +45514,7 @@ type Browser struct {
         OnOpen func() `set:"-" display:"-"`
 
         // PageFunc, if set, is called with the page of each new tab,
-        // as for setting its [htmlcore.Context].
+        // as for setting its [htmlengine.Context].
         PageFunc func(pg *Page) `set:"-" display:"-"`
 
         // pages are the pages of the tabs, in their order.
@@ -46632,7 +46632,7 @@ package web
 import (
         "cogentcore.org/cogent/web/script"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
         "cogentcore.org/core/styles"
         "cogentcore.org/core/tree"
         "golang.org/x/net/html"
@@ -46749,11 +46749,11 @@ func (pg *Page) attachFrames(content *core.Frame) (opens []func()) {
 // frameSource returns the absolute URL of the page of the given iframe
 // element, or "" for none (as about:blank).
 func (pg *Page) frameSource(n *html.Node) string {
-        <span class="cov8" title="1">src := htmlcore.GetAttr(n, "src")
+        <span class="cov8" title="1">src := htmlengine.GetAttr(n, "src")
         if src == "" || src == "about:blank" </span>{
                 <span class="cov8" title="1">return ""
 </span>        }
-        <span class="cov8" title="1">u, err := htmlcore.ParseRelativeURL(src, pg.Context.PageURL)
+        <span class="cov8" title="1">u, err := htmlengine.ParseRelativeURL(src, pg.Context.PageURL)
         if err != nil || (u.Scheme != "http" &amp;&amp; u.Scheme != "https") </span>{
                 <span class="cov0" title="0">return "" // (javascript: and data: URLs are not opened)
 </span>        }
@@ -46767,7 +46767,7 @@ func (pg *Page) newFrame(n *html.Node) *Page {
         fp.frame = &amp;frame{parent: pg, node: n}
         fp.Styler(func(s *styles.Style) </span>{
                 <span class="cov8" title="1">s.Overflow.Set(styles.OverflowAuto) // it scrolls in its frame
-                if strings.EqualFold(strings.TrimSpace(htmlcore.GetAttr(n, "scrolling")), "no") </span>{
+                if strings.EqualFold(strings.TrimSpace(htmlengine.GetAttr(n, "scrolling")), "no") </span>{
                         <span class="cov8" title="1">s.Overflow.Set(styles.OverflowHidden)
 </span>                }
         })
@@ -46903,7 +46903,7 @@ func (pg *Page) namedFrame(name string) *Page {
 
 // nameAttr returns the name attribute of the given element.
 func nameAttr(n *html.Node) string {
-        <span class="cov8" title="1">return htmlcore.GetAttr(n, "name")
+        <span class="cov8" title="1">return htmlengine.GetAttr(n, "name")
 </span>}
 </pre>
 		
@@ -46920,7 +46920,7 @@ import (
         "strings"
         "time"
 
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
 )
 
 // cookies are the cookies of the pages of the app, shared by its pages:
@@ -46953,7 +46953,7 @@ func withCookies(get func(url string) (*http.Response, error)) func(url string) 
 }
 
 // doRequest makes the given request with the [httpClient], with the
-// headers of browsers ([htmlcore.SetRequestHeaders]), and with the given body, if not nil.
+// headers of browsers ([htmlengine.SetRequestHeaders]), and with the given body, if not nil.
 func doRequest(method, url string, post *postRequest) (*http.Response, error) {
         <span class="cov8" title="1">var body *bytes.Reader
         if post != nil </span>{
@@ -46965,7 +46965,7 @@ func doRequest(method, url string, post *postRequest) (*http.Response, error) {
         if err != nil </span>{
                 <span class="cov0" title="0">return nil, err
 </span>        }
-        <span class="cov8" title="1">htmlcore.SetRequestHeaders(req)
+        <span class="cov8" title="1">htmlengine.SetRequestHeaders(req)
         if post != nil </span>{
                 <span class="cov8" title="1">req.Header.Set("Content-Type", post.contentType)
 </span>        }
@@ -46979,10 +46979,10 @@ func postPage(url string, post *postRequest) (*http.Response, error) {
 </span>}
 
 // getPage gets the page of the given URL with the given context (see
-// [pageResponse]), and other URLs (as data: URLs) as [htmlcore.Get] does.
-func getPage(ctx *htmlcore.Context, url string) (*http.Response, error) {
+// [pageResponse]), and other URLs (as data: URLs) as [htmlengine.Get] does.
+func getPage(ctx *htmlengine.Context, url string) (*http.Response, error) {
         <span class="cov8" title="1">if !strings.HasPrefix(url, "http:") &amp;&amp; !strings.HasPrefix(url, "https:") </span>{
-                <span class="cov8" title="1">return htmlcore.Get(ctx, url)
+                <span class="cov8" title="1">return htmlengine.Get(ctx, url)
 </span>        }
         <span class="cov8" title="1">return pageResponse(ctx.GetURL(url))</span>
 }
@@ -47038,7 +47038,7 @@ import (
         "cogentcore.org/core/core"
         "cogentcore.org/core/events"
         "cogentcore.org/core/events/key"
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
         "cogentcore.org/core/icons"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
@@ -47058,9 +47058,9 @@ type Page struct {
         // which is before the end of it after going back.
         Current int `set:"-"`
 
-        // Context has the settings of the [htmlcore.Context] that each page is
-        // read with (a new one for each page, made by [htmlcore.Context.NewPage]).
-        Context *htmlcore.Context `set:"-"`
+        // Context has the settings of the [htmlengine.Context] that each page is
+        // read with (a new one for each page, made by [htmlengine.Context.NewPage]).
+        Context *htmlengine.Context `set:"-"`
 
         // OpenNewTab, if set, opens the given (absolute) URL in a new tab, for
         // links that are clicked with the meta or control key.
@@ -47109,7 +47109,7 @@ type Page struct {
         checkedWidth float32
 
         // checkedHeight is the last height of the viewport that was checked,
-        // for pages that use it (see [htmlcore.Context.ViewportHeightUsed]).
+        // for pages that use it (see [htmlengine.Context.ViewportHeightUsed]).
         checkedHeight float32
         mediaTimer    *time.Timer
 
@@ -47174,7 +47174,7 @@ type Page struct {
 // pageMedia is what is needed to read a page that is shown again for
 // another width of its viewport: its context, HTML and resources.
 type pageMedia struct {
-        ctx   *htmlcore.Context
+        ctx   *htmlengine.Context
         html  []byte
         url   string // the final URL of the page
         cache *resourceCache
@@ -47200,7 +47200,7 @@ func (pg *Page) ScrollChanged(d math32.Dims, sb *core.Slider) {
 
 func (pg *Page) Init() {
         <span class="cov8" title="1">pg.Frame.Init()
-        pg.Context = htmlcore.NewContext()
+        pg.Context = htmlengine.NewContext()
         pg.Context.GetURL = withCookies(pg.Context.GetURL)
         pg.Context.OpenURL = pg.OpenURL
         pg.Context.PostURL = pg.postURL
@@ -47268,7 +47268,7 @@ func (pg *Page) OpenURL(url string, e events.Event) {
         // as in browsers
         <span class="cov8" title="1">if e != nil &amp;&amp; pg.OpenNewTab != nil &amp;&amp; e.HasAnyModifier(key.Meta, key.Control) </span>{
                 <span class="cov8" title="1">if cur := pg.currentURL(); cur != "" </span>{
-                        <span class="cov8" title="1">if u, err := htmlcore.ParseRelativeURL(url, cur); err == nil </span>{
+                        <span class="cov8" title="1">if u, err := htmlengine.ParseRelativeURL(url, cur); err == nil </span>{
                                 <span class="cov8" title="1">url = u.String()
 </span>                        }
                 }
@@ -47277,7 +47277,7 @@ func (pg *Page) OpenURL(url string, e events.Event) {
         }
         // a link to a fragment of the page that is shown scrolls to it
         <span class="cov8" title="1">if cur := pg.currentURL(); cur != "" &amp;&amp; pg.loading == "" </span>{
-                <span class="cov8" title="1">if u, err := htmlcore.ParseRelativeURL(url, cur); err == nil &amp;&amp; u.Fragment != "" </span>{
+                <span class="cov8" title="1">if u, err := htmlengine.ParseRelativeURL(url, cur); err == nil &amp;&amp; u.Fragment != "" </span>{
                         <span class="cov8" title="1">c, err := neturl.Parse(cur)
                         if err == nil &amp;&amp; u.Scheme == c.Scheme &amp;&amp; u.Host == c.Host &amp;&amp; u.Path == c.Path &amp;&amp; u.RawQuery == c.RawQuery </span>{
                                 <span class="cov8" title="1">pg.History = append(pg.History[:min(pg.Current+1, len(pg.History))], u.String())
@@ -47468,7 +47468,7 @@ func (pg *Page) openPost(url string, post *postRequest, mode historyMode, index,
         // resolved first, for the settings of its site (as its zoom, which the
         // pages of lobste.rs opened from its links did not have) and history
         <span class="cov8" title="1">if cur := pg.currentURL(); cur != "" </span>{
-                <span class="cov8" title="1">if u, err := htmlcore.ParseRelativeURL(url, cur); err == nil </span>{
+                <span class="cov8" title="1">if u, err := htmlengine.ParseRelativeURL(url, cur); err == nil </span>{
                         <span class="cov8" title="1">url = u.String()
 </span>                }
         }
@@ -47489,7 +47489,7 @@ func (pg *Page) openPost(url string, post *postRequest, mode historyMode, index,
         ctx.MediaHeight = pg.viewportHeight()
         ctx.MediaWidth = pg.viewportWidth()
         if ctx.MediaWidth &lt;= 0 </span>{ // before the page has a size, as it is read in another goroutine
-                <span class="cov8" title="1">ctx.MediaWidth = htmlcore.ScreenMediaWidth() / pg.zoomFactor()
+                <span class="cov8" title="1">ctx.MediaWidth = htmlengine.ScreenMediaWidth() / pg.zoomFactor()
 </span>        }
         <span class="cov8" title="1">scripts := pg.Scripts
         cache := &amp;resourceCache{get: ctx.GetURL}
@@ -47531,7 +47531,7 @@ func (pg *Page) openPost(url string, post *postRequest, mode historyMode, index,
                                 <span class="cov8" title="1">if doc, perr := html.Parse(bytes.NewReader(page)); perr == nil </span>{
                                         <span class="cov8" title="1">prefetch(ctx.PrefetchURLs(doc), ctx.GetURL, ctx.WebFonts, ctx.ImageCache, canceled)
 </span>                                }
-                                <span class="cov8" title="1">err = htmlcore.ReadHTML(ctx, content, bytes.NewReader(page))</span>
+                                <span class="cov8" title="1">err = htmlengine.ReadHTML(ctx, content, bytes.NewReader(page))</span>
                         }
                         <span class="cov8" title="1">if err == nil &amp;&amp; !canceled() </span>{
                                 <span class="cov8" title="1">pg.preLayoutContent(content)
@@ -47560,7 +47560,7 @@ func (pg *Page) openPost(url string, post *postRequest, mode historyMode, index,
                 // a page that redirects (as to a version for browsers without
                 // JavaScript) is replaced by the page that it redirects to
                 <span class="cov8" title="1">if ref := ctx.RefreshURL; ref != "" &amp;&amp; redirects &lt; maxRedirects </span>{
-                        <span class="cov0" title="0">if u, err := htmlcore.ParseRelativeURL(ref, final); err == nil &amp;&amp; u.String() != final </span>{
+                        <span class="cov0" title="0">if u, err := htmlengine.ParseRelativeURL(ref, final); err == nil &amp;&amp; u.String() != final </span>{
                                 <span class="cov0" title="0">pg.open(u.String(), mode, index, redirects+1)
                                 return
 </span>                        }
@@ -47770,7 +47770,7 @@ func (pg *Page) checkMedia() {
 </span>        }
         <span class="cov8" title="1">pg.stopMediaTimer() // for an earlier size
 </span>        // (with the styles of its context locked, which its scripts may be
-        // changing; see htmlcore.Context.PrepareReread)
+        // changing; see htmlengine.Context.PrepareReread)
         <span class="cov8" title="1">m.ctx.LockStyles()
         heightUsed := m.ctx.ViewportHeightUsed() &amp;&amp; pg.checkedHeight &gt; 0 &amp;&amp; math32.Abs(pg.checkedHeight-m.ctx.MediaHeight) &gt;= 1
         changed := m.ctx.MediaChanged(pg.checkedWidth)
@@ -47866,7 +47866,7 @@ func (pg *Page) readMedia(m *pageMedia, width float32) {
         go func() </span>{
                 <span class="cov8" title="1">defer pg.loads.Done()
                 content := newPageContent()
-                err := htmlcore.ReadHTML(ctx, content, bytes.NewReader(m.html))
+                err := htmlengine.ReadHTML(ctx, content, bytes.NewReader(m.html))
                 if canceled() || err != nil </span>{
                         <span class="cov0" title="0">return
 </span>                }
@@ -48140,7 +48140,7 @@ func LocationURL(loc string) string {
 // viewportHeight returns the height of the viewport of the page in CSS
 // px: of the frame that it scrolls in (as the tab of a browser, or the box
 // of an iframe), or 0 if it does not have one yet, as for the percentage
-// heights of the viewport and vh lengths ([htmlcore.Context.MediaHeight]),
+// heights of the viewport and vh lengths ([htmlengine.Context.MediaHeight]),
 // which were otherwise of the window, with the toolbar and tabs, so that
 // the footer of google.com was below the bottom of the page, which
 // always had a scrollbar.
@@ -48174,10 +48174,10 @@ func (pg *Page) viewportWidth() float32 {
                                 <span class="cov8" title="1">return w / dp
 </span>                        }
                 }
-                <span class="cov8" title="1">if w, err := strconv.Atoi(strings.TrimSpace(htmlcore.GetAttr(pg.frame.node, "width"))); err == nil &amp;&amp; w &gt; 0 </span>{
+                <span class="cov8" title="1">if w, err := strconv.Atoi(strings.TrimSpace(htmlengine.GetAttr(pg.frame.node, "width"))); err == nil &amp;&amp; w &gt; 0 </span>{
                         <span class="cov8" title="1">return float32(w)
 </span>                }
-                <span class="cov8" title="1">return htmlcore.IframeDefaultWidth</span>
+                <span class="cov8" title="1">return htmlengine.IframeDefaultWidth</span>
         }
         <span class="cov8" title="1">if w := pg.Geom.Size.Alloc.Content.X; w &gt; 0 &amp;&amp; dp &gt; 0 </span>{
                 <span class="cov8" title="1">if fr := core.AsFrame(pg.Parent); fr != nil &amp;&amp; fr.HasScroll[math32.Y] </span>{
@@ -48260,7 +48260,8 @@ import (
         "cogentcore.org/core/cursors"
         "cogentcore.org/core/events"
         "cogentcore.org/core/events/key"
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/css"
+        "cogentcore.org/core/htmlcore/htmlengine"
         "cogentcore.org/core/keymap"
         "cogentcore.org/core/math32"
         "cogentcore.org/core/styles"
@@ -48292,10 +48293,10 @@ type pageScripts struct {
 
         // base is the context that the page was first read with, whose
         // settings each reading of the document starts from.
-        base *htmlcore.Context
+        base *htmlengine.Context
 
         // ctx is the context that the document was last read with.
-        ctx *htmlcore.Context
+        ctx *htmlengine.Context
 
         // width is the width of the viewport that the document is read for.
         width float32
@@ -48318,7 +48319,7 @@ type pageScripts struct {
 
         // hoverSet has the elements that the mouse is over (the hovered
         // element and those it is in) for the :hover selectors of the page
-        // (see [htmlcore.Context.Hovered]), only used in the tasks of the
+        // (see [htmlengine.Context.Hovered]), only used in the tasks of the
         // engine (as the reading of the page).
         hoverSet map[*html.Node]bool
 
@@ -48364,7 +48365,7 @@ type loadTimes struct {
 
 // newPageScripts returns the scripts of the given parsed document of the
 // page, which was gotten with the given context, for the given final URL.
-func (pg *Page) newPageScripts(ctx *htmlcore.Context, doc *html.Node, final, openedBy string, start time.Time) (*pageScripts, error) {
+func (pg *Page) newPageScripts(ctx *htmlengine.Context, doc *html.Node, final, openedBy string, start time.Time) (*pageScripts, error) {
         <span class="cov8" title="1">ps := &amp;pageScripts{pg: pg, doc: doc, base: ctx, width: ctx.MediaWidth, height: ctx.MediaHeight, start: start}
         e, err := script.New(doc, script.Options{
                 PageURL:       final,
@@ -48411,7 +48412,7 @@ func (pg *Page) newPageScripts(ctx *htmlcore.Context, doc *html.Node, final, ope
 }
 
 // context returns the context that the document was last read with.
-func (ps *pageScripts) context() *htmlcore.Context {
+func (ps *pageScripts) context() *htmlengine.Context {
         <span class="cov8" title="1">if ps.ctx != nil </span>{
                 <span class="cov8" title="1">return ps.ctx
 </span>        }
@@ -48449,7 +48450,7 @@ func (ps *pageScripts) read() (*core.Frame, error) {
                 <span class="cov8" title="1">if _, _, checked, ok := ps.engine.ControlState(n); ok </span>{
                         <span class="cov8" title="1">return checked
 </span>                }
-                <span class="cov8" title="1">return htmlcore.HasAttr(n, "checked")</span>
+                <span class="cov8" title="1">return htmlengine.HasAttr(n, "checked")</span>
         }
         <span class="cov8" title="1">ctx.Hovered = func(n *html.Node) bool </span>{ <span class="cov8" title="1">return ps.hoverSet[n] }</span>
         // the children of shadow hosts that are in no slot are not rendered
@@ -48485,7 +48486,7 @@ func (ps *pageScripts) read() (*core.Frame, error) {
         // times that npr.org was read again as it loaded)
         <span class="cov8" title="1">ctx.ReuseStyles(ps.ctx)
         content := newPageContent()
-        err := htmlcore.ReadDocument(ctx, content, ps.doc)
+        err := htmlengine.ReadDocument(ctx, content, ps.doc)
         ps.ctx = ctx
         ps.widgets = nil
         ps.laidOut = false
@@ -48547,11 +48548,11 @@ func (ps *pageScripts) render() func() {
                 scrolls := map[*html.Node]math32.Vector2{}
                 for cw, cwb := range pg.AllWidgets() </span>{
                         <span class="cov8" title="1">if cwb.StateIs(states.Focused) </span>{
-                                <span class="cov0" title="0">focused = htmlcore.NodeOf(cw)
+                                <span class="cov0" title="0">focused = htmlengine.NodeOf(cw)
                                 cursor = focusedCursor(cw)
 </span>                        }
                         <span class="cov8" title="1">if fr := core.AsFrame(cw); fr != nil &amp;&amp; (fr.HasScroll[math32.X] || fr.HasScroll[math32.Y]) &amp;&amp; fr.Geom.Scroll != (math32.Vector2{}) </span>{
-                                <span class="cov0" title="0">if n := htmlcore.NodeOf(cw); n != nil </span>{
+                                <span class="cov0" title="0">if n := htmlengine.NodeOf(cw); n != nil </span>{
                                         <span class="cov0" title="0">scrolls[n] = fr.Geom.Scroll
 </span>                                }
                         }
@@ -48620,7 +48621,7 @@ func (ps *pageScripts) restyle(nodes []*html.Node) func() bool {
                 <span class="cov0" title="0">return nil
 </span>        }
         // the declarations of the elements are found without the lock of the
-        // page (see htmlcore.Context.PrepareRestyle), and the widgets are
+        // page (see htmlengine.Context.PrepareRestyle), and the widgets are
         // styled again with it
         <span class="cov8" title="1">start := time.Now()
         apply := ps.ctx.PrepareRestyle(nodes)
@@ -48705,7 +48706,7 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
                 <span class="cov0" title="0">return nil
 </span>        }
         // the elements are styled and read again into new widgets without the
-        // lock of the page (see htmlcore.Context.PrepareReread), which took as
+        // lock of the page (see htmlengine.Context.PrepareReread), which took as
         // long as a second as the scripts of nytimes.com changed it, in which
         // the app did not respond; they are put in the page with it
         <span class="cov8" title="1">start := time.Now()
@@ -48745,11 +48746,11 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
                 scrolls := map[*html.Node]math32.Vector2{}
                 content.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool </span>{
                         <span class="cov8" title="1">if cwb.StateIs(states.Focused) </span>{
-                                <span class="cov8" title="1">focused, focusedWidget = htmlcore.NodeOf(cw), cw
+                                <span class="cov8" title="1">focused, focusedWidget = htmlengine.NodeOf(cw), cw
                                 cursor = focusedCursor(cw)
 </span>                        }
                         <span class="cov8" title="1">if fr := core.AsFrame(cw); fr != nil &amp;&amp; (fr.HasScroll[math32.X] || fr.HasScroll[math32.Y]) &amp;&amp; fr.Geom.Scroll != (math32.Vector2{}) </span>{
-                                <span class="cov8" title="1">if n := htmlcore.NodeOf(cw); n != nil </span>{
+                                <span class="cov8" title="1">if n := htmlengine.NodeOf(cw); n != nil </span>{
                                         <span class="cov8" title="1">scrolls[n] = fr.Geom.Scroll
 </span>                                }
                         }
@@ -48778,7 +48779,7 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
                         return false
 </span>                }
                 <span class="cov8" title="1">if t := ps.ctx.Title; t != pg.Title &amp;&amp; pg.frame == nil </span>{
-                        // the title that the scripts set (see htmlcore.Context.Reread)
+                        // the title that the scripts set (see htmlengine.Context.Reread)
                         <span class="cov8" title="1">pg.Title = t
                         pg.opened(pg.currentURL())
 </span>                }
@@ -48795,7 +48796,7 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
                 <span class="cov8" title="1">restoreScrolls(content, scrolls)
                 if focused != nil &amp;&amp; focusedWidget.AsTree().This == nil </span>{ // (made new)
                         <span class="cov8" title="1">content.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool </span>{
-                                <span class="cov8" title="1">if htmlcore.NodeOf(cw) == focused </span>{
+                                <span class="cov8" title="1">if htmlengine.NodeOf(cw) == focused </span>{
                                         <span class="cov8" title="1">cwb.SetFocus()
                                         restoreCursor(cw, cursor)
                                         return tree.Break
@@ -48819,7 +48820,7 @@ func (ps *pageScripts) reread(self, children, styled []*html.Node) func() bool {
 // document), as those that close the menus of Wikipedia on clicks outside
 // of them. Its links open as they do.
 func (ps *pageScripts) handleTextClicks(tx *core.Text) {
-        <span class="cov8" title="1">n := htmlcore.NodeOf(tx)
+        <span class="cov8" title="1">n := htmlengine.NodeOf(tx)
         if n == nil || n.Type != html.ElementNode </span>{
                 <span class="cov0" title="0">return
 </span>        }
@@ -48828,7 +48829,7 @@ func (ps *pageScripts) handleTextClicks(tx *core.Text) {
         <span class="cov8" title="1">inLabel := false
         for p := n; p != nil; p = p.Parent </span>{
                 <span class="cov8" title="1">if p.Type == html.ElementNode &amp;&amp; p.Data == "label" </span>{
-                        <span class="cov8" title="1">inLabel = htmlcore.HasAttr(p, "for") || hasDescendant(p, "input")
+                        <span class="cov8" title="1">inLabel = htmlengine.HasAttr(p, "for") || hasDescendant(p, "input")
                         break</span>
                 }
         }
@@ -48839,8 +48840,8 @@ func (ps *pageScripts) handleTextClicks(tx *core.Text) {
         // link of a text and an i element): the click is dispatched to it, and
         // then the link is followed, unless it is prevented
         <span class="cov8" title="1">for a := n; a != nil; a = a.Parent </span>{
-                <span class="cov8" title="1">if a.Type == html.ElementNode &amp;&amp; a.Data == "a" &amp;&amp; htmlcore.HasAttr(a, "href") </span>{
-                        <span class="cov8" title="1">href, link := htmlcore.GetAttr(a, "href"), a
+                <span class="cov8" title="1">if a.Type == html.ElementNode &amp;&amp; a.Data == "a" &amp;&amp; htmlengine.HasAttr(a, "href") </span>{
+                        <span class="cov8" title="1">href, link := htmlengine.GetAttr(a, "href"), a
                         tx.OnClick(func(ev events.Event) </span>{
                                 <span class="cov0" title="0">ev.SetHandled()
                                 ps.openLink(link, href, ev)
@@ -48853,7 +48854,7 @@ func (ps *pageScripts) handleTextClicks(tx *core.Text) {
                 <span class="cov8" title="1">if ps.engine.Closed() </span>{
                         <span class="cov8" title="1">if details != nil </span>{ // the summary opens its details in place
                                 <span class="cov8" title="1">for p := core.AsWidget(tx.Parent); p != nil; p = core.AsWidget(p.Parent) </span>{
-                                        <span class="cov8" title="1">if pn := htmlcore.NodeOf(p.This.(core.Widget)); pn != nil &amp;&amp; pn.Data == "summary" </span>{
+                                        <span class="cov8" title="1">if pn := htmlengine.NodeOf(p.This.(core.Widget)); pn != nil &amp;&amp; pn.Data == "summary" </span>{
                                                 <span class="cov8" title="1">p.Send(events.Click, ev)
                                                 break</span>
                                         }
@@ -48924,7 +48925,7 @@ func (ps *pageScripts) nodeAt(pos image.Point) (deepest *html.Node, framed bool)
                 if _, isFrame := wb.This.(*Page); isFrame </span>{
                         <span class="cov8" title="1">return deepest, true // (of the iframe that it is in)
 </span>                }
-                <span class="cov8" title="1">if n := htmlcore.NodeOf(wb.This.(core.Widget)); n != nil &amp;&amp; n.Type == html.ElementNode &amp;&amp; htmlcore.PseudoElement(n) == "" </span>{
+                <span class="cov8" title="1">if n := htmlengine.NodeOf(wb.This.(core.Widget)); n != nil &amp;&amp; n.Type == html.ElementNode &amp;&amp; htmlengine.PseudoElement(n) == "" </span>{
                         <span class="cov8" title="1">deepest = n
 </span>                }
         }
@@ -49039,7 +49040,7 @@ func restoreScrolls(content *core.Frame, scrolls map[*html.Node]math32.Vector2) 
                 if fr == nil </span>{
                         <span class="cov8" title="1">continue</span>
                 }
-                <span class="cov8" title="1">pos, ok := scrolls[htmlcore.NodeOf(cw)]
+                <span class="cov8" title="1">pos, ok := scrolls[htmlengine.NodeOf(cw)]
                 if !ok </span>{
                         <span class="cov8" title="1">continue</span>
                 }
@@ -49082,7 +49083,7 @@ func (ps *pageScripts) handleWidget(w core.Widget) {
         if !ok || n == nil || n.Type != html.ElementNode </span>{
                 <span class="cov8" title="1">return
 </span>        }
-        <span class="cov8" title="1">if htmlcore.PseudoElement(n) != "" </span>{
+        <span class="cov8" title="1">if htmlengine.PseudoElement(n) != "" </span>{
                 // the clicks on a pseudo-element are those of its element (as the
                 // chevrons of the sidebar of MDN, which took the clicks)
                 <span class="cov0" title="0">return
@@ -49160,7 +49161,7 @@ func (ps *pageScripts) handleWidget(w core.Widget) {
                                 // CSS menus of Wikipedia, which show when a checkbox is
                                 // checked); the page is read again for the radio buttons
                                 // that are unchecked with it
-                                <span class="cov8" title="1">if strings.EqualFold(htmlcore.GetAttr(n, "type"), "checkbox") </span>{
+                                <span class="cov8" title="1">if strings.EqualFold(htmlengine.GetAttr(n, "type"), "checkbox") </span>{
                                         <span class="cov8" title="1">e.StateChanged(n)
 </span>                                } else {
                                         <span class="cov0" title="0">e.Changed()
@@ -49182,7 +49183,7 @@ func (ps *pageScripts) handleWidget(w core.Widget) {
         }
         // a label of a control has the default action of clicking it (as the
         // [-] labels of the comments of lobste.rs, of hidden checkboxes)
-        <span class="cov8" title="1">label := n.Data == "label" &amp;&amp; (htmlcore.HasAttr(n, "for") || hasDescendant(n, "input"))
+        <span class="cov8" title="1">label := n.Data == "label" &amp;&amp; (htmlengine.HasAttr(n, "for") || hasDescendant(n, "input"))
         if n.Data == "a" || n.Data == "summary" || (!label &amp;&amp; !e.HasListener(n, "click")) </span>{
                 // links open through openURL, and summaries dispatch their clicks
                 // through Context.ToggleDetails (once)
@@ -49358,7 +49359,7 @@ func (ps *pageScripts) openURL(url string, ev events.Event) {
 // openLink dispatches a click to the given link element, and then opens
 // the given URL of it (or runs it, for javascript:), unless the click is
 // prevented. It is used for the clicks on links (see
-// [htmlcore.Context.OpenLink]), whose own element gets the click (as the
+// [htmlengine.Context.OpenLink]), whose own element gets the click (as the
 // items of the jump dialog of pkg.go.dev, which close it on their click,
 // not the first link to the same URL in the page).
 func (ps *pageScripts) openLink(link *html.Node, url string, ev events.Event) {
@@ -49383,7 +49384,7 @@ func (ps *pageScripts) openLink(link *html.Node, url string, ev events.Event) {
                         return
 </span>                }
                 // (the attributes in the task, which the scripts may change)
-                <span class="cov8" title="1">href, target := htmlcore.GetAttr(link, "href"), htmlcore.GetAttr(link, "target")
+                <span class="cov8" title="1">href, target := htmlengine.GetAttr(link, "href"), htmlengine.GetAttr(link, "target")
                 ps.onPage(func() </span>{ <span class="cov8" title="1">ps.openLinkURL(url, href, target, ev) }</span>)
         })
 }
@@ -49397,7 +49398,7 @@ func (ps *pageScripts) openLinkURL(url, href, target string, ev events.Event) {
 </span>        // in the page of its target (as _top, of the links of the account
         // menu of Google in a frame)
         <span class="cov8" title="1">if target != "" </span>{
-                <span class="cov8" title="1">if u, err := htmlcore.ParseRelativeURL(url, pg.currentURL()); err == nil </span>{
+                <span class="cov8" title="1">if u, err := htmlengine.ParseRelativeURL(url, pg.currentURL()); err == nil </span>{
                         <span class="cov8" title="1">url = u.String()
 </span>                }
                 <span class="cov8" title="1">tp := pg.targetPage(target)
@@ -49454,7 +49455,7 @@ func (ps *pageScripts) anchorFor(url string) *html.Node {
                                         <span class="cov0" title="0">found = n
                                         return false
 </span>                                }
-                                <span class="cov8" title="1">if u, err := htmlcore.ParseRelativeURL(a.Val, base); err == nil &amp;&amp; u.String() == url </span>{
+                                <span class="cov8" title="1">if u, err := htmlengine.ParseRelativeURL(a.Val, base); err == nil &amp;&amp; u.String() == url </span>{
                                         <span class="cov8" title="1">found = n
                                         return false
 </span>                                }
@@ -49744,11 +49745,11 @@ func (ps *pageScripts) widgetOf(n *html.Node) *core.WidgetBase {
 // load), and then runs its scripts, after which (and as they change it)
 // it is rendered again, with the given change to the history. It returns
 // false if its scripts cannot be run, for the page to be read without them.
-func (pg *Page) openScripts(ctx *htmlcore.Context, page []byte, final string, mode historyMode, index int, cache *resourceCache, canceled func() bool, openedBy string, lt loadTimes) bool {
+func (pg *Page) openScripts(ctx *htmlengine.Context, page []byte, final string, mode historyMode, index int, cache *resourceCache, canceled func() bool, openedBy string, lt loadTimes) bool {
         <span class="cov8" title="1">ctx.Scripting = true
 </span>        // (as the photos of the front page of nytimes.com, which are read
         // again with the page as its scripts change it)
-        <span class="cov8" title="1">ctx.ImageCache = htmlcore.NewImageCache(256 &lt;&lt; 20)
+        <span class="cov8" title="1">ctx.ImageCache = htmlengine.NewImageCache(256 &lt;&lt; 20)
         if Settings.BlockAds &amp;&amp; !strings.Contains(ctx.Style, adStyles) </span>{
                 <span class="cov8" title="1">ctx.Style += adStyles // (the slots of the ads that are blocked)
 </span>        }
@@ -49767,7 +49768,7 @@ func (pg *Page) openScripts(ctx *htmlcore.Context, page []byte, final string, mo
                         <span class="cov0" title="0">time.Sleep(100 * time.Millisecond)</span> // (not shown yet)
                 }
         }
-        <span class="cov8" title="1">doc, err := htmlcore.ParseHTML(ctx, bytes.NewReader(page))
+        <span class="cov8" title="1">doc, err := htmlengine.ParseHTML(ctx, bytes.NewReader(page))
         if err != nil </span>{
                 <span class="cov0" title="0">ctx.Scripting = false
                 return false
@@ -49824,7 +49825,7 @@ func (pg *Page) openScripts(ctx *htmlcore.Context, page []byte, final string, mo
 </span>        }
         // a page that redirects is replaced by the page that it redirects to
         <span class="cov8" title="1">if ref := ps.ctx.RefreshURL; ref != "" </span>{
-                <span class="cov8" title="1">if u, err := htmlcore.ParseRelativeURL(ref, final); err == nil &amp;&amp; u.String() != final </span>{
+                <span class="cov8" title="1">if u, err := htmlengine.ParseRelativeURL(ref, final); err == nil &amp;&amp; u.String() != final </span>{
                         <span class="cov8" title="1">ps.engine.Close()
                         pg.open(u.String(), mode, index, 1)
                         return true
@@ -50070,7 +50071,7 @@ func hostOf(u string) string {
 // new styles at once): transitionrun and transitionstart now, and
 // transitionend when they would end, as pages wait for it (as Google
 // sign-in, to show its next step).
-func (ps *pageScripts) transitions(ts []htmlcore.Transition) {
+func (ps *pageScripts) transitions(ts []css.Transition) {
         <span class="cov8" title="1">e := ps.engine
         for _, t := range ts </span>{
                 <span class="cov8" title="1">props := map[string]any{"propertyName": t.Property, "elapsedTime": 0.0}
@@ -50084,7 +50085,7 @@ func (ps *pageScripts) transitions(ts []htmlcore.Transition) {
 
 // logFallback logs to the verbose console why the given kind of update of
 // the page (a restyle or reread) could not be made, as recorded by the
-// context ([htmlcore.Context.Fallback]), and what is done instead, as
+// context ([htmlengine.Context.Fallback]), and what is done instead, as
 // pages read whole often (as nytimes.com, about 20 times as it loads,
 // whose elements were resized each time) are slow and jumpy.
 func (ps *pageScripts) logFallback(kind, instead string) {
@@ -50102,7 +50103,7 @@ func (ps *pageScripts) logFallback(kind, instead string) {
 // reads that are not in the cache of the page yet in parallel (see
 // [prefetch]), as it is read: the images that scripts add (as the
 // slideshows of npr.org) were gotten one at a time as it was read (8s).
-func (ps *pageScripts) prefetch(ctx *htmlcore.Context) {
+func (ps *pageScripts) prefetch(ctx *htmlengine.Context) {
         <span class="cov8" title="1">prefetch(ctx.PrefetchURLs(ps.doc), ctx.GetURL, ctx.WebFonts, ctx.ImageCache, ps.engine.Closed)
 </span>}
 </pre>
@@ -50119,7 +50120,7 @@ import (
         "strings"
         "sync"
 
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
 )
 
 // prefetchWorkers is the number of resources of a page that are gotten at
@@ -50127,9 +50128,9 @@ import (
 const prefetchWorkers = 24
 
 // prefetch gets the given resources of a page (see
-// [htmlcore.Context.PrefetchURLs]) in parallel with the given function of
+// [htmlengine.Context.PrefetchURLs]) in parallel with the given function of
 // its cache, in which they are as the page is read, and the web fonts and
-// imports of the style sheets that it gets (see [htmlcore.StyleSheetURLs]),
+// imports of the style sheets that it gets (see [htmlengine.StyleSheetURLs]),
 // until the page is canceled: as the preload scanners of browsers, as
 // reading a page gets its resources one at a time (the first read of
 // volkskrant.nl got 255 of them in 8s, each in 20-100ms, before it was
@@ -50138,7 +50139,7 @@ const prefetchWorkers = 24
 //
 // The images that it gets are decoded into the given cache (if not nil),
 // in parallel, as they would be one at a time as the page is read.
-func prefetch(urls []string, get func(url string) (*http.Response, error), webFonts bool, images *htmlcore.ImageCache, canceled func() bool) {
+func prefetch(urls []string, get func(url string) (*http.Response, error), webFonts bool, images *htmlengine.ImageCache, canceled func() bool) {
         <span class="cov8" title="1">if len(urls) == 0 </span>{
                 <span class="cov8" title="1">return
 </span>        }
@@ -50191,7 +50192,7 @@ func prefetch(urls []string, get func(url string) (*http.Response, error), webFo
                                 // its imports and web fonts, as it is added to the page
                                 <span class="cov8" title="1">b, err := io.ReadAll(resp.Body)
                                 if err == nil </span>{
-                                        <span class="cov8" title="1">more := htmlcore.StyleSheetURLs(string(b), u, webFonts)
+                                        <span class="cov8" title="1">more := htmlengine.StyleSheetURLs(string(b), u, webFonts)
                                         add(more)
 </span>                                        // (more workers, if the others have stopped)
                                         <span class="cov8" title="1">for range min(len(more), prefetchWorkers) </span>{
@@ -51698,7 +51699,7 @@ type Options struct {
         PageURL string
 
         // GetURL gets the resources of the page (scripts and the requests of
-        // its scripts), as [htmlcore.Context.GetURL].
+        // its scripts), as [htmlengine.Context.GetURL].
         GetURL func(url string) (*http.Response, error)
 
         // Lock and Unlock, if set, lock and unlock the widgets of the page
@@ -52371,7 +52372,7 @@ func (e *Engine) releaseIdleLock() {
         defer e.lockMu.Unlock()
         e.lockTimer = nil
         if !e.taskLocked || e.lockUses &gt; 0 || e.taskUnlock == nil </span>{
-                <span class="cov0" title="0">return
+                <span class="cov8" title="1">return
 </span>        }
         <span class="cov8" title="1">if idle := time.Since(e.lockUsed); idle &lt; lockIdle </span>{
                 <span class="cov8" title="1">e.lockTimer = time.AfterFunc(lockIdle-idle, e.releaseIdleLock)
@@ -53773,7 +53774,7 @@ import (
         "strings"
         "time"
 
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
         "github.com/dop251/goja"
 )
 
@@ -53963,7 +53964,7 @@ func (e *Engine) rangeRequest(u string, from, n int64) (*http.Response, error) {
         if err != nil </span>{
                 <span class="cov0" title="0">return nil, err
 </span>        }
-        <span class="cov8" title="1">htmlcore.SetRequestHeaders(req)
+        <span class="cov8" title="1">htmlengine.SetRequestHeaders(req)
         req.Header.Set("Accept", "*/*")
         req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", from, from+n-1))
         client := &amp;http.Client{Timeout: 30 * time.Second, Transport: Transport}
@@ -55184,16 +55185,16 @@ import (
         "runtime"
         "strings"
 
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
 )
 
 // defineNavigator defines the values of navigator that come from Go:
 // the user agent and languages of the requests of the page (sites check
 // that they match), and the platform.
 func (e *Engine) defineNavigator() {
-        <span class="cov8" title="1">e.jsDOM.Set("userAgent", htmlcore.UserAgent)
+        <span class="cov8" title="1">e.jsDOM.Set("userAgent", htmlengine.UserAgent)
         e.jsDOM.Set("platform", navigatorPlatform())
-        e.jsDOM.Set("languages", navigatorLanguages(htmlcore.AcceptLanguage))
+        e.jsDOM.Set("languages", navigatorLanguages(htmlengine.AcceptLanguage))
 </span>}
 
 // navigatorPlatform returns navigator.platform for the platform that the
@@ -55250,7 +55251,7 @@ import (
         "time"
         "unicode/utf8"
 
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
         "github.com/dop251/goja"
         "golang.org/x/net/html"
 )
@@ -55717,7 +55718,7 @@ func (e *Engine) request(u, method string, headers []string, body []byte, hasBod
                 <span class="cov0" title="0">return nil, err
 </span>        }
         // the headers of browsers, unless the script sets them
-        <span class="cov8" title="1">htmlcore.SetRequestHeaders(req)
+        <span class="cov8" title="1">htmlengine.SetRequestHeaders(req)
         req.Header.Set("Accept", "*/*")
         set := map[string]bool{}
         for i := 0; i+1 &lt; len(headers); i += 2 </span>{
@@ -56618,7 +56619,7 @@ import (
         "strings"
 
         "cogentcore.org/core/core"
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
 )
 
 // Settings are the settings of the web browser, which an app adds to
@@ -56660,7 +56661,7 @@ type SettingsData struct { //types:add
 }
 
 // defaultUserAgent is the default User-Agent of the requests of pages.
-var defaultUserAgent = htmlcore.UserAgent
+var defaultUserAgent = htmlengine.UserAgent
 
 func (se *SettingsData) Defaults() {
         <span class="cov0" title="0">se.UserAgent = defaultUserAgent
@@ -56673,7 +56674,7 @@ func (se *SettingsData) Apply() {
         if se.UserAgent == "" </span>{
                 <span class="cov8" title="1">se.UserAgent = defaultUserAgent
 </span>        }
-        <span class="cov8" title="1">htmlcore.UserAgent = se.UserAgent</span>
+        <span class="cov8" title="1">htmlengine.UserAgent = se.UserAgent</span>
 }
 </pre>
 		
@@ -56813,7 +56814,7 @@ import (
         "cogentcore.org/core/types"
 )
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.Browser", IDName: "browser", Doc: "Browser is a web browser with tabs, each of which has a [Page].\nIts toolbar ([Browser.MakeToolbar]) is for the page of the current tab.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Tabs", Doc: "Tabs has the tabs of the pages."}, {Name: "Splits", Doc: "Splits has the tabs, and the console panel below them."}, {Name: "Console", Doc: "Console is the console panel, which shows the console messages of\nthe scripts of the page of the current tab (see [Browser.ShowConsole])."}, {Name: "consoleShown", Doc: "consoleShown is whether the console panel is shown."}, {Name: "OnOpen", Doc: "OnOpen, if set, is called when a page of a tab starts opening or is\nopened (see [Page.OnOpen]) and when another tab is selected, as for\nupdating a toolbar."}, {Name: "PageFunc", Doc: "PageFunc, if set, is called with the page of each new tab,\nas for setting its [htmlcore.Context]."}, {Name: "pages", Doc: "pages are the pages of the tabs, in their order."}, {Name: "shown", Doc: "shown is whether the browser has been shown, after which the pages\nof tabs in the background can be opened too."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.Browser", IDName: "browser", Doc: "Browser is a web browser with tabs, each of which has a [Page].\nIts toolbar ([Browser.MakeToolbar]) is for the page of the current tab.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "Tabs", Doc: "Tabs has the tabs of the pages."}, {Name: "Splits", Doc: "Splits has the tabs, and the console panel below them."}, {Name: "Console", Doc: "Console is the console panel, which shows the console messages of\nthe scripts of the page of the current tab (see [Browser.ShowConsole])."}, {Name: "consoleShown", Doc: "consoleShown is whether the console panel is shown."}, {Name: "OnOpen", Doc: "OnOpen, if set, is called when a page of a tab starts opening or is\nopened (see [Page.OnOpen]) and when another tab is selected, as for\nupdating a toolbar."}, {Name: "PageFunc", Doc: "PageFunc, if set, is called with the page of each new tab,\nas for setting its [htmlengine.Context]."}, {Name: "pages", Doc: "pages are the pages of the tabs, in their order."}, {Name: "shown", Doc: "shown is whether the browser has been shown, after which the pages\nof tabs in the background can be opened too."}}})
 
 // NewBrowser returns a new [Browser] with the given optional parent:
 // Browser is a web browser with tabs, each of which has a [Page].
@@ -56830,7 +56831,7 @@ var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.ConsolePa
 // come (see [Browser.ShowConsole]).
 func NewConsolePanel(parent ...tree.Node) *ConsolePanel { <span class="cov0" title="0">return tree.New[ConsolePanel](parent...) }</span>
 
-var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.Page", IDName: "page", Doc: "Page represents one web browser page.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "History", Doc: "The history of URLs that have been visited. The oldest page is first."}, {Name: "Current", Doc: "Current is the index in [Page.History] of the page that is shown,\nwhich is before the end of it after going back."}, {Name: "Context", Doc: "Context has the settings of the [htmlcore.Context] that each page is\nread with (a new one for each page, made by [htmlcore.Context.NewPage])."}, {Name: "OpenNewTab", Doc: "OpenNewTab, if set, opens the given (absolute) URL in a new tab, for\nlinks that are clicked with the meta or control key."}, {Name: "Title", Doc: "Title is the title of the page that is shown (of its title element)."}, {Name: "OnOpen", Doc: "OnOpen, if set, is called with the URL of a page when it starts\nopening and when it is opened (or stopped), as for updating a toolbar."}, {Name: "Scripts", Doc: "Scripts is whether the scripts (JavaScript) of the pages are run,\nwhich they are by default. It applies to the pages opened after it\nis changed (see [Page.SetScripts])."}, {Name: "zoom", Doc: "zoom is the zoom factor of the page that is shown (or being opened),\nfrom the settings of its site (see [SiteSettings]), or 0 for none."}, {Name: "loading", Doc: "loading is the URL of the page that is being opened, if any."}, {Name: "failed", Doc: "failed is the URL of the page that last failed to open, if any since\na page was opened, which the address field keeps (and Reload opens)."}, {Name: "load", Doc: "load is the number of the latest page that has started opening, so\nthat the opening of another one (and stopping) cancels earlier ones."}, {Name: "loads", Doc: "loads is the opening of pages in progress, for tests."}, {Name: "shown", Doc: "shown is closed when the page is first shown, which the opening of\na page waits for before it updates the page (with AsyncLock)."}, {Name: "shownOnce"}, {Name: "media", Doc: "media is what is needed to read the page that is shown again when the\nwidth of its viewport crosses a boundary of its media (see\n[Page.SizeFinal]), checkedWidth is the last width checked for that,\nand mediaTimer is the pending read of it for that width, if any."}, {Name: "checkedWidth"}, {Name: "checkedHeight", Doc: "checkedHeight is the last height of the viewport that was checked,\nfor pages that use it (see [htmlcore.Context.ViewportHeightUsed])."}, {Name: "mediaTimer"}, {Name: "mediaReads", Doc: "mediaReads are the last sizes of the viewport that the page was\nread again for (see [Page.checkMedia]), the last last, and\nmediaReadAt when the last was, for stopping sizes that alternate."}, {Name: "mediaReadAt"}, {Name: "scripts", Doc: "scripts is the state of the scripts of the page that is shown, if\nit is run with scripts."}, {Name: "frames", Doc: "frames are the pages in the frames of the iframes of the page that\nis shown, by their elements (see frames.go)."}, {Name: "videos", Doc: "videos are the videos of the video elements of the page that is\nshown, by their elements (see video.go)."}, {Name: "mediaEngine", Doc: "mediaEngine is the engine of the scripts of the page, if any, which\nits videos send the events of their playing to (see video.go), from\nthe goroutines of their playing."}, {Name: "frameOpens", Doc: "frameOpens are the pages to open in the frames of iframes that do\nnot have pages yet, by their elements, as for a form submitted to\nan iframe as soon as it is inserted (see pageScripts.submitFrame)."}, {Name: "frame", Doc: "frame is the state of the page as the page of a frame of another\npage, or nil for a page that is not in a frame."}, {Name: "onConsole", Doc: "onConsole, if set, is called when the scripts of the page (or of its\nframes) log a message to the console, from any goroutine (see\n[ConsolePanel]), and onShowConsole shows the console."}, {Name: "viewportW", Doc: "viewportW and viewportH are the width and height of the viewport of\nthe page in its last layout, in CSS px (as float32 bits), for its\nscripts, which run without its lock."}, {Name: "viewportH", Doc: "viewportW and viewportH are the width and height of the viewport of\nthe page in its last layout, in CSS px (as float32 bits), for its\nscripts, which run without its lock."}, {Name: "preLayout", Doc: "preLayout is the function of [core.Scene.PreLayout] for the content\nof the page, as of its last layout, with which new content is laid\nout before it is shown (see [Page.preLayoutContent])."}, {Name: "openedBy", Doc: "openedBy is how the page that is being opened was opened (by a\nlink, a script or a form of the page before it), for the verbose\nconsole (see [SettingsData.VerboseConsole])."}, {Name: "onShowConsole"}, {Name: "browser", Doc: "browser is the browser that the page is in, if any (see\n[Browser.adoptPage])."}}})
+var _ = types.AddType(&amp;types.Type{Name: "cogentcore.org/cogent/web.Page", IDName: "page", Doc: "Page represents one web browser page.", Embeds: []types.Field{{Name: "Frame"}}, Fields: []types.Field{{Name: "History", Doc: "The history of URLs that have been visited. The oldest page is first."}, {Name: "Current", Doc: "Current is the index in [Page.History] of the page that is shown,\nwhich is before the end of it after going back."}, {Name: "Context", Doc: "Context has the settings of the [htmlengine.Context] that each page is\nread with (a new one for each page, made by [htmlengine.Context.NewPage])."}, {Name: "OpenNewTab", Doc: "OpenNewTab, if set, opens the given (absolute) URL in a new tab, for\nlinks that are clicked with the meta or control key."}, {Name: "Title", Doc: "Title is the title of the page that is shown (of its title element)."}, {Name: "OnOpen", Doc: "OnOpen, if set, is called with the URL of a page when it starts\nopening and when it is opened (or stopped), as for updating a toolbar."}, {Name: "Scripts", Doc: "Scripts is whether the scripts (JavaScript) of the pages are run,\nwhich they are by default. It applies to the pages opened after it\nis changed (see [Page.SetScripts])."}, {Name: "zoom", Doc: "zoom is the zoom factor of the page that is shown (or being opened),\nfrom the settings of its site (see [SiteSettings]), or 0 for none."}, {Name: "loading", Doc: "loading is the URL of the page that is being opened, if any."}, {Name: "failed", Doc: "failed is the URL of the page that last failed to open, if any since\na page was opened, which the address field keeps (and Reload opens)."}, {Name: "load", Doc: "load is the number of the latest page that has started opening, so\nthat the opening of another one (and stopping) cancels earlier ones."}, {Name: "loads", Doc: "loads is the opening of pages in progress, for tests."}, {Name: "shown", Doc: "shown is closed when the page is first shown, which the opening of\na page waits for before it updates the page (with AsyncLock)."}, {Name: "shownOnce"}, {Name: "media", Doc: "media is what is needed to read the page that is shown again when the\nwidth of its viewport crosses a boundary of its media (see\n[Page.SizeFinal]), checkedWidth is the last width checked for that,\nand mediaTimer is the pending read of it for that width, if any."}, {Name: "checkedWidth"}, {Name: "checkedHeight", Doc: "checkedHeight is the last height of the viewport that was checked,\nfor pages that use it (see [htmlengine.Context.ViewportHeightUsed])."}, {Name: "mediaTimer"}, {Name: "mediaReads", Doc: "mediaReads are the last sizes of the viewport that the page was\nread again for (see [Page.checkMedia]), the last last, and\nmediaReadAt when the last was, for stopping sizes that alternate."}, {Name: "mediaReadAt"}, {Name: "scripts", Doc: "scripts is the state of the scripts of the page that is shown, if\nit is run with scripts."}, {Name: "frames", Doc: "frames are the pages in the frames of the iframes of the page that\nis shown, by their elements (see frames.go)."}, {Name: "videos", Doc: "videos are the videos of the video elements of the page that is\nshown, by their elements (see video.go)."}, {Name: "mediaEngine", Doc: "mediaEngine is the engine of the scripts of the page, if any, which\nits videos send the events of their playing to (see video.go), from\nthe goroutines of their playing."}, {Name: "frameOpens", Doc: "frameOpens are the pages to open in the frames of iframes that do\nnot have pages yet, by their elements, as for a form submitted to\nan iframe as soon as it is inserted (see pageScripts.submitFrame)."}, {Name: "frame", Doc: "frame is the state of the page as the page of a frame of another\npage, or nil for a page that is not in a frame."}, {Name: "onConsole", Doc: "onConsole, if set, is called when the scripts of the page (or of its\nframes) log a message to the console, from any goroutine (see\n[ConsolePanel]), and onShowConsole shows the console."}, {Name: "viewportW", Doc: "viewportW and viewportH are the width and height of the viewport of\nthe page in its last layout, in CSS px (as float32 bits), for its\nscripts, which run without its lock."}, {Name: "viewportH", Doc: "viewportW and viewportH are the width and height of the viewport of\nthe page in its last layout, in CSS px (as float32 bits), for its\nscripts, which run without its lock."}, {Name: "preLayout", Doc: "preLayout is the function of [core.Scene.PreLayout] for the content\nof the page, as of its last layout, with which new content is laid\nout before it is shown (see [Page.preLayoutContent])."}, {Name: "openedBy", Doc: "openedBy is how the page that is being opened was opened (by a\nlink, a script or a form of the page before it), for the verbose\nconsole (see [SettingsData.VerboseConsole])."}, {Name: "onShowConsole"}, {Name: "browser", Doc: "browser is the browser that the page is in, if any (see\n[Browser.adoptPage])."}}})
 
 // NewPage returns a new [Page] with the given optional parent:
 // Page represents one web browser page.
@@ -56856,15 +56857,15 @@ import (
 
         "cogentcore.org/cogent/web/script"
         "cogentcore.org/core/core"
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
         "cogentcore.org/core/tree"
         "cogentcore.org/core/video"
         "golang.org/x/net/html"
 )
 
 // The videos of a page: htmlcore makes each video element a box
-// ([htmlcore.VideoBox]) with an image of its poster, with the URL of its
-// video (see htmlcore.VideoSourceOf), and the page plays the video in the
+// ([htmlengine.VideoBox]) with an image of its poster, with the URL of its
+// video (see htmlengine.VideoSourceOf), and the page plays the video in the
 // image with a [video.Playback], which FFmpeg decodes (from its URL, with
 // the cookies and user agent of the page), with the standard controls of
 // players over it ([video.Controls], for which a video of a page is a
@@ -56907,7 +56908,7 @@ type pageVideo struct {
         // box is the current box of the video element, in whose image the
         // frames are shown (a new one after each reading of the page), and
         // controls are its controls.
-        box      *htmlcore.VideoBox
+        box      *htmlengine.VideoBox
         controls *video.Controls
 
         // frame is the last frame shown, to show in a new box.
@@ -56947,12 +56948,12 @@ type pageVideo struct {
 func (pg *Page) attachVideos(content *core.Frame) {
         <span class="cov8" title="1">seen := map[*html.Node]bool{}
         content.WidgetWalkDown(func(cw core.Widget, cwb *core.WidgetBase) bool </span>{
-                <span class="cov8" title="1">box, ok := cw.(*htmlcore.VideoBox)
+                <span class="cov8" title="1">box, ok := cw.(*htmlengine.VideoBox)
                 if !ok </span>{
                         <span class="cov8" title="1">return tree.Continue
 </span>                }
-                <span class="cov8" title="1">src := htmlcore.VideoSourceOf(box)
-                n := htmlcore.NodeOf(box)
+                <span class="cov8" title="1">src := htmlengine.VideoSourceOf(box)
+                n := htmlengine.NodeOf(box)
                 if src == "" || n == nil </span>{
                         <span class="cov8" title="1">return tree.Break
 </span>                }
@@ -56998,11 +56999,11 @@ func (pg *Page) newVideo(n *html.Node, src string) *pageVideo {
 </span>        }
         <span class="cov8" title="1">pg.videos[n] = pv
         options := mediaOptions(src, pg.Context.PageURL)
-        autoplay := htmlcore.HasAttr(n, "autoplay")
-        poster := htmlcore.HasAttr(n, "poster")
+        autoplay := htmlengine.HasAttr(n, "autoplay")
+        poster := htmlengine.HasAttr(n, "poster")
         pb := &amp;video.Playback{
-                Muted:   htmlcore.HasAttr(n, "muted"),
-                Loop:    htmlcore.HasAttr(n, "loop"),
+                Muted:   htmlengine.HasAttr(n, "muted"),
+                Loop:    htmlengine.HasAttr(n, "loop"),
                 OnFrame: func(f video.Frame) </span>{ <span class="cov8" title="1">pv.show(f.Image, f.Time) }</span>,
                 OnTime:  pv.timeUpdate, // (of audio)
                 OnEnd: func() {
@@ -57064,7 +57065,7 @@ func (pg *Page) newVideo(n *html.Node, src string) *pageVideo {
 // given URL of a page at the given URL: the user agent of the pages, their
 // cookies for it, and the page as the referer.
 func mediaOptions(src, pageURL string) map[string]string {
-        <span class="cov8" title="1">opts := map[string]string{"user_agent": htmlcore.UserAgent}
+        <span class="cov8" title="1">opts := map[string]string{"user_agent": htmlengine.UserAgent}
         var headers strings.Builder
         if u, err := url.Parse(src); err == nil &amp;&amp; (u.Scheme == "http" || u.Scheme == "https") </span>{
                 <span class="cov8" title="1">var cs []string
@@ -57125,7 +57126,7 @@ func (pv *pageVideo) frameWidth(m *video.Media) int {
 
 // attach makes the given box the box of the video, showing the last frame
 // in its image, if any, with the controls of the video over it.
-func (pv *pageVideo) attach(box *htmlcore.VideoBox) {
+func (pv *pageVideo) attach(box *htmlengine.VideoBox) {
         <span class="cov8" title="1">pv.mu.Lock()
         if pv.box == box </span>{ // (kept by a reading of a part of the page)
                 <span class="cov8" title="1">pv.mu.Unlock()
@@ -57402,7 +57403,7 @@ func (pv *pageVideo) IsMuted() bool {
                 <span class="cov8" title="1">_, muted := pb.Audio()
                 return muted
 </span>        }
-        <span class="cov8" title="1">return htmlcore.HasAttr(pv.node, "muted")</span>
+        <span class="cov8" title="1">return htmlengine.HasAttr(pv.node, "muted")</span>
 }
 
 // SetMuted sets whether the audio is not heard.
@@ -57540,7 +57541,7 @@ func (pg *Page) Destroy() {
 package web
 
 import (
-        "cogentcore.org/core/htmlcore"
+        "cogentcore.org/core/htmlcore/htmlengine"
         "github.com/tdewolff/font"
 )
 
@@ -57548,7 +57549,7 @@ func init() {
         // The web fonts of pages are mostly WOFF2 (with brotli compression),
         // which the text shapers do not read: they are decoded to TrueType or
         // OpenType (as are WOFF and EOT).
-        <span class="cov8" title="1">htmlcore.FontDecoder = font.ToSFNT
+        <span class="cov8" title="1">htmlengine.FontDecoder = font.ToSFNT
 </span>}
 </pre>
 		
